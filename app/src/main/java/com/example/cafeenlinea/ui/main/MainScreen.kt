@@ -1,5 +1,10 @@
 package com.example.cafeenlinea.ui.main
 
+
+
+import com.example.cafeenlinea.ui.designsystem.AppNavigationBar
+import com.example.cafeenlinea.ui.designsystem.appNavigationBarItemColors
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
@@ -7,7 +12,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,6 +40,11 @@ import com.example.cafeenlinea.ui.home.view.CafeteriaHomeView
 import com.example.cafeenlinea.ui.orders.view.OrdersView
 import com.example.cafeenlinea.ui.orders.viewmodel.OrdersViewModel
 import com.example.cafeenlinea.ui.profile.view.ProfileView
+import com.example.cafeenlinea.fcm.PushEvents
+import com.example.cafeenlinea.fcm.TipoPush
+import com.example.cafeenlinea.ui.notifications.data.NotificationPreferences
+import com.example.cafeenlinea.ui.notifications.view.NotificationsView
+import com.example.cafeenlinea.ui.notifications.viewmodel.NotificationsViewModel
 import androidx.compose.ui.res.stringResource
 import com.example.cafeenlinea.R
 import androidx.annotation.StringRes
@@ -45,6 +54,8 @@ private object MainRoutes {
     const val CART = "main_cart"
     const val ORDERS = "main_orders"
     const val PROFILE = "main_profile"
+    /** Mis pedidos › Notificaciones (se abre desde la campanita de Pedidos). */
+    const val NOTIFICATIONS = "main_notifications"
 }
 
 private data class BottomTab(val route: String, @StringRes val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
@@ -90,11 +101,44 @@ fun MainScreen(
             initializer {
                 OrdersViewModel(
                     usuarioId = { session.userId() },
-                    cargarPedidos = ApiClient::pedidosDelUsuario
+                    cargarPedidos = ApiClient::pedidosDelUsuario,
+                    cancelarPedido = ApiClient::cancelarPedido
                 )
             }
         }
     )
+    val notificationsViewModel: NotificationsViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                val prefs = NotificationPreferences(context, session.userId())
+                NotificationsViewModel(
+                    cargar = { ApiClient.misNotificaciones() },
+                    leerUltimaVista = prefs::ultimaVista,
+                    guardarUltimaVista = prefs::guardarUltimaVista
+                )
+            }
+        }
+    )
+    val notificationsState by notificationsViewModel.uiState.collectAsState()
+
+    // Push con la app abierta: pedidos y avisos se actualizan al momento
+    LaunchedEffect(Unit) {
+        PushEvents.eventos.collect { evento ->
+            if (evento.tipo == TipoPush.PEDIDO_ESTADO) {
+                ordersViewModel.onPushRecibido()
+                notificationsViewModel.refresh()
+            }
+        }
+    }
+    // Tocó una notificación: se abre la pestaña de pedidos
+    val notificacionTocada by PushEvents.abrirDesdeNotificacion.collectAsState()
+    LaunchedEffect(notificacionTocada) {
+        if (notificacionTocada != null) {
+            ordersViewModel.onPushRecibido()
+            innerNavController.navigateToTab(MainRoutes.ORDERS)
+            PushEvents.consumirNotificacionTocada()
+        }
+    }
 
     // Pedido recién creado: actualiza la lista y lleva al usuario a verlo
     val createdOrder by cartViewModel.createdOrder.collectAsState()
@@ -108,7 +152,7 @@ fun MainScreen(
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            AppNavigationBar {
                 val backStackEntry by innerNavController.currentBackStackEntryAsState()
                 val currentDestination = backStackEntry?.destination
 
@@ -116,6 +160,7 @@ fun MainScreen(
                     val label = stringResource(tab.label)
                     val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                     NavigationBarItem(
+                        colors = appNavigationBarItemColors(),
                         selected = selected,
                         onClick = { innerNavController.navigateToTab(tab.route) },
                         icon = { Icon(tab.icon, contentDescription = label) },
@@ -145,7 +190,15 @@ fun MainScreen(
             composable(MainRoutes.ORDERS) {
                 OrdersView(
                     viewModel = ordersViewModel,
-                    onGoToMenu = { innerNavController.navigateToTab(MainRoutes.HOME) }
+                    onGoToMenu = { innerNavController.navigateToTab(MainRoutes.HOME) },
+                    avisosSinLeer = notificationsState.sinLeer,
+                    onOpenNotifications = { innerNavController.navigate(MainRoutes.NOTIFICATIONS) }
+                )
+            }
+            composable(MainRoutes.NOTIFICATIONS) {
+                NotificationsView(
+                    viewModel = notificationsViewModel,
+                    onBack = { innerNavController.popBackStack() }
                 )
             }
             composable(MainRoutes.PROFILE) {

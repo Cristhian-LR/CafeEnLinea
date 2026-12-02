@@ -3,6 +3,7 @@ package com.example.cafeenlinea.ui.auth.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.example.cafeenlinea.data.remote.ApiClient
+import com.example.cafeenlinea.fcm.PushTokenManager
 import com.example.cafeenlinea.ui.auth.data.SessionPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,8 +35,12 @@ class LogoutViewModel(application: Application) : AndroidViewModel(application) 
         onLoggedOut()
 
         if (teniaSesion) {
+            val app = getApplication<Application>()
             logoutScope.launch {
                 try {
+                    // Primero, que este teléfono deje de recibir push de la cuenta
+                    // (necesita la sesión, por eso va antes del logout)
+                    PushTokenManager.quitar(app)
                     // Usa el token que sigue en memoria y lo limpia al terminar.
                     ApiClient.logout()
                 } catch (_: Exception) {
