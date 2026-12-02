@@ -1,5 +1,12 @@
 package com.example.cafeenlinea.ui.auth.biometric
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,14 +17,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -36,12 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.ui.theme.GreenDark
-import com.example.cafeenlinea.ui.theme.GreenDarkest
-import com.example.cafeenlinea.ui.theme.GreenLight
 import androidx.compose.ui.res.stringResource
 
-private val ErrorRed = Color(0xFFC1443A)
 
 /**
  * Candado que aparece al abrir la app cuando hay sesión y la biometría está
@@ -84,8 +84,8 @@ fun BiometricLockView(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
-            .padding(horizontal = 32.dp),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = Espacio.xxl),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -95,65 +95,64 @@ fun BiometricLockView(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(56.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(Formas.grande)
         )
 
         Spacer(modifier = Modifier.height(28.dp))
 
         Text(
             text = stringResource(R.string.app_display_name),
-            color = GreenDarkest,
+            color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 24.sp
+            style = MaterialTheme.typography.headlineSmall
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Espacio.xs))
 
         Text(
             text = stringResource(R.string.biometric_lock_message),
-            color = GreenLight,
-            fontSize = 14.sp
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(Espacio.xxxl))
 
         Icon(
             imageVector = Icons.Filled.Fingerprint,
             contentDescription = null,
-            tint = GreenDark,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(64.dp)
         )
 
         if (error != null) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Espacio.l))
             Text(
                 text = error!!,
-                color = ErrorRed,
-                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Espacio.xxl))
 
-        Button(
+        BotonPrimario(
             onClick = { authenticate() },
-            shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = GreenDark,
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
         ) {
-            Text(stringResource(R.string.biometric_lock_button), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.biometric_lock_button), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Espacio.s))
 
-        TextButton(onClick = onUsePassword) {
-            Text(stringResource(R.string.biometric_lock_use_password), color = GreenDark)
+        BotonTexto(onClick = onUsePassword) {
+            Text(stringResource(R.string.biometric_lock_use_password), color = MaterialTheme.colorScheme.primary)
         }
     }
 }

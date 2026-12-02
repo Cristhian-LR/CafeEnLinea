@@ -1,5 +1,16 @@
 package com.example.cafeenlinea.ui.home.view
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonSecundario
+
+import com.example.cafeenlinea.common.components.ProductImage
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.clip
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,12 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,15 +33,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.example.cafeenlinea.ui.cart.model.CartItem
 import com.example.cafeenlinea.ui.cart.model.buildCartItemId
 import com.example.cafeenlinea.ui.cart.model.calculateLineTotal
 import com.example.cafeenlinea.ui.home.model.Extra
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.cafeenlinea.R
 
@@ -46,7 +52,9 @@ data class DetailTarget(
     val price: Double,
     val priceText: String,
     val image: String,
-    val productId: String = ""
+    val productId: String = "",
+    /** Minutos que tarda en prepararse; 0 = no se sabe. */
+    val prepMin: Int = 0
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,21 +76,21 @@ fun ProductDetailSheet(
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = Espacio.l)
+                .padding(bottom = Espacio.xl),
+            verticalArrangement = Arrangement.spacedBy(Espacio.m)
         ) {
-            AsyncImage(
-                model = target.image.ifBlank { R.drawable.cafe_express },
-                contentDescription = target.name,
-                placeholder = painterResource(R.drawable.cafe_express),
-                error = painterResource(R.drawable.cafe_express),
-                fallback = painterResource(R.drawable.cafe_express),
-                modifier = Modifier.fillMaxWidth().height(180.dp),
-                contentScale = ContentScale.Crop
+            ProductImage(
+                image = target.image,
+                nombre = target.name,
+                iconSize = 72.sp,
+                modifier = Modifier.fillMaxWidth().height(180.dp).clip(Formas.mediana)
             )
             Text(target.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             CafeteriaBadge(target.badge)
+            if (target.prepMin > 0) {
+                TiempoPreparacion(target.prepMin, largo = true)
+            }
             if (target.description.isNotBlank()) {
                 Text(target.description, style = MaterialTheme.typography.bodyMedium)
             }
@@ -107,7 +115,7 @@ fun ProductDetailSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(checked = checked, onCheckedChange = null)
-                        Text(extra.name, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                        Text(extra.name, modifier = Modifier.weight(1f).padding(start = Espacio.s))
                         Text(extra.priceText, color = MaterialTheme.colorScheme.primary)
                     }
                 }
@@ -125,16 +133,16 @@ fun ProductDetailSheet(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedButton(onClick = { if (quantity > 1) quantity-- }) { Text("−") }
+                BotonSecundario(onClick = { if (quantity > 1) quantity-- }) { Text("−") }
                 Text(
                     text = quantity.toString(),
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 24.dp)
+                    modifier = Modifier.padding(horizontal = Espacio.xl)
                 )
-                OutlinedButton(onClick = { quantity++ }) { Text("+") }
+                BotonSecundario(onClick = { quantity++ }) { Text("+") }
             }
 
-            Button(
+            BotonPrimario(
                 onClick = {
                     onAdd(
                         CartItem(

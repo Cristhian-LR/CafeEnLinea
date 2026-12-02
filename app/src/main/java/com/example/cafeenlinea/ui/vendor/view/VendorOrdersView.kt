@@ -1,5 +1,18 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
+import com.example.cafeenlinea.ui.designsystem.AppChip
+import com.example.cafeenlinea.ui.designsystem.AppTopBar
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,7 +35,6 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,15 +42,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,24 +97,33 @@ fun VendorOrdersView(viewModel: VendorOrdersViewModel) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.vendor_tab_orders)) }) },
+        topBar = { AppTopBar(stringResource(R.string.vendor_tab_orders)) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            PrimaryTabRow(selectedTabIndex = uiState.columna.ordinal) {
+            // Columnas como chips en píldora (Nuevos / Preparando / Listos)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Espacio.s),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = Espacio.l, vertical = Espacio.s)
+            ) {
                 ColumnaPedido.entries.forEach { columna ->
                     val cuantos = uiState.cuantos(columna)
-                    Tab(
+                    AppChip(
                         selected = uiState.columna == columna,
                         onClick = { viewModel.selectColumna(columna) },
-                        text = {
+                        label = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(columna.titulo))
+                                Text(stringResource(columna.titulo), fontWeight = FontWeight.SemiBold)
                                 if (cuantos > 0) {
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(Modifier.width(Espacio.s))
                                     Badge(
                                         containerColor = if (columna == ColumnaPedido.NUEVOS)
-                                            MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                            MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
+                                        contentColor = if (columna == ColumnaPedido.NUEVOS)
+                                            MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onTertiary
                                     ) { Text(cuantos.toString()) }
                                 }
                             }
@@ -142,8 +159,8 @@ fun VendorOrdersView(viewModel: VendorOrdersViewModel) {
                         )
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(Espacio.l),
+                            verticalArrangement = Arrangement.spacedBy(Espacio.m),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(visibles, key = { it.id }) { pedido ->
@@ -167,13 +184,13 @@ fun VendorOrdersView(viewModel: VendorOrdersViewModel) {
             title = { Text(stringResource(R.string.vendor_reject_title, numeroPedido(pedido.id))) },
             text = { Text(stringResource(R.string.vendor_reject_body)) },
             confirmButton = {
-                TextButton(onClick = {
+                BotonTexto(onClick = {
                     viewModel.rechazar(pedido)
                     rechazando = null
                 }) { Text(stringResource(R.string.vendor_action_reject), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { rechazando = null }) { Text(stringResource(R.string.action_cancel)) }
+                BotonTexto(onClick = { rechazando = null }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }
@@ -187,7 +204,7 @@ fun VendorOrdersView(viewModel: VendorOrdersViewModel) {
             text = {
                 Column {
                     Text(stringResource(R.string.vendor_deliver_body))
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Espacio.l))
                     OutlinedTextField(
                         value = uiState.codigo,
                         onValueChange = viewModel::onCodigoChanged,
@@ -203,7 +220,7 @@ fun VendorOrdersView(viewModel: VendorOrdersViewModel) {
                 }
             },
             confirmButton = {
-                TextButton(
+                BotonTexto(
                     onClick = { viewModel.confirmarEntrega(codigoInvalido) },
                     enabled = !enProceso && uiState.codigo.length == 4
                 ) {
@@ -212,7 +229,7 @@ fun VendorOrdersView(viewModel: VendorOrdersViewModel) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::cancelarEntrega, enabled = !enProceso) {
+                BotonTexto(onClick = viewModel::cancelarEntrega, enabled = !enProceso) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }
@@ -228,49 +245,52 @@ private fun OrderCard(
     onReject: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    // Tarjeta plana con borde fino, para los pedidos
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+        shape = Formas.mediana,
+        colors = CardDefaults.cardColors(containerColor = colors.surface),
+        border = BorderStroke(1.dp, colors.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Espacio.l)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     numeroPedido(pedido.id),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
                     modifier = Modifier.weight(1f)
                 )
                 FlujoPedido.etiqueta(pedido.estado)?.let { etiqueta ->
-                    Surface(shape = RoundedCornerShape(50), color = colors.secondaryContainer) {
+                    Surface(shape = RoundedCornerShape(50), color = colors.tertiaryContainer) {
                         Text(
                             stringResource(etiqueta),
                             style = MaterialTheme.typography.labelMedium,
-                            color = colors.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.onTertiaryContainer,
+                            modifier = Modifier.padding(horizontal = Espacio.m, vertical = Espacio.xs)
                         )
                     }
                 }
             }
 
             horaCorta(pedido.horaRecogida)?.let { hora ->
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Espacio.s))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Schedule, null, tint = colors.primary, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.Filled.Schedule, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(Espacio.xs))
                     Text(
                         stringResource(R.string.vendor_order_pickup, hora),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = colors.primary
+                        color = colors.onSurfaceVariant
                     )
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Espacio.m))
             HorizontalDivider(color = colors.outlineVariant)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Espacio.m))
 
             pedido.items.forEach { item ->
                 Text(
@@ -281,39 +301,55 @@ private fun OrderCard(
             }
 
             pedido.notas?.takeIf { it.isNotBlank() }?.let { notas ->
-                Spacer(Modifier.height(8.dp))
-                Surface(shape = RoundedCornerShape(8.dp), color = colors.tertiaryContainer) {
+                Spacer(Modifier.height(Espacio.s))
+                Surface(shape = Formas.pequena, color = colors.surfaceVariant) {
                     Text(
                         stringResource(R.string.vendor_order_notes, notas),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onTertiaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        color = colors.onSurface,
+                        modifier = Modifier.padding(horizontal = Espacio.m, vertical = Espacio.s)
                     )
                 }
             }
 
             pedido.total?.let { total ->
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Espacio.s))
                 Text(
                     total.texto(),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                     color = colors.onSurface
                 )
             }
 
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.height(Espacio.m))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Espacio.s),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 if (FlujoPedido.sePuedeRechazar(pedido.estado)) {
-                    TextButton(onClick = onReject, enabled = !enProceso) {
-                        Text(stringResource(R.string.vendor_action_reject), color = colors.error)
+                    BotonPrimario(
+                        onClick = onReject,
+                        enabled = !enProceso,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.surfaceVariant,
+                            contentColor = colors.error
+                        ),
+                        modifier = Modifier.height(48.dp)
+                    ) {
+                        Text(stringResource(R.string.vendor_action_reject), fontWeight = FontWeight.SemiBold)
                     }
                 }
-                Spacer(Modifier.weight(1f))
                 FlujoPedido.accion(pedido.estado)?.let { accion ->
-                    Button(onClick = onAdvance, enabled = !enProceso, shape = RoundedCornerShape(10.dp)) {
+                    BotonPrimario(
+                        onClick = onAdvance,
+                        enabled = !enProceso,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                    ) {
                         if (enProceso) CafeLoading(size = 24.dp)
-                        else Text(stringResource(accion))
+                        else Text(stringResource(accion), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

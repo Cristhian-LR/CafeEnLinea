@@ -1,5 +1,15 @@
 package com.example.cafeenlinea.ui.admin
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
+import com.example.cafeenlinea.ui.designsystem.AppNavigationBar
+import com.example.cafeenlinea.ui.designsystem.appNavigationBarItemColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,13 +23,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -33,7 +48,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -70,9 +84,16 @@ fun AdminScreen(onLogout: () -> Unit) {
     val viewModel: AdminViewModel = viewModel(
         factory = viewModelFactory { initializer { AdminViewModel(ApiAdminRepository) } }
     )
+    val escuelasViewModel: EscuelasAdminViewModel = viewModel(
+        factory = viewModelFactory { initializer { EscuelasAdminViewModel(ApiPlataformaRepository) } }
+    )
+    val monedasViewModel: MonedasAdminViewModel = viewModel(
+        factory = viewModelFactory { initializer { MonedasAdminViewModel(ApiPlataformaRepository) } }
+    )
     val logoutViewModel: LogoutViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    var seccion by rememberSaveable { mutableStateOf(SeccionAdmin.NEGOCIOS) }
 
     val mensaje = uiState.mensaje?.let { stringResource(it) }
     LaunchedEffect(mensaje) {
@@ -92,7 +113,12 @@ fun AdminScreen(onLogout: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.admin_title)) },
+                title = {
+                    Text(
+                        if (seccion == SeccionAdmin.NEGOCIOS) stringResource(R.string.admin_title)
+                        else stringResource(seccion.titulo)
+                    )
+                },
                 actions = {
                     IconButton(onClick = { logoutViewModel.logout(onLogout) }) {
                         Icon(Icons.AutoMirrored.Filled.Logout, stringResource(R.string.profile_logout))
@@ -100,9 +126,39 @@ fun AdminScreen(onLogout: () -> Unit) {
                 }
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            AppNavigationBar {
+                SeccionAdmin.entries.forEach { s ->
+                    val label = stringResource(s.titulo)
+                    NavigationBarItem(
+                        colors = appNavigationBarItemColors(),
+                        selected = seccion == s,
+                        onClick = { seccion = s },
+                        icon = {
+                            Icon(
+                                when (s) {
+                                    SeccionAdmin.NEGOCIOS -> Icons.Filled.Storefront
+                                    SeccionAdmin.ESCUELAS -> Icons.Filled.School
+                                    SeccionAdmin.MONEDAS -> Icons.Filled.Payments
+                                },
+                                contentDescription = null
+                            )
+                        },
+                        label = { Text(label) }
+                    )
+                }
+            }
+        }
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        when (seccion) {
+            SeccionAdmin.ESCUELAS -> Box(Modifier.padding(padding).fillMaxSize()) {
+                EscuelasAdminContent(escuelasViewModel, snackbarHostState)
+            }
+            SeccionAdmin.MONEDAS -> Box(Modifier.padding(padding).fillMaxSize()) {
+                MonedasAdminContent(monedasViewModel, snackbarHostState)
+            }
+            SeccionAdmin.NEGOCIOS -> Column(Modifier.padding(padding).fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = uiState.filtro.ordinal) {
                 FiltroNegocios.entries.forEach { filtro ->
                     Tab(
@@ -130,8 +186,8 @@ fun AdminScreen(onLogout: () -> Unit) {
                         )
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(Espacio.l),
+                            verticalArrangement = Arrangement.spacedBy(Espacio.m),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(uiState.negocios, key = { it.id }) { negocio ->
@@ -148,6 +204,7 @@ fun AdminScreen(onLogout: () -> Unit) {
                     }
                 }
             }
+        }
         }
     }
 
@@ -166,7 +223,7 @@ fun AdminScreen(onLogout: () -> Unit) {
             text = {
                 Column {
                     Text(stringResource(R.string.admin_reject_body))
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(Espacio.m))
                     OutlinedTextField(
                         value = uiState.motivo,
                         onValueChange = viewModel::onMotivoChanged,
@@ -181,12 +238,12 @@ fun AdminScreen(onLogout: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmarRechazo) {
+                BotonTexto(onClick = viewModel::confirmarRechazo) {
                     Text(stringResource(R.string.admin_reject), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::cerrarRechazo) { Text(stringResource(R.string.action_cancel)) }
+                BotonTexto(onClick = viewModel::cerrarRechazo) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }
@@ -202,11 +259,11 @@ private fun NegocioCard(
     onReject: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+    Surface(shape = Formas.grande, color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Espacio.l)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Storefront, null, tint = colors.primary)
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Espacio.m))
                 Column(Modifier.weight(1f)) {
                     Text(negocio.nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                     isoAMillis(negocio.creadoEn)?.let {
@@ -220,15 +277,15 @@ private fun NegocioCard(
             }
 
             negocio.dueno?.let { dueno ->
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Espacio.m))
                 Text(stringResource(R.string.admin_owner, dueno.nombre), color = colors.onSurface)
                 Text(dueno.correo, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
 
             negocio.cafeterias.orEmpty().forEach { cafeteria ->
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Espacio.m))
                 HorizontalDivider(color = colors.outlineVariant)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Espacio.m))
                 Text(cafeteria.nombre, fontWeight = FontWeight.Medium, color = colors.onSurface)
                 val lugar = listOfNotNull(
                     cafeteria.escuela?.let { e -> listOf(e.nombre, e.ciudad).filter { it.isNotBlank() }.joinToString(", ") },
@@ -240,14 +297,14 @@ private fun NegocioCard(
             }
 
             negocio.motivoRechazo?.takeIf { it.isNotBlank() }?.let {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Espacio.m))
                 Text(stringResource(R.string.admin_reason_label, it), style = MaterialTheme.typography.bodySmall, color = colors.error)
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Espacio.m))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (puedeRechazar) {
-                    TextButton(onClick = onReject, enabled = !enProceso) {
+                    BotonTexto(onClick = onReject, enabled = !enProceso) {
                         Text(
                             stringResource(if (puedeAprobar) R.string.admin_reject else R.string.admin_deactivate),
                             color = colors.error
@@ -256,11 +313,11 @@ private fun NegocioCard(
                 }
                 Spacer(Modifier.weight(1f))
                 if (puedeAprobar) {
-                    Button(onClick = onApprove, enabled = !enProceso, shape = RoundedCornerShape(10.dp)) {
+                    BotonPrimario(onClick = onApprove, enabled = !enProceso) {
                         if (enProceso) CafeLoading(size = 24.dp)
                         else {
                             Icon(Icons.Filled.CheckCircle, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(Espacio.s))
                             Text(stringResource(R.string.admin_approve))
                         }
                     }

@@ -1,5 +1,11 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+
+import com.example.cafeenlinea.ui.designsystem.Formas
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -72,21 +77,21 @@ internal fun VendorMessage(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(32.dp),
+            .padding(Espacio.xxl),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(56.dp))
-        Spacer(Modifier.height(16.dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(56.dp))
+        Spacer(Modifier.height(Espacio.l))
         Text(
             title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
         if (body != null) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Espacio.s))
             Text(
                 body,
                 style = MaterialTheme.typography.bodyMedium,
@@ -96,7 +101,7 @@ internal fun VendorMessage(
         }
         if (actionText != null && onAction != null) {
             Spacer(Modifier.height(20.dp))
-            OutlinedButton(onClick = onAction) { Text(actionText) }
+            BotonPrimario(onClick = onAction) { Text(actionText) }
         }
     }
 }
@@ -111,14 +116,15 @@ internal fun VendorError(message: String, onRetry: () -> Unit) {
     )
 }
 
-/** Título de sección dentro de una lista. */
+/** Título de sección dentro de una lista: en negrita y en el color del texto. */
 @Composable
 internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
     )
 }
+

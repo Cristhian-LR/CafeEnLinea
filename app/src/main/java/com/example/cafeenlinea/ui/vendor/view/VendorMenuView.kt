@@ -1,5 +1,16 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.ui.vendor.model.extrasDisponibles
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.AppSearchField
+import com.example.cafeenlinea.ui.designsystem.AppTopBar
+import com.example.cafeenlinea.ui.designsystem.Formas
+import com.example.cafeenlinea.ui.designsystem.appSwitchColors
+
+import com.example.cafeenlinea.ui.vendor.model.esCategoriaExtras
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,24 +27,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Fastfood
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,7 +70,7 @@ import com.example.cafeenlinea.ui.vendor.viewmodel.VendorMenuViewModel
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VendorMenuView(viewModel: VendorMenuViewModel) {
+fun VendorMenuView(viewModel: VendorMenuViewModel, puedeEditarTiempos: Boolean = false) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -84,12 +90,15 @@ fun VendorMenuView(viewModel: VendorMenuViewModel) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.vendor_tab_menu)) }) },
+        topBar = { AppTopBar(stringResource(R.string.vendor_tab_menu)) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (uiState.loaded) {
                 ExtendedFloatingActionButton(
                     onClick = viewModel::nuevoProducto,
+                    shape = Formas.mediana,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.vendor_menu_add)) }
                 )
@@ -122,6 +131,8 @@ fun VendorMenuView(viewModel: VendorMenuViewModel) {
         ProductFormSheet(
             form = form,
             categorias = uiState.nombresCategorias,
+            extrasDeLaCafeteria = extrasDisponibles(uiState.productos, form.productoId),
+            puedeEditarTiempo = puedeEditarTiempos,
             onChange = viewModel::actualizarFormulario,
             onSave = viewModel::guardar,
             onDismiss = viewModel::cerrarFormulario
@@ -134,20 +145,16 @@ private fun MenuList(uiState: VendorMenuUiState, viewModel: VendorMenuViewModel)
     val categorias = uiState.categorias
     LazyColumn(
         // Espacio abajo para que el botón flotante no tape el último producto
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = Espacio.l, end = Espacio.l, top = Espacio.s, bottom = 96.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            OutlinedTextField(
+            AppSearchField(
                 value = uiState.busqueda,
                 onValueChange = viewModel::onBusquedaChanged,
-                placeholder = { Text(stringResource(R.string.vendor_menu_search)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                placeholder = stringResource(R.string.vendor_menu_search)
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Espacio.s))
         }
 
         if (categorias.isEmpty()) {
@@ -165,12 +172,12 @@ private fun MenuList(uiState: VendorMenuUiState, viewModel: VendorMenuViewModel)
             item(key = "cat_" + grupo.categoria) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
+                    modifier = Modifier.padding(top = Espacio.xl, bottom = Espacio.xs)
                 ) {
                     Text(
                         grupo.categoria,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f)
                     )
@@ -188,7 +195,6 @@ private fun MenuList(uiState: VendorMenuUiState, viewModel: VendorMenuViewModel)
                     onToggle = { viewModel.toggleDisponible(producto) },
                     onClick = { viewModel.editar(producto) }
                 )
-                Spacer(Modifier.height(8.dp))
             }
         }
     }
@@ -203,25 +209,23 @@ private fun ProductRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val editar = stringResource(R.string.cd_edit_product, producto.nombre)
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = colors.surfaceContainerHigh,
+    // Fila plana con línea divisoria, como la lista de productos de un panel de cocina
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .semantics { contentDescription = editar }
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(vertical = Espacio.m), verticalAlignment = Alignment.CenterVertically) {
             // Atenuado si está agotado, como lo ve el cliente
             val alpha = if (producto.disponible) 1f else 0.5f
-            ProductThumb(producto.imagenUrl, Modifier.size(56.dp).alpha(alpha))
-            Spacer(Modifier.width(12.dp))
+            ProductThumb(producto.imagenUrl, Modifier.size(64.dp).alpha(alpha))
+            Spacer(Modifier.width(Espacio.m))
             Column(Modifier.weight(1f).alpha(alpha)) {
                 Text(
                     producto.nombre,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     color = colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -229,8 +233,7 @@ private fun ProductRow(
                 Text(
                     producto.precio.texto(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.primary,
-                    fontWeight = FontWeight.SemiBold
+                    color = colors.onSurface
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -246,30 +249,47 @@ private fun ProductRow(
                         )
                     }
                 }
+                if (esCategoriaExtras(producto.categoria)) {
+                    val dondeAparece = producto.aplicaA.orEmpty()
+                    Text(
+                        if (dondeAparece.isEmpty()) stringResource(R.string.vendor_menu_extra_everywhere)
+                        else stringResource(R.string.vendor_menu_extra_applies, dondeAparece.joinToString(", ")),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Espacio.s))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Switch(checked = producto.disponible, onCheckedChange = { onToggle() }, enabled = !enProceso)
+                Switch(
+                    checked = producto.disponible,
+                    onCheckedChange = { onToggle() },
+                    enabled = !enProceso,
+                    colors = appSwitchColors()
+                )
                 Text(
                     stringResource(if (producto.disponible) R.string.vendor_menu_available else R.string.vendor_menu_paused),
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (producto.disponible) colors.primary else colors.error
+                    color = if (producto.disponible) colors.tertiary else colors.error
                 )
             }
         }
+        HorizontalDivider(color = colors.outlineVariant)
     }
 }
 
 /** Foto del producto o un ícono si no tiene. */
 @Composable
 internal fun ProductThumb(url: String?, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = Formas.pequena
     if (url.isNullOrBlank()) {
         Box(
-            modifier.clip(shape).background(MaterialTheme.colorScheme.primaryContainer),
+            modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.Fastfood, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            Icon(Icons.Filled.Fastfood, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     } else {
         AsyncImage(

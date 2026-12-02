@@ -1,5 +1,14 @@
 package com.example.cafeenlinea.ui.cart.view
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+
+import com.example.cafeenlinea.common.components.ProductImage
+import androidx.compose.ui.unit.sp
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +20,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.res.pluralStringResource
+import com.example.cafeenlinea.ui.cart.viewmodel.EstimacionUi
+import com.example.cafeenlinea.ui.orders.model.isoMillis
+import com.example.cafeenlinea.ui.orders.view.formatTime
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -30,14 +47,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.cart.model.CartItem
 import com.example.cafeenlinea.ui.cart.viewmodel.CartViewModel
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.cafeenlinea.R
 
@@ -59,7 +73,16 @@ fun CartView(
     val items by cartViewModel.items.collectAsState()
     val isSubmitting by cartViewModel.isSubmitting.collectAsState()
     val checkoutError by cartViewModel.checkoutError.collectAsState()
+    val cafeteria by cartViewModel.cafeteria.collectAsState()
+    val notaGeneral by cartViewModel.notaGeneral.collectAsState()
+    val estimacion by cartViewModel.estimacion.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Hora de recogida: al abrir el carrito y cada vez que cambian los productos
+    // (la espera junta varios toques seguidos de +/− en una sola consulta)
+    LaunchedEffect(items) {
+        cartViewModel.actualizarEstimacion(esperarMs = 400)
+    }
 
     // Si falla confirmar el pedido, avisa y conserva el carrito
     LaunchedEffect(checkoutError) {
@@ -74,7 +97,8 @@ fun CartView(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             if (items.isNotEmpty()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Espacio.l)) {
+                    PickupEstimate(estimacion)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -87,12 +111,12 @@ fun CartView(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    Button(
+                    BotonPrimario(
                         onClick = onCheckout,
                         enabled = !isSubmitting,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 12.dp)
+                            .padding(top = Espacio.m)
                     ) {
                         if (isSubmitting) {
                             CafeLoading(size = 28.dp)
@@ -117,9 +141,18 @@ fun CartView(
                 )
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(Espacio.l),
+                    verticalArrangement = Arrangement.spacedBy(Espacio.m)
                 ) {
+                    cafeteria?.let { caf ->
+                        item(key = "cafeteria") {
+                            Text(
+                                stringResource(R.string.cart_from_cafeteria, caf.nombre),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                     items(items, key = { it.id }) { item ->
                         CartItemRow(
                             item = item,
@@ -127,6 +160,18 @@ fun CartView(
                             onIncrease = { cartViewModel.increaseQuantity(item.id) },
                             onDecrease = { cartViewModel.decreaseQuantity(item.id) },
                             onRemove = { cartViewModel.removeItem(item.id) }
+                        )
+                    }
+                    item(key = "nota_general") {
+                        OutlinedTextField(
+                            value = notaGeneral,
+                            onValueChange = cartViewModel::onNotaGeneralChanged,
+                            enabled = !isSubmitting,
+                            label = { Text(stringResource(R.string.cart_notes_label)) },
+                            placeholder = { Text(stringResource(R.string.cart_notes_hint)) },
+                            supportingText = { Text(stringResource(R.string.cart_notes_support)) },
+                            maxLines = 3,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -145,24 +190,21 @@ private fun CartItemRow(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(Espacio.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AsyncImage(
-                model = item.image.ifBlank { R.drawable.cafe_express },
-                contentDescription = item.name,
-                placeholder = painterResource(R.drawable.cafe_express),
-                error = painterResource(R.drawable.cafe_express),
-                fallback = painterResource(R.drawable.cafe_express),
+            ProductImage(
+                image = item.image,
+                nombre = item.name,
+                iconSize = 26.sp,
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(10.dp)),
-                contentScale = ContentScale.Crop
+                    .clip(Formas.mediana)
             )
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 12.dp)
+                    .padding(horizontal = Espacio.m)
             ) {
                 Text(
                     text = item.name,
@@ -199,7 +241,7 @@ private fun CartItemRow(
                 IconButton(onClick = onDecrease, enabled = enabled) {
                     Text("–", style = MaterialTheme.typography.titleLarge)
                 }
-                Text("${item.quantity}", modifier = Modifier.padding(horizontal = 4.dp))
+                Text("${item.quantity}", modifier = Modifier.padding(horizontal = Espacio.xs))
                 IconButton(onClick = onIncrease, enabled = enabled) {
                     Text("+", style = MaterialTheme.typography.titleLarge)
                 }
@@ -207,3 +249,46 @@ private fun CartItemRow(
         }
     }
 }
+
+/** "Recógelo a las 10:25 (en 15 min) · 2 pedidos antes que el tuyo". No bloquea el pedido si falla. */
+@Composable
+private fun PickupEstimate(estado: EstimacionUi) {
+    val colors = MaterialTheme.colorScheme
+    val estimacion = estado.estimacion
+    val texto = when {
+        estimacion != null -> {
+            val hora = isoMillis(estimacion.horaRecogida)?.let { formatTime(it) }
+            if (hora != null) stringResource(R.string.cart_pickup_estimate, hora, estimacion.tiempoEstimadoMin)
+            else stringResource(R.string.cart_pickup_minutes, estimacion.tiempoEstimadoMin)
+        }
+        estado.cargando -> stringResource(R.string.cart_pickup_loading)
+        else -> return
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = Espacio.m)
+    ) {
+        Icon(Icons.Filled.Schedule, contentDescription = null, tint = colors.tertiary, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(Espacio.s))
+        Column {
+            Text(texto, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            if (estimacion != null && estimacion.pedidosEnCola > 0) {
+                Text(
+                    pluralStringResource(R.plurals.cart_pickup_queue, estimacion.pedidosEnCola, estimacion.pedidosEnCola),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            }
+            if (estimacion != null) {
+                Text(
+                    stringResource(R.string.cart_pickup_starts),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+

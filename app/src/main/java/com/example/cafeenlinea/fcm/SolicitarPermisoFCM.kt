@@ -10,8 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import com.google.firebase.messaging.FirebaseMessaging
 
+/**
+ * Pide el permiso POST_NOTIFICATIONS en Android 13+. El token de FCM lo registra
+ * [PushTokenManager] cuando hay sesión (ya no se imprime en Logcat).
+ */
 @Composable
 fun SolicitarPermisoFCM() {
     val context = LocalContext.current
@@ -19,15 +22,10 @@ fun SolicitarPermisoFCM() {
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        if (isGranted) {
-            Log.d("FCM_PERMISOS", "Permiso de notificaciones concedido")
-        } else {
-            Log.w("FCM_PERMISOS", "Permiso de notificaciones denegado")
-        }
+        Log.d("FCM_PERMISOS", if (isGranted) "Permiso de notificaciones concedido" else "Permiso de notificaciones denegado")
     }
 
     LaunchedEffect(Unit) {
-        // 1. Pedir permiso si estás en Android 13 (API 33) o superior
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val hasPermission = ContextCompat.checkSelfPermission(
                 context,
@@ -36,17 +34,6 @@ fun SolicitarPermisoFCM() {
 
             if (!hasPermission) {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-
-        // 2. Obtener e imprimir el token de FCM
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                Log.d("FCM_TOKEN", "========================================")
-                Log.d("FCM_TOKEN", "TOKEN: ${task.result}")
-                Log.d("FCM_TOKEN", "========================================")
-            } else {
-                Log.w("FCM_TOKEN", "Error al obtener el token", task.exception)
             }
         }
     }

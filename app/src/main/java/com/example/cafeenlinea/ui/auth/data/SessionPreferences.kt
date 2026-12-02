@@ -19,6 +19,7 @@ private const val KEY_BIOMETRIC_OFFERED = "auth_biometric_offered"
 const val ROL_VENDEDOR = "VENDEDOR"
 const val ROL_JEFE = "JEFE"
 const val ROL_ADMIN_PLATAFORMA = "ADMIN_PLATAFORMA"
+const val ROL_ADMIN_ESCUELA = "ADMIN_ESCUELA"
 
 /** El equipo de la plataforma no pertenece a ninguna escuela; todos los demás sí. */
 fun necesitaEscuela(rol: String?): Boolean = rol != ROL_ADMIN_PLATAFORMA
@@ -63,6 +64,9 @@ class SessionPreferences(context: Context) {
 
     /** El dueño de la cafetería: sus cafeterías, vendedores y el estado de su negocio. */
     fun isOwner(): Boolean = rol() == ROL_JEFE
+
+    /** Administra una escuela: pide como alumno y además ve el reporte de ventas de su escuela. */
+    fun isSchoolAdmin(): Boolean = rol() == ROL_ADMIN_ESCUELA && !escuelaId().isNullOrBlank()
 
     /** El equipo de la plataforma: aprueba las cafeterías que se registran. */
     fun isPlatformAdmin(): Boolean = rol() == ROL_ADMIN_PLATAFORMA

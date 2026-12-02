@@ -1,5 +1,7 @@
 package com.example.cafeenlinea.ui.home.model
 
+import com.example.cafeenlinea.common.TextoBusqueda
+
 /**
  * Modelos de la pantalla de la cafeteria. Ahora el menu se arma en la app a partir
  * de los productos de tu servidor (ver CafeteriaRepository), pero la pantalla sigue
@@ -25,7 +27,13 @@ data class FeaturedItem(
     val price: Double,
     val priceText: String,
     val image: String,
-    val productId: String = ""
+    val productId: String = "",
+    /** Seccion (categoria) del platillo, para saber que extras le tocan. */
+    val section: String = "",
+    /** Minutos que tarda en prepararse (los pone el dueño o el vendedor). */
+    val prepMin: Int = 0,
+    /** Extras que el vendedor le marcó; vacía = los de su categoría. */
+    val extrasIds: List<String> = emptyList()
 )
 
 /** Un producto del menu dentro de una seccion. */
@@ -38,7 +46,11 @@ data class CafeteriaProduct(
     val price: Double,
     val priceText: String,
     val image: String,
-    val productId: String = ""
+    val productId: String = "",
+    /** Minutos que tarda en prepararse (los pone el dueño o el vendedor). */
+    val prepMin: Int = 0,
+    /** Extras que el vendedor le marcó; vacía = los de su categoría. */
+    val extrasIds: List<String> = emptyList()
 )
 
 /** Una seccion del menu (en el servidor es la `categoria` del producto). */
@@ -59,14 +71,32 @@ data class Combo(
     val productId: String = ""
 )
 
-/** Un extra que se cobra aparte (ej. leche vegetal). */
+/**
+ * Un extra que se cobra aparte (ej. leche vegetal).
+ * [aplicaA]: categorias donde se ofrece (las elige el vendedor); vacia = en todo el menu.
+ */
 data class Extra(
     val id: Int,
     val name: String,
     val price: Double,
     val priceText: String,
-    val productId: String = ""
+    val productId: String = "",
+    val aplicaA: List<String> = emptyList()
 )
+
+/** true si el extra se ofrece en un producto de la [categoria] dada (sin importar acentos ni mayusculas). */
+fun Extra.seOfreceEn(categoria: String): Boolean =
+    aplicaA.isEmpty() || aplicaA.any { TextoBusqueda.normalizar(it) == TextoBusqueda.normalizar(categoria) }
+
+/** Los extras que se ofrecen en un producto de la [categoria] dada. */
+fun List<Extra>.para(categoria: String): List<Extra> = filter { it.seOfreceEn(categoria) }
+
+/**
+ * Los extras de UN producto: los que el vendedor le marcó a ese producto; si no le
+ * marcó ninguno, los que se ofrecen en su categoría.
+ */
+fun List<Extra>.paraProducto(extrasIds: List<String>, categoria: String): List<Extra> =
+    if (extrasIds.isNotEmpty()) filter { it.productId in extrasIds } else para(categoria)
 
 /** Menu completo ya armado para la pantalla. */
 data class CafeteriaHomeResponse(

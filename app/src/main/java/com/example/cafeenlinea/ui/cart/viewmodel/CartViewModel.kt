@@ -3,18 +3,35 @@ package com.example.cafeenlinea.ui.cart.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cafeenlinea.data.remote.ApiClient
+import com.example.cafeenlinea.data.remote.EstimacionRecogida
 import com.example.cafeenlinea.data.remote.Pedido
 import com.example.cafeenlinea.data.remote.mensajeDeError
 import com.example.cafeenlinea.ui.cart.model.CartItem
+import com.example.cafeenlinea.ui.cart.model.NOTAS_PEDIDO_MAX
 import com.example.cafeenlinea.ui.cart.model.buildOrderItems
+import com.example.cafeenlinea.ui.cart.model.buildOrderNotes
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Envía el pedido al servidor: (usuarioId, cafeteriaId, productoId -> cantidad). */
-typealias EnviarPedido = suspend (String, String, Map<String, Int>) -> Pedido
+/** Envía el pedido al servidor: (usuarioId, cafeteriaId, productoId -> cantidad, notas). */
+typealias EnviarPedido = suspend (String, String, Map<String, Int>, String) -> Pedido
+
+/** Pregunta a qué hora se recogería: (cafeteriaId, productoId -> cantidad). */
+typealias EstimarRecogida = suspend (String, Map<String, Int>) -> EstimacionRecogida
+
+/** Hora estimada de recogida del carrito actual. */
+data class EstimacionUi(
+    val estimacion: EstimacionRecogida? = null,
+    val cargando: Boolean = false,
+    /** No se pudo calcular (sin internet...). No impide pedir. */
+    val error: Boolean = false
+)
 
 /** La cafetería a la que va el pedido (la de los productos del carrito). */
 data class CarritoCafeteria(val id: String, val nombre: String)
@@ -27,11 +44,22 @@ data class ProductoPendiente(val item: CartItem, val cafeteria: CarritoCafeteria
  * Home (donde se agregan productos) como el Carrito (donde se muestran)
  * compartan la misma instancia.
  *
+ * @param estimarRecogida Calcula la hora de recogida (null = no se muestra, ej. en pruebas).
  * @param enviarPedido Se puede reemplazar en las pruebas por uno falso.
  */
 class CartViewModel(
+    private val estimarRecogida: EstimarRecogida? = ApiClient::estimarRecogida,
     private val enviarPedido: EnviarPedido = ApiClient::crearPedido
 ) : ViewModel() {
+
+    /** Nota para todo el pedido (ej. "paso a las 10"). Se borra al confirmar. */
+    private val _notaGeneral = MutableStateFlow("")
+    val notaGeneral: StateFlow<String> = _notaGeneral.asStateFlow()
+
+    private val _estimacion = MutableStateFlow(EstimacionUi())
+    val estimacion: StateFlow<EstimacionUi> = _estimacion.asStateFlow()
+
+    private var estimacionJob: Job? = null
 
     private val _items = MutableStateFlow<List<CartItem>>(emptyList())
     val items: StateFlow<List<CartItem>> = _items.asStateFlow()
@@ -126,6 +154,39 @@ class CartViewModel(
     fun clearCart() {
         _items.update { emptyList() }
         _cafeteria.value = null
+        estimacionJob?.cancel()
+        _estimacion.value = EstimacionUi()
+    }
+
+    fun onNotaGeneralChanged(valor: String) {
+        _notaGeneral.value = valor.take(NOTAS_PEDIDO_MAX)
+    }
+
+    /**
+     * Vuelve a calcular la hora de recogida del carrito. La pantalla del carrito
+     * lo llama al abrirse y cada vez que cambian los productos; [esperarMs] junta
+     * varios toques seguidos de +/− en una sola consulta.
+     */
+    fun actualizarEstimacion(esperarMs: Long = 0) {
+        estimacionJob?.cancel()
+        val estimar = estimarRecogida ?: return
+        val cafeteriaId = _cafeteria.value?.id
+        val orden = buildOrderItems(_items.value)
+        if (cafeteriaId.isNullOrBlank() || orden.isNullOrEmpty()) {
+            _estimacion.value = EstimacionUi()
+            return
+        }
+        estimacionJob = viewModelScope.launch {
+            if (esperarMs > 0) delay(esperarMs)
+            _estimacion.update { it.copy(cargando = true, error = false) }
+            try {
+                _estimacion.value = EstimacionUi(estimacion = estimar(cafeteriaId, orden))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _estimacion.value = EstimacionUi(error = true)
+            }
+        }
     }
 
     /** Carrito vacío: el siguiente producto puede ser de cualquier cafetería. */
@@ -166,8 +227,10 @@ class CartViewModel(
             _isSubmitting.value = true
             _checkoutError.value = null
             try {
-                val pedido = enviarPedido(usuarioId, cafeteriaId, orderItems)
+                val notas = buildOrderNotes(_items.value, _notaGeneral.value)
+                val pedido = enviarPedido(usuarioId, cafeteriaId, orderItems, notas)
                 clearCart()
+                _notaGeneral.value = ""
                 _createdOrder.value = pedido
             } catch (e: Exception) {
                 _checkoutError.value = mensajeDeError(e, "confirmar tu pedido")

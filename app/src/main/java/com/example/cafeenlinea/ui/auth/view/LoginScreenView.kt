@@ -1,5 +1,12 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -12,13 +19,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +60,6 @@ import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.auth.viewmodel.LoginViewModel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.TextButton
 
 /** Espacio entre los puntos de la contraseña oculta. Más negativo = más juntos. */
 internal val PasswordDotSpacing = (-1).sp
@@ -90,7 +94,7 @@ fun LoginScreenView(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = Espacio.xxl),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -100,7 +104,7 @@ fun LoginScreenView(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(Formas.grande)
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -109,15 +113,15 @@ fun LoginScreenView(
                 text = stringResource(R.string.app_display_name),
                 color = colors.onBackground,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 24.sp
+                style = MaterialTheme.typography.headlineSmall
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Espacio.xs))
 
             Text(
                 text = stringResource(R.string.login_tagline),
                 color = colors.onSurfaceVariant,
-                fontSize = 14.sp
+                style = MaterialTheme.typography.bodyMedium
             )
 
             Spacer(modifier = Modifier.height(36.dp))
@@ -132,7 +136,7 @@ fun LoginScreenView(
                 isError = uiState.usernameError != null,
                 supportingText = {
                     uiState.usernameError?.let { err ->
-                        Text(text = err, color = colors.error, fontSize = 12.sp)
+                        Text(text = err, color = colors.error, style = MaterialTheme.typography.bodySmall)
                     }
                 },
                 keyboardOptions = KeyboardOptions(
@@ -143,12 +147,12 @@ fun LoginScreenView(
                 keyboardActions = KeyboardActions(
                     onNext = { passwordFocusRequester.requestFocus() }
                 ),
-                shape = RoundedCornerShape(10.dp),
+                shape = Formas.mediana,
                 colors = authFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espacio.s))
 
             // --- CAMPO CONTRASEÑA ---
             OutlinedTextField(
@@ -160,7 +164,7 @@ fun LoginScreenView(
                 isError = uiState.passwordError != null,
                 supportingText = {
                     uiState.passwordError?.let { err ->
-                        Text(text = err, color = colors.error, fontSize = 12.sp)
+                        Text(text = err, color = colors.error, style = MaterialTheme.typography.bodySmall)
                     }
                 },
                 keyboardOptions = KeyboardOptions(
@@ -177,7 +181,7 @@ fun LoginScreenView(
                         }
                     }
                 ),
-                shape = RoundedCornerShape(10.dp),
+                shape = Formas.mediana,
                 colors = authFieldColors(),
                 // Los puntos ocultos se veían muy separados por el letterSpacing del tema.
                 textStyle = if (passwordVisible) {
@@ -210,25 +214,24 @@ fun LoginScreenView(
 
             // Mensaje de error general o temporizador de bloqueo
             if (uiState.error != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Espacio.s))
                 Text(
                     text = uiState.error!!,
                     color = colors.error,
-                    fontSize = 13.sp
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(Espacio.xl))
 
             // --- BOTÓN INICIAR SESIÓN ---
-            Button(
+            BotonPrimario(
                 onClick = {
                     keyboardController?.hide()
                     focusManager.clearFocus()
                     viewModel.login()
                 },
                 enabled = uiState.isButtonEnabled,
-                shape = RoundedCornerShape(10.dp),
                 colors = authButtonColors(),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -243,25 +246,25 @@ fun LoginScreenView(
                     } else {
                         stringResource(R.string.login_button)
                     }
-                    Text(buttonText, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(buttonText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                 }
             }
 
             if (!uiState.isLoading) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Espacio.s))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.login_no_account), color = colors.onSurfaceVariant, fontSize = 14.sp)
-                    TextButton(onClick = onNavigateToRegister) {
+                    Text(stringResource(R.string.login_no_account), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    BotonTexto(onClick = onNavigateToRegister) {
                         Text(stringResource(R.string.login_go_register), color = colors.primary, fontWeight = FontWeight.Medium)
                     }
                 }
             }
 
             if (uiState.isLoading) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(Espacio.m))
                 Text(
                     text = stringResource(R.string.login_connecting),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
             }

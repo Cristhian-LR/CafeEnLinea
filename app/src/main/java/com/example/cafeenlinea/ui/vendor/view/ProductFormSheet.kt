@@ -1,11 +1,31 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.data.remote.Producto
+
+import com.example.cafeenlinea.ui.vendor.model.alternarExtra
+
+import com.example.cafeenlinea.ui.designsystem.NotaObligatorios
+
+import com.example.cafeenlinea.ui.designsystem.obligatorio
+
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonSecundario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
+import com.example.cafeenlinea.ui.designsystem.AppChip
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,22 +36,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,17 +62,24 @@ import com.example.cafeenlinea.R
 import com.example.cafeenlinea.common.TextoBusqueda
 import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.vendor.model.ProductForm
+import com.example.cafeenlinea.ui.vendor.model.alternarAplicaA
+import com.example.cafeenlinea.ui.vendor.model.aplicaEn
+import com.example.cafeenlinea.ui.vendor.model.categoriasParaExtras
 import com.example.cafeenlinea.ui.vendor.model.sugerirCategorias
 
 /**
  * Formulario para crear o editar un producto, en una hoja que sube desde abajo.
  * La categoría se escribe libremente y se sugieren las que ya tiene el menú.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun ProductFormSheet(
     form: ProductForm,
     categorias: List<String>,
+    /** Extras de la cafetería para elegir cuáles se le pueden agregar a este producto. */
+    extrasDeLaCafeteria: List<Producto> = emptyList(),
+    /** El vendedor ve el tiempo de preparación pero solo el dueño lo cambia. */
+    puedeEditarTiempo: Boolean = true,
     onChange: ((ProductForm) -> ProductForm) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit
@@ -79,8 +102,8 @@ internal fun ProductFormSheet(
                 .verticalScroll(rememberScrollState())
                 .imePadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp)
+                .padding(horizontal = Espacio.xl)
+                .padding(bottom = Espacio.xl)
         ) {
             Text(
                 stringResource(if (form.esNuevo) R.string.vendor_form_new else R.string.vendor_form_edit),
@@ -88,21 +111,21 @@ internal fun ProductFormSheet(
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Espacio.l))
 
             // --- FOTO ---
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProductThumb(form.imagenVisible, Modifier.size(88.dp))
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.width(Espacio.l))
                 Column {
-                    OutlinedButton(
+                    BotonSecundario(
                         onClick = {
                             picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         },
                         enabled = enabled
                     ) {
                         Icon(Icons.Filled.AddAPhoto, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Espacio.s))
                         Text(
                             stringResource(
                                 if (form.imagenVisible == null) R.string.vendor_form_photo_add
@@ -111,19 +134,20 @@ internal fun ProductFormSheet(
                         )
                     }
                     if (form.imagenVisible != null) {
-                        TextButton(
+                        BotonTexto(
                             onClick = { onChange { it.copy(imagenLocal = null, imagenUrl = null) } },
                             enabled = enabled
                         ) { Text(stringResource(R.string.vendor_form_photo_remove), color = colors.error) }
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Espacio.l))
 
+            NotaObligatorios()
             FormField(
                 value = form.nombre,
                 onValueChange = { v -> onChange { it.copy(nombre = v, errores = it.errores.copy(nombre = null)) } },
-                label = stringResource(R.string.vendor_form_name),
+                label = obligatorio(stringResource(R.string.vendor_form_name)),
                 error = form.errores.nombre,
                 enabled = enabled,
                 capitalization = KeyboardCapitalization.Sentences
@@ -134,7 +158,7 @@ internal fun ProductFormSheet(
                 onValueChange = { v ->
                     onChange { it.copy(precio = v.filter { c -> c.isDigit() || c == '.' || c == ',' }, errores = it.errores.copy(precio = null)) }
                 },
-                label = stringResource(R.string.vendor_form_price, form.moneda),
+                label = obligatorio(stringResource(R.string.vendor_form_price, form.moneda)),
                 error = form.errores.precio,
                 enabled = enabled,
                 keyboardType = KeyboardType.Decimal
@@ -147,7 +171,7 @@ internal fun ProductFormSheet(
             FormField(
                 value = form.categoria,
                 onValueChange = { v -> onChange { it.copy(categoria = v, errores = it.errores.copy(categoria = null)) } },
-                label = stringResource(R.string.vendor_form_category),
+                label = obligatorio(stringResource(R.string.vendor_form_category)),
                 error = form.errores.categoria,
                 hint = stringResource(
                     if (esNueva && sugerencias.isEmpty()) R.string.vendor_form_category_new
@@ -158,16 +182,76 @@ internal fun ProductFormSheet(
             )
             if (sugerencias.isNotEmpty()) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Espacio.s),
                     modifier = Modifier
                         .horizontalScroll(rememberScrollState())
-                        .padding(bottom = 8.dp)
+                        .padding(bottom = Espacio.s)
                 ) {
                     sugerencias.forEach { categoria ->
                         AssistChip(
                             onClick = { onChange { it.copy(categoria = categoria, errores = it.errores.copy(categoria = null)) } },
                             label = { Text(categoria) },
                             enabled = enabled
+                        )
+                    }
+                }
+            }
+
+            // --- Solo extras: en qué categorías se ofrece ---
+            if (form.esExtra) {
+                val opciones = categoriasParaExtras(categorias)
+                Text(
+                    stringResource(R.string.vendor_form_extra_applies_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                    modifier = Modifier.padding(top = Espacio.xs)
+                )
+                Text(
+                    stringResource(
+                        if (opciones.isEmpty()) R.string.vendor_form_extra_applies_none
+                        else R.string.vendor_form_extra_applies_hint
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Espacio.s),
+                    modifier = Modifier.padding(top = Espacio.xs, bottom = Espacio.s)
+                ) {
+                    opciones.forEach { categoria ->
+                        AppChip(
+                            selected = form.aplicaEn(categoria),
+                            onClick = { if (enabled) onChange { it.alternarAplicaA(categoria) } },
+                            label = { Text(categoria) }
+                        )
+                    }
+                }
+            }
+
+            // --- Productos normales: qué extras se le pueden agregar ---
+            if (!form.esExtra && form.categoria.isNotBlank() && extrasDeLaCafeteria.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.vendor_form_extras_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                    modifier = Modifier.padding(top = Espacio.xs)
+                )
+                Text(
+                    stringResource(R.string.vendor_form_extras_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Espacio.s),
+                    modifier = Modifier.padding(top = Espacio.xs, bottom = Espacio.s)
+                ) {
+                    extrasDeLaCafeteria.forEach { extra ->
+                        AppChip(
+                            selected = extra.id in form.extras,
+                            onClick = { if (enabled) onChange { it.alternarExtra(extra.id) } },
+                            label = { Text(stringResource(R.string.vendor_form_extra_chip, extra.nombre, extra.precio.texto())) }
                         )
                     }
                 }
@@ -187,21 +271,23 @@ internal fun ProductFormSheet(
                 onValueChange = { v ->
                     onChange { it.copy(tiempoPreparacion = v.filter(Char::isDigit).take(3), errores = it.errores.copy(tiempo = null)) }
                 },
-                label = stringResource(R.string.vendor_form_time),
+                label = if (puedeEditarTiempo) obligatorio(stringResource(R.string.vendor_form_time))
+                else stringResource(R.string.vendor_form_time),
                 error = form.errores.tiempo,
-                enabled = enabled,
+                enabled = enabled && puedeEditarTiempo,
+                hint = if (puedeEditarTiempo) null else stringResource(R.string.vendor_form_time_owner_only),
                 keyboardType = KeyboardType.Number
             )
 
             // El inventario inicial solo al crear; al editar se cambia desde Inventario
             if (form.esNuevo) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Espacio.m)) {
                     FormField(
                         value = form.stockInicial,
                         onValueChange = { v ->
                             onChange { it.copy(stockInicial = v.filter(Char::isDigit).take(4), errores = it.errores.copy(stock = null)) }
                         },
-                        label = stringResource(R.string.vendor_form_stock),
+                        label = obligatorio(stringResource(R.string.vendor_form_stock)),
                         error = form.errores.stock,
                         enabled = enabled,
                         keyboardType = KeyboardType.Number,
@@ -212,7 +298,7 @@ internal fun ProductFormSheet(
                         onValueChange = { v ->
                             onChange { it.copy(puntoReorden = v.filter(Char::isDigit).take(4), errores = it.errores.copy(puntoReorden = null)) }
                         },
-                        label = stringResource(R.string.vendor_form_reorder),
+                        label = obligatorio(stringResource(R.string.vendor_form_reorder)),
                         error = form.errores.puntoReorden,
                         enabled = enabled,
                         keyboardType = KeyboardType.Number,
@@ -224,7 +310,7 @@ internal fun ProductFormSheet(
                     stringResource(R.string.vendor_form_stock_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding(bottom = Espacio.s)
                 )
             }
 
@@ -252,15 +338,14 @@ internal fun ProductFormSheet(
             }
 
             form.error?.let {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Espacio.s))
                 Text(it, color = colors.error, style = MaterialTheme.typography.bodyMedium)
             }
 
             Spacer(Modifier.height(20.dp))
-            Button(
+            BotonPrimario(
                 onClick = onSave,
                 enabled = enabled,
-                shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
                 if (form.guardando) CafeLoading(size = 28.dp)
@@ -301,7 +386,7 @@ private fun FormField(
             capitalization = capitalization,
             imeAction = if (singleLine) ImeAction.Next else ImeAction.Default
         ),
-        shape = RoundedCornerShape(10.dp),
+        shape = Formas.mediana,
         modifier = modifier
     )
 }

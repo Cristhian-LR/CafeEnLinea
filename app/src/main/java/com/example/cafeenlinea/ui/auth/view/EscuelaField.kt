@@ -1,12 +1,17 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
@@ -16,7 +21,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,12 +84,12 @@ internal fun EscuelaField(
                         seleccion.error != null -> Text(
                             stringResource(seleccion.error, ESCUELA_MIN_LENGTH),
                             color = colors.error,
-                            fontSize = 12.sp
+                            style = MaterialTheme.typography.bodySmall
                         )
                         elegida != null -> Text(
                             stringResource(R.string.register_school_found, elegida.ciudad.ifBlank { elegida.clave }),
                             color = colors.primary,
-                            fontSize = 12.sp
+                            style = MaterialTheme.typography.bodySmall
                         )
                         seleccion.esNueva && seleccion.texto.trim().length >= ESCUELA_MIN_LENGTH -> Hint(
                             stringResource(R.string.register_school_new)
@@ -102,7 +106,7 @@ internal fun EscuelaField(
                     onNext = { focusManager.moveFocus(FocusDirection.Down) },
                     onDone = { onDone() }
                 ),
-                shape = RoundedCornerShape(10.dp),
+                shape = Formas.mediana,
                 colors = authFieldColors(),
                 modifier = Modifier
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, enabled)
@@ -116,7 +120,7 @@ internal fun EscuelaField(
                             Column {
                                 Text(escuela.nombre, color = colors.onSurface)
                                 if (escuela.ciudad.isNotBlank()) {
-                                    Text(escuela.ciudad, color = colors.onSurfaceVariant, fontSize = 12.sp)
+                                    Text(escuela.ciudad, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         },
@@ -131,7 +135,7 @@ internal fun EscuelaField(
 
         AnimatedVisibility(visible = seleccion.esNueva) {
             Column {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Espacio.s))
                 OutlinedTextField(
                     value = seleccion.ciudad,
                     onValueChange = onCiudadChanged,
@@ -140,14 +144,14 @@ internal fun EscuelaField(
                     enabled = enabled,
                     isError = seleccion.ciudadError != null,
                     supportingText = seleccion.ciudadError?.let {
-                        { Text(stringResource(it), color = colors.error, fontSize = 12.sp) }
+                        { Text(stringResource(it), color = colors.error, style = MaterialTheme.typography.bodySmall) }
                     },
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
                         imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(onDone = { onDone() }),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Formas.mediana,
                     colors = authFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -161,10 +165,10 @@ internal fun EscuelaField(
                 Text(
                     seleccion.catalogoError,
                     color = colors.onSurfaceVariant,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onRetryCatalog) {
+                BotonTexto(onClick = onRetryCatalog) {
                     Text(stringResource(R.string.action_retry), color = colors.primary)
                 }
             }
@@ -174,5 +178,5 @@ internal fun EscuelaField(
 
 @Composable
 private fun Hint(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }

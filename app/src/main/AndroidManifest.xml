@@ -19,6 +19,14 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CafeEnLinea">
 
+        <!-- Push que muestra Android solo (app cerrada): mismo ícono y canal que los de la app abierta -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="pedidos_channel" />
+
         <service
             android:name="com.example.cafeenlinea.fcm.MyFirebaseMessagingService"
             android:exported="false">

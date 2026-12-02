@@ -34,3 +34,27 @@ fun buildOrderItems(items: List<CartItem>): Map<String, Int>? {
     }
     return resultado
 }
+/** Lo más que acepta el servidor en las notas del pedido (el resto se corta). */
+const val NOTAS_PEDIDO_MAX = 200
+
+/**
+ * Notas para la cocina. Los extras viajan como piezas sueltas, así que aquí se
+ * aclara a qué producto va cada uno, junto con la nota de cada renglón y la nota
+ * general del pedido. Ej.:
+ *   1× Café (+ Leche vegetal): sin azúcar
+ *   Nota: paso por él a las 10
+ * Los renglones sin extras ni nota no se repiten (ya van en los productos).
+ */
+fun buildOrderNotes(items: List<CartItem>, notaGeneral: String): String {
+    val lineas = items.mapNotNull { item ->
+        val nota = item.note.trim()
+        if (item.extras.isEmpty() && nota.isEmpty()) return@mapNotNull null
+        buildString {
+            append("${item.quantity}× ${item.name}")
+            if (item.extras.isNotEmpty()) append(" (+ ${item.extras.joinToString(", ") { it.name }})")
+            if (nota.isNotEmpty()) append(": $nota")
+        }
+    }.toMutableList()
+    notaGeneral.trim().takeIf { it.isNotEmpty() }?.let { lineas += "Nota: $it" }
+    return lineas.joinToString("\n").take(NOTAS_PEDIDO_MAX)
+}

@@ -1,6 +1,7 @@
 package com.example.cafeenlinea.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +25,7 @@ import com.example.cafeenlinea.ui.onboarding.view.OnboardingView
 import com.example.cafeenlinea.ui.auth.view.RegisterScreenView
 import com.example.cafeenlinea.data.remote.ApiClient
 import com.example.cafeenlinea.ui.admin.AdminScreen
+import com.example.cafeenlinea.fcm.PushTokenManager
 import com.example.cafeenlinea.ui.auth.view.BusinessRegisterScreenView
 import com.example.cafeenlinea.ui.auth.viewmodel.BusinessRegisterViewModel
 import com.example.cafeenlinea.ui.owner.view.OwnerMainScreen
@@ -142,6 +144,8 @@ fun AppNavHost(
         }
 
         composable(NavRoutes.HOME) {
+            // Con sesión: este teléfono recibe los push de la cuenta (se renueva en cada entrada)
+            LaunchedEffect(Unit) { PushTokenManager.registrar(context) }
             val onLogout = {
                 navController.navigate(NavRoutes.LOGIN) {
                     popUpTo(NavRoutes.HOME) { inclusive = true }

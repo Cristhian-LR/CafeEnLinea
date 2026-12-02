@@ -1,5 +1,12 @@
 package com.example.cafeenlinea.ui.onboarding.view
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
 import android.app.Activity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -43,7 +50,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
@@ -51,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -188,7 +193,7 @@ private fun OnboardingTopBar(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = 24.dp, end = 12.dp, top = 8.dp)
+            .padding(start = Espacio.xl, end = Espacio.m, top = Espacio.s)
             .height(48.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -200,7 +205,7 @@ private fun OnboardingTopBar(
                 tint = GreenLightest,
                 modifier = Modifier.size(22.dp)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(Espacio.s))
             Text(
                 text = stringResource(R.string.app_display_name),
                 style = MaterialTheme.typography.titleMedium,
@@ -210,7 +215,7 @@ private fun OnboardingTopBar(
         }
 
         AnimatedVisibility(visible = showSkip, enter = fadeIn(), exit = fadeOut()) {
-            TextButton(
+            BotonTexto(
                 onClick = onSkip,
                 colors = ButtonDefaults.textButtonColors(contentColor = GreenLightest)
             ) {
@@ -235,7 +240,7 @@ private fun OnboardingPageContent(page: OnboardingPage, pageOffset: Float) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 28.dp)
-                .padding(top = 32.dp)
+                .padding(top = Espacio.xxl)
                 .navigationBarsPadding()
                 .padding(bottom = BottomControlsHeight)
                 .graphicsLayer {
@@ -253,11 +258,11 @@ private fun OnboardingPageContent(page: OnboardingPage, pageOffset: Float) {
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.2.sp,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = Espacio.m, vertical = Espacio.s)
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Espacio.l))
 
             Text(
                 text = stringResource(page.title),
@@ -266,7 +271,7 @@ private fun OnboardingPageContent(page: OnboardingPage, pageOffset: Float) {
                 color = MaterialTheme.colorScheme.onBackground
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Espacio.m))
 
             Text(
                 text = stringResource(page.description),
@@ -380,7 +385,7 @@ private fun HeroIllustration(page: OnboardingPage) {
 private fun HighlightChip(icon: ImageVector, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.size(52.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = Formas.grande,
         color = Color.White,
         shadowElevation = 8.dp
     ) {
@@ -424,14 +429,12 @@ private fun OnboardingBottomControls(
             label = "nextButton"
         ) { last ->
             if (last) {
-                Button(
+                BotonPrimario(
                     onClick = onFinish,
-                    shape = RoundedCornerShape(50),
-                    contentPadding = PaddingValues(horizontal = 28.dp),
                     modifier = Modifier.height(56.dp)
                 ) {
                     Text(stringResource(R.string.onboarding_start), style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(Espacio.s))
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
                 }
             } else {
@@ -446,7 +449,7 @@ private fun OnboardingBottomControls(
 
 @Composable
 private fun PageIndicator(pageCount: Int, currentPage: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Espacio.s)) {
         repeat(pageCount) { index ->
             val selected = index == currentPage
             val width by animateDpAsState(if (selected) 28.dp else 8.dp, label = "indicatorWidth")

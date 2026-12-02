@@ -51,7 +51,8 @@ internal fun construirMenu(nombreCafeteria: String, productos: List<Producto>): 
                 name = p.nombre,
                 price = p.precio.monto,
                 priceText = precioTexto(p.precio),
-                productId = p.id
+                productId = p.id,
+                aplicaA = p.aplicaA.orEmpty()
             )
         }
 
@@ -83,7 +84,10 @@ internal fun construirMenu(nombreCafeteria: String, productos: List<Producto>): 
                 price = p.precio.monto,
                 priceText = precioTexto(p.precio),
                 image = p.imagenUrl.orEmpty(),
-                productId = p.id
+                productId = p.id,
+                section = p.categoria.trim().ifEmpty { "Menú" },
+                prepMin = p.tiempoPreparacionMin,
+                extrasIds = p.extras.orEmpty()
             )
         }
 
@@ -103,7 +107,9 @@ internal fun construirMenu(nombreCafeteria: String, productos: List<Producto>): 
                         price = p.precio.monto,
                         priceText = precioTexto(p.precio),
                         image = p.imagenUrl.orEmpty(),
-                        productId = p.id
+                        productId = p.id,
+                        prepMin = p.tiempoPreparacionMin,
+                        extrasIds = p.extras.orEmpty()
                     )
                 }
             )

@@ -87,6 +87,10 @@ data class ProductForm(
     val puntoReorden: String = "5",
     val destacado: Boolean = false,
     val etiqueta: String = "",
+    /** Solo si es un extra: categorías donde se ofrece. Vacía = en todo el menú. */
+    val aplicaA: List<String> = emptyList(),
+    /** Solo si NO es un extra: ids de los extras que se le pueden agregar. Vacía = los de su categoría. */
+    val extras: List<String> = emptyList(),
     /** Imagen ya subida a Cloudinary (al editar). */
     val imagenUrl: String? = null,
     /** Imagen elegida en el teléfono que todavía no se sube (Uri como texto). */
@@ -96,6 +100,9 @@ data class ProductForm(
     val error: String? = null
 ) {
     val esNuevo: Boolean get() = productoId == null
+
+    /** Los productos de la categoría "Extras" se cobran aparte al pedir otro producto. */
+    val esExtra: Boolean get() = esCategoriaExtras(categoria)
 
     /** Lo que se ve como foto: la recién elegida o la que ya tenía. */
     val imagenVisible: String? get() = imagenLocal ?: imagenUrl
@@ -115,10 +122,36 @@ data class ProductForm(
             puntoReorden = producto.inventario.puntoReorden.toString(),
             destacado = producto.destacado,
             etiqueta = producto.etiqueta,
+            aplicaA = producto.aplicaA.orEmpty(),
+            extras = producto.extras.orEmpty(),
             imagenUrl = producto.imagenUrl?.takeIf { it.isNotBlank() }
         )
     }
 }
+
+fun esCategoriaExtras(categoria: String): Boolean = TextoBusqueda.normalizar(categoria) == "extras"
+
+/** Categorías donde puede ofrecerse un extra: todas menos "Extras" y "Combos". */
+fun categoriasParaExtras(categorias: List<String>): List<String> =
+    categorias.filter { TextoBusqueda.normalizar(it) !in setOf("extras", "combos") }
+
+/** Marca o desmarca una categoría del extra (sin importar acentos ni mayúsculas). */
+fun ProductForm.alternarAplicaA(categoria: String): ProductForm {
+    val clave = TextoBusqueda.normalizar(categoria)
+    val yaEsta = aplicaA.any { TextoBusqueda.normalizar(it) == clave }
+    return copy(aplicaA = if (yaEsta) aplicaA.filterNot { TextoBusqueda.normalizar(it) == clave } else aplicaA + categoria)
+}
+
+/** Marca o desmarca un extra para este producto. */
+fun ProductForm.alternarExtra(extraId: String): ProductForm =
+    copy(extras = if (extraId in extras) extras - extraId else extras + extraId)
+
+/** Extras de la cafetería que se le pueden ofrecer a un producto (no a sí mismo). */
+fun extrasDisponibles(productos: List<Producto>, productoId: String?): List<Producto> =
+    productos.filter { esCategoriaExtras(it.categoria) && it.id != productoId }
+
+fun ProductForm.aplicaEn(categoria: String): Boolean =
+    aplicaA.any { TextoBusqueda.normalizar(it) == TextoBusqueda.normalizar(categoria) }
 
 /** 35.0 -> "35", 35.5 -> "35.50" */
 fun formatearPrecio(monto: Double): String =
@@ -157,6 +190,10 @@ fun ProductForm.aInput(categoriaFinal: String, imagenFinal: String?): ProductoIn
     tiempoPreparacionMin = tiempoPreparacion.trim().toInt(),
     destacado = destacado,
     etiqueta = etiqueta.trim(),
+    // Si dejó de ser extra, se limpia para que no quede guardado de más
+    aplicaA = if (esCategoriaExtras(categoriaFinal)) aplicaA else emptyList(),
+    // Un extra no lleva extras; un producto normal, los que le marcaron
+    extras = if (esCategoriaExtras(categoriaFinal)) emptyList() else extras,
     imagenUrl = imagenFinal,
     stockInicial = stockInicial.trim().toIntOrNull() ?: 0,
     puntoReorden = puntoReorden.trim().toIntOrNull() ?: 0

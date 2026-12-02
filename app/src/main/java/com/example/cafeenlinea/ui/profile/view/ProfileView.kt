@@ -1,5 +1,23 @@
 package com.example.cafeenlinea.ui.profile.view
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import androidx.compose.foundation.background
+
+import androidx.annotation.StringRes
+
+import com.example.cafeenlinea.ui.designsystem.BotonPeligro
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.compose.material.icons.filled.Insights
+import com.example.cafeenlinea.ui.reports.view.ReportsView
+import com.example.cafeenlinea.ui.reports.viewmodel.ReportsViewModel
+import com.example.cafeenlinea.ui.auth.viewmodel.LogoutViewModel
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -29,8 +47,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.SupportAgent
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -80,14 +96,33 @@ private const val SUPPORT_WHATSAPP_NUMBER = "6142426011" // código país + núm
 @Composable
 fun ProfileView(onLogout: () -> Unit) {
     val innerNavController = rememberNavController()
+    val context = LocalContext.current
+    val session = remember { SessionPreferences(context) }
+    // El administrador de escuela ve aquí el reporte de ventas de su escuela
+    val escuelaReporte = session.escuelaId().takeIf { session.isSchoolAdmin() }
 
     NavHost(navController = innerNavController, startDestination = "profile_main") {
         composable("profile_main") {
             ProfileMainContent(
                 onLogout = onLogout,
                 onNavigateToTerms = { innerNavController.navigate("terms") },
-                onNavigateToPrivacy = { innerNavController.navigate("privacy") }
+                onNavigateToPrivacy = { innerNavController.navigate("privacy") },
+                onNavigateToSchoolReport = escuelaReporte?.let { { innerNavController.navigate("school_report") } }
             )
+        }
+        if (escuelaReporte != null) {
+            composable("school_report") {
+                val reportsViewModel: ReportsViewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer { ReportsViewModel(cargarResumen = { ApiClient.resumenEscuela(escuelaReporte) }) }
+                    }
+                )
+                ReportsView(
+                    viewModel = reportsViewModel,
+                    title = stringResource(R.string.reports_school_title),
+                    onBack = { innerNavController.popBackStack() }
+                )
+            }
         }
         composable("terms") {
             TermsView(onBack = { innerNavController.popBackStack() })
@@ -103,10 +138,13 @@ fun ProfileView(onLogout: () -> Unit) {
 private fun ProfileMainContent(
     onLogout: () -> Unit,
     onNavigateToTerms: () -> Unit,
-    onNavigateToPrivacy: () -> Unit
+    onNavigateToPrivacy: () -> Unit,
+    onNavigateToSchoolReport: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val sessionPreferences = remember { SessionPreferences(context) }
+    // Cierra la sesión también en el servidor y quita el token de push de este teléfono
+    val logoutViewModel: LogoutViewModel = viewModel()
     val username = sessionPreferences.username() ?: stringResource(R.string.profile_default_username)
     val coroutineScope = rememberCoroutineScope()
 
@@ -198,10 +236,10 @@ private fun ProfileMainContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp)
+                .padding(Espacio.xl)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Espacio.l)
         ) {
             Box(
                 modifier = Modifier
@@ -262,7 +300,7 @@ private fun ProfileMainContent(
                         Icon(
                             imageVector = Icons.Filled.CameraAlt,
                             contentDescription = stringResource(R.string.cd_change_photo),
-                            modifier = Modifier.padding(5.dp),
+                            modifier = Modifier.padding(Espacio.xs),
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
@@ -310,8 +348,28 @@ private fun ProfileMainContent(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
+            // Tipo de cuenta, para saber con qué cuenta se entró (alumno, vendedor, administrador...)
+            etiquetaDeRol(sessionPreferences.rol())?.let { rol ->
+                Text(
+                    text = stringResource(rol),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier
+                        .clip(Formas.pequena)
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = Espacio.m, vertical = Espacio.xs)
+                )
+            }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = Espacio.s))
+
+            onNavigateToSchoolReport?.let { abrirReporte ->
+                ProfileOptionRow(
+                    icon = Icons.Filled.Insights,
+                    label = stringResource(R.string.reports_school_title),
+                    onClick = abrirReporte
+                )
+            }
 
             ProfileOptionRow(
                 icon = Icons.Filled.Description,
@@ -357,18 +415,11 @@ private fun ProfileMainContent(
                 }
             )
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = Espacio.s))
 
-            Button(
-                onClick = {
-                    sessionPreferences.clearSession()
-                    onLogout()
-                },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                )
+            BotonPeligro(
+                onClick = { logoutViewModel.logout(onLogout) },
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.profile_logout))
             }
@@ -386,9 +437,9 @@ private fun ProfileOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(vertical = Espacio.m),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(Espacio.l)
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(
@@ -410,3 +461,15 @@ private fun createTempCameraUri(context: android.content.Context): Uri {
     val tempFile = File.createTempFile("camera_photo_", ".jpg", context.cacheDir)
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", tempFile)
 }
+
+/** Nombre del rol para mostrar; null si el servidor no lo mandó. */
+@StringRes
+internal fun etiquetaDeRol(rol: String?): Int? = when (rol) {
+    "CLIENTE" -> R.string.role_client
+    "VENDEDOR" -> R.string.role_vendor
+    "JEFE" -> R.string.role_owner
+    "ADMIN_ESCUELA" -> R.string.role_school_admin
+    "ADMIN_PLATAFORMA" -> R.string.role_platform_admin
+    else -> null
+}
+

@@ -1,5 +1,11 @@
 package com.example.cafeenlinea.ui.owner.view
 
+import com.example.cafeenlinea.ui.designsystem.estado
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -91,6 +96,7 @@ fun OwnerMainScreen(onLogout: () -> Unit) {
             CafeteriaPanel(
                 cafeteriaId = seleccionada.id,
                 extraTab = negocioTab,
+                esDueno = true,
                 // El encabezado ya ocupa la barra de estado
                 modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)
             )
@@ -109,11 +115,11 @@ private fun OwnerHeader(uiState: OwnerUiState, onSelect: (String) -> Unit) {
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 8.dp, end = 16.dp)
+                modifier = Modifier.padding(start = Espacio.s, end = Espacio.l)
             ) {
-                TextButton(onClick = { expanded = true }, enabled = uiState.cafeterias.size > 1) {
+                BotonTexto(onClick = { expanded = true }, enabled = uiState.cafeterias.size > 1) {
                     Icon(Icons.Filled.Storefront, null, tint = colors.primary, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Espacio.s))
                     Column {
                         Text(
                             seleccionada.nombre,
@@ -156,13 +162,13 @@ private fun OwnerHeader(uiState: OwnerUiState, onSelect: (String) -> Unit) {
                 }
             }
             if (uiState.enRevision) {
-                Surface(color = colors.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.HourglassTop, null, tint = colors.onTertiaryContainer, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
+                Surface(color = MaterialTheme.estado.advertenciaContenedor, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(horizontal = Espacio.l, vertical = Espacio.s), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.HourglassTop, null, tint = MaterialTheme.estado.onAdvertenciaContenedor, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(Espacio.s))
                         Text(
                             stringResource(R.string.owner_pending_banner),
-                            color = colors.onTertiaryContainer,
+                            color = MaterialTheme.estado.onAdvertenciaContenedor,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
