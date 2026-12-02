@@ -1,6 +1,19 @@
 package com.example.cafeenlinea.ui.orders.view
 
+import com.example.cafeenlinea.ui.designsystem.estado
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonSecundario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
+import com.example.cafeenlinea.ui.designsystem.AppTopBar
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,42 +25,64 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.cafeenlinea.R
 import com.example.cafeenlinea.common.components.CafeLoading
+import com.example.cafeenlinea.data.remote.CambioEstado
 import com.example.cafeenlinea.data.remote.Dinero
 import com.example.cafeenlinea.data.remote.Pedido
 import com.example.cafeenlinea.ui.orders.model.OrderStatus
+import com.example.cafeenlinea.ui.orders.model.codigoVisible
 import com.example.cafeenlinea.ui.orders.model.creadoEnMillis
-import com.example.cafeenlinea.ui.orders.model.estadoTexto
+import com.example.cafeenlinea.ui.orders.model.isoMillis
+import com.example.cafeenlinea.ui.orders.model.minutosParaRecoger
 import com.example.cafeenlinea.ui.orders.model.numeroCorto
+import com.example.cafeenlinea.ui.orders.model.pedidosAntes
+import com.example.cafeenlinea.ui.orders.model.sePuedeCancelar
 import com.example.cafeenlinea.ui.orders.viewmodel.OrdersViewModel
 import kotlinx.coroutines.delay
 import java.text.DateFormat
@@ -58,16 +93,21 @@ import java.util.Locale
 private const val AUTO_REFRESH_MS = 15_000L
 
 /**
- * Tab de Pedidos: "En curso" arriba e "Historial" abajo. Se puede deslizar hacia
- * abajo para actualizar y, mientras el tab está abierto, se actualiza solo.
+ * Tab de Pedidos: "En curso" arriba e "Historial" abajo. Cada pedido en curso
+ * muestra su código de recogida, la hora estimada y cuántos van antes en la
+ * cocina. Los pendientes se pueden cancelar. Se actualiza solo y con push.
  *
+ * @param avisosSinLeer Número para la campanita de notificaciones.
+ * @param onOpenNotifications Abre la lista de avisos.
  * @param onGoToMenu Lo usa el botón de la pantalla vacía para ir al Home.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrdersView(
     viewModel: OrdersViewModel,
-    onGoToMenu: () -> Unit
+    onGoToMenu: () -> Unit,
+    avisosSinLeer: Int = 0,
+    onOpenNotifications: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -88,9 +128,20 @@ fun OrdersView(
             viewModel.clearError()
         }
     }
+    val mensaje = uiState.mensaje?.let { stringResource(it) }
+    LaunchedEffect(mensaje) {
+        if (mensaje != null) {
+            snackbarHostState.showSnackbar(mensaje)
+            viewModel.clearMensaje()
+        }
+    }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Mis pedidos") }) },
+        topBar = {
+            AppTopBar(stringResource(R.string.orders_title)) {
+                NotificationsButton(avisosSinLeer, onOpenNotifications)
+            }
+        },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
         Box(
@@ -102,9 +153,9 @@ fun OrdersView(
                 uiState.isLoading && !uiState.loaded -> CafeLoading(size = 96.dp)
 
                 !uiState.loaded && uiState.error != null -> CenteredMessage(
-                    title = "No pudimos cargar tus pedidos",
+                    title = stringResource(R.string.orders_error_title),
                     body = uiState.error!!,
-                    buttonText = "Reintentar",
+                    buttonText = stringResource(R.string.action_retry),
                     onClick = viewModel::load,
                     primaryButton = true
                 )
@@ -119,39 +170,90 @@ fun OrdersView(
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             item {
                                 CenteredMessage(
-                                    title = "Aún no tienes pedidos",
-                                    body = "Cuando confirmes un pedido desde el carrito, aquí verás cómo va.",
-                                    buttonText = "Ver el menú",
+                                    title = stringResource(R.string.orders_empty_title),
+                                    body = stringResource(R.string.orders_empty_body),
+                                    buttonText = stringResource(R.string.orders_go_to_menu),
                                     onClick = onGoToMenu,
                                     modifier = Modifier.padding(top = 96.dp)
                                 )
                             }
                         }
                     } else {
-                        OrdersList(enCurso = uiState.enCurso, historial = uiState.historial)
+                        OrdersList(
+                            enCurso = uiState.enCurso,
+                            historial = uiState.historial,
+                            cancelando = uiState.cancelando,
+                            onCancel = viewModel::pedirCancelacion
+                        )
                     }
                 }
             }
         }
     }
+
+    uiState.porCancelar?.let { pedido ->
+        AlertDialog(
+            onDismissRequest = viewModel::descartarCancelacion,
+            title = { Text(stringResource(R.string.orders_cancel_title, pedido.numeroCorto())) },
+            text = { Text(stringResource(R.string.orders_cancel_body)) },
+            confirmButton = {
+                BotonTexto(onClick = viewModel::confirmarCancelacion) {
+                    Text(stringResource(R.string.orders_cancel_confirm), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                BotonTexto(onClick = viewModel::descartarCancelacion) {
+                    Text(stringResource(R.string.orders_cancel_keep))
+                }
+            }
+        )
+    }
 }
 
 @Composable
-private fun OrdersList(enCurso: List<Pedido>, historial: List<Pedido>) {
+private fun NotificationsButton(sinLeer: Int, onClick: () -> Unit) {
+    val descripcion = if (sinLeer > 0) {
+        pluralStringResource(R.plurals.notifications_unread, sinLeer, sinLeer)
+    } else {
+        stringResource(R.string.notifications_title)
+    }
+    IconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = descripcion }) {
+        if (sinLeer > 0) {
+            BadgedBox(badge = { Badge { Text(if (sinLeer > 9) "9+" else sinLeer.toString()) } }) {
+                Icon(Icons.Filled.Notifications, contentDescription = null)
+            }
+        } else {
+            Icon(Icons.Filled.Notifications, contentDescription = null)
+        }
+    }
+}
+
+@Composable
+private fun OrdersList(
+    enCurso: List<Pedido>,
+    historial: List<Pedido>,
+    cancelando: Set<String>,
+    onCancel: (Pedido) -> Unit
+) {
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(Espacio.l),
+        verticalArrangement = Arrangement.spacedBy(Espacio.m),
         modifier = Modifier.fillMaxSize()
     ) {
         if (enCurso.isNotEmpty()) {
-            item(key = "titulo_en_curso") { SectionTitle("En curso") }
-            items(enCurso, key = { "curso_${it.id}" }) { OrderCard(it) }
+            item(key = "titulo_en_curso") { SectionTitle(stringResource(R.string.orders_section_active)) }
+            items(enCurso, key = { "curso_${it.id}" }) {
+                OrderCard(it, cancelando = it.id in cancelando, onCancel = { onCancel(it) })
+            }
         }
         if (historial.isNotEmpty()) {
             item(key = "titulo_historial") {
-                SectionTitle("Historial", Modifier.padding(top = if (enCurso.isNotEmpty()) 12.dp else 0.dp))
+                SectionTitle(
+                    stringResource(R.string.orders_section_history),
+                    Modifier.padding(top = if (enCurso.isNotEmpty()) 12.dp else 0.dp)
+                )
             }
-            items(historial, key = { "hist_${it.id}" }) { OrderCard(it) }
+            items(historial, key = { "hist_${it.id}" }) { OrderCard(it, cancelando = false, onCancel = {}) }
         }
     }
 }
@@ -167,18 +269,25 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun OrderCard(pedido: Pedido) {
+private fun OrderCard(pedido: Pedido, cancelando: Boolean, onCancel: () -> Unit) {
     val status = OrderStatus.from(pedido.estado)
+    val colors = MaterialTheme.colorScheme
+    var verHistorial by rememberSaveable(pedido.id) { mutableStateOf(false) }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        shape = Formas.mediana,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(Espacio.l),
+            verticalArrangement = Arrangement.spacedBy(Espacio.m)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Pedido ${pedido.numeroCorto()}",
+                        text = stringResource(R.string.orders_number, pedido.numeroCorto()),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -186,28 +295,39 @@ private fun OrderCard(pedido: Pedido) {
                         Text(
                             text = formatDate(millis),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = colors.onSurfaceVariant
                         )
                     }
                 }
-                StatusChip(status = status, text = pedido.estadoTexto())
+                StatusChip(status = status, clave = pedido.estado)
             }
 
-            if (status.enCurso) StatusProgress(paso = status.paso)
+            if (status.enCurso) {
+                StatusProgress(paso = status.paso)
+                PickupInfo(pedido, status)
+            }
 
             HorizontalDivider()
 
             pedido.items.forEach { item ->
                 Text(
-                    text = "${item.cantidad}× ${item.nombreProducto}",
+                    text = stringResource(R.string.orders_item_line, item.cantidad, item.nombreProducto),
                     style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            pedido.notas?.takeIf { it.isNotBlank() }?.let { notas ->
+                Text(
+                    text = stringResource(R.string.orders_notes, notas),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
                 )
             }
 
             pedido.total?.let { total ->
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Total",
+                        text = stringResource(R.string.cart_total),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f)
                     )
@@ -215,41 +335,199 @@ private fun OrderCard(pedido: Pedido) {
                         text = formatMoney(total),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = colors.onSurface
                     )
+                }
+            }
+
+            val historial = pedido.historial.orEmpty()
+            if (historial.size > 1) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(Formas.pequena)
+                        .clickable { verHistorial = !verHistorial }
+                        .padding(vertical = Espacio.xs)
+                ) {
+                    Text(
+                        stringResource(if (verHistorial) R.string.orders_hide_timeline else R.string.orders_show_timeline),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.tertiary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        if (verHistorial) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = null,
+                        tint = colors.tertiary
+                    )
+                }
+                if (verHistorial) Timeline(historial)
+            }
+
+            if (pedido.sePuedeCancelar()) {
+                BotonSecundario(
+                    onClick = onCancel,
+                    enabled = !cancelando,
+                    border = BorderStroke(1.dp, colors.error),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (cancelando) {
+                        CafeLoading(size = 24.dp)
+                    } else {
+                        Text(stringResource(R.string.orders_cancel), color = colors.error)
+                    }
                 }
             }
         }
     }
 }
 
+/** Código grande para enseñarlo en la caja, la hora de recogida y la fila de la cocina. */
 @Composable
-private fun StatusChip(status: OrderStatus, text: String) {
+private fun PickupInfo(pedido: Pedido, status: OrderStatus) {
+    val colors = MaterialTheme.colorScheme
+    val codigo = pedido.codigoVisible()
+    val hora = isoMillis(pedido.horaRecogida)
+
+    if (codigo != null) {
+        val listo = status == OrderStatus.LISTO
+        Surface(
+            shape = Formas.mediana,
+            color = if (listo) colors.tertiary else colors.surfaceVariant,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(vertical = Espacio.m, horizontal = Espacio.l)
+            ) {
+                val textoColor = if (listo) colors.onTertiary else colors.onSurfaceVariant
+                Text(
+                    stringResource(if (listo) R.string.orders_code_ready else R.string.orders_code_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = textoColor,
+                    textAlign = TextAlign.Center
+                )
+                val descripcion = stringResource(R.string.orders_code_a11y, codigo.toList().joinToString(" "))
+                Text(
+                    codigo,
+                    // Números grandes y parejos para leerlos de lejos en la caja
+                    style = MaterialTheme.typography.headlineLarge.copy(fontFamily = FontFamily.Monospace, letterSpacing = 8.sp),
+                    color = if (listo) colors.onTertiary else colors.onSurface,
+                    modifier = Modifier.semantics { contentDescription = descripcion }
+                )
+            }
+        }
+    }
+
+    if (status == OrderStatus.PENDIENTE) {
+        // Todavía no cuenta: el tiempo empieza cuando la cafetería acepta el pedido
+        pedido.tiempoEstimadoMin?.takeIf { it > 0 }?.let { minutos ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Schedule, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(Espacio.s))
+                Text(
+                    stringResource(R.string.orders_pending_estimate, minutos),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    } else if (hora != null && status != OrderStatus.LISTO) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Schedule, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Espacio.s))
+            val minutos = pedido.minutosParaRecoger() ?: 0
+            Text(
+                if (minutos > 0) {
+                    stringResource(R.string.orders_pickup_at_in, formatTime(hora), minutos)
+                } else {
+                    stringResource(R.string.orders_pickup_at, formatTime(hora))
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+
+    pedido.pedidosAntes()?.let { antes ->
+        if (status != OrderStatus.LISTO) {
+            Text(
+                if (antes == 0) stringResource(R.string.orders_queue_next)
+                else pluralStringResource(R.plurals.orders_queue_ahead, antes, antes),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** Cada cambio de estado con su hora. */
+@Composable
+private fun Timeline(historial: List<CambioEstado>) {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(Espacio.s)) {
+        historial.forEach { cambio ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(colors.tertiary)
+                )
+                Spacer(Modifier.width(Espacio.m))
+                Text(
+                    statusText(cambio.estado),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f)
+                )
+                isoMillis(cambio.fecha)?.let {
+                    Text(formatTime(it), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+/** Texto del estado; si la app no lo conoce, la clave tal cual viene del servidor. */
+@Composable
+internal fun statusText(clave: String): String {
+    val status = OrderStatus.from(clave)
+    return if (status == OrderStatus.DESCONOCIDO) clave else stringResource(status.etiqueta)
+}
+
+@Composable
+private fun StatusChip(status: OrderStatus, clave: String) {
     val colors = MaterialTheme.colorScheme
     val (fondo, texto) = when (status) {
         OrderStatus.PENDIENTE -> colors.secondaryContainer to colors.onSecondaryContainer
-        OrderStatus.EN_PREPARACION -> colors.primaryContainer to colors.onPrimaryContainer
-        OrderStatus.LISTO -> colors.primary to colors.onPrimary
-        OrderStatus.ENTREGADO, OrderStatus.DESCONOCIDO -> colors.surfaceVariant to colors.onSurfaceVariant
+        OrderStatus.ACEPTADO, OrderStatus.EN_PREPARACION -> colors.primaryContainer to colors.onPrimaryContainer
+        OrderStatus.LISTO -> colors.tertiary to colors.onTertiary
+        OrderStatus.CANCELADO -> colors.errorContainer to colors.onErrorContainer
+        OrderStatus.ENTREGADO -> MaterialTheme.estado.exitoContenedor to MaterialTheme.estado.onExitoContenedor
+        OrderStatus.DESCONOCIDO -> colors.surfaceVariant to colors.onSurfaceVariant
     }
     Text(
-        text = text,
+        text = statusText(clave),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
         color = texto,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(fondo)
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .padding(horizontal = Espacio.m, vertical = Espacio.xs)
     )
 }
 
-/** Barra de avance en 4 tramos: recibido → preparando → listo → entregado. */
+/** Barra de avance: recibido → aceptado → preparando → listo → entregado. */
 @Composable
 private fun StatusProgress(paso: Int) {
+    val descripcion = stringResource(R.string.orders_progress_a11y, paso, OrderStatus.TOTAL_PASOS)
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.fillMaxWidth()
+        horizontalArrangement = Arrangement.spacedBy(Espacio.xs),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = descripcion }
     ) {
         repeat(OrderStatus.TOTAL_PASOS) { i ->
             val lleno = i < paso
@@ -259,7 +537,7 @@ private fun StatusProgress(paso: Int) {
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(
-                        if (lleno) MaterialTheme.colorScheme.primary
+                        if (lleno) MaterialTheme.colorScheme.tertiary
                         else MaterialTheme.colorScheme.outlineVariant
                     )
             )
@@ -281,7 +559,7 @@ private fun CenteredMessage(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxWidth()
-            .padding(32.dp)
+            .padding(Espacio.xxl)
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
@@ -289,14 +567,14 @@ private fun CenteredMessage(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(56.dp)
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Espacio.l))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Espacio.xs))
         Text(
             text = body,
             style = MaterialTheme.typography.bodyMedium,
@@ -305,16 +583,19 @@ private fun CenteredMessage(
         )
         Spacer(Modifier.height(20.dp))
         if (primaryButton) {
-            Button(onClick = onClick) { Text(buttonText) }
+            BotonPrimario(onClick = onClick) { Text(buttonText) }
         } else {
-            OutlinedButton(onClick = onClick) { Text(buttonText) }
+            BotonSecundario(onClick = onClick) { Text(buttonText) }
         }
     }
 }
 
-private fun formatDate(millis: Long): String =
+internal fun formatDate(millis: Long): String =
     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.getDefault())
         .format(Date(millis))
+
+internal fun formatTime(millis: Long): String =
+    DateFormat.getTimeInstance(DateFormat.SHORT, Locale.getDefault()).format(Date(millis))
 
 private fun formatMoney(d: Dinero): String =
     if (d.moneda == "MXN") String.format(Locale.US, "$%.2f", d.monto)

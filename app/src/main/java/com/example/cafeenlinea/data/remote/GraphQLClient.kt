@@ -31,7 +31,15 @@ data class Usuario(
     val rol: String? = null
 )
 data class Sesion(val token: String, val expiraEn: Int, val usuario: Usuario)
-data class Escuela(val id: String, val clave: String, val nombre: String, val ciudad: String = "")
+data class Escuela(
+    val id: String,
+    val clave: String,
+    val nombre: String,
+    val ciudad: String = "",
+    /** Solo lo piden las consultas del administrador; null en las demás. */
+    val activa: Boolean? = null,
+    val cafeterias: List<Cafeteria>? = null
+)
 data class Cafeteria(val id: String, val nombre: String)
 data class Inventario(
     val stock: Int,
@@ -51,7 +59,17 @@ data class Producto(
     val imagenUrl: String?,      // URL de Cloudinary; null si el producto no tiene imagen
     val destacado: Boolean,
     val etiqueta: String,
-    val tiempoPreparacionMin: Int = 5
+    val tiempoPreparacionMin: Int = 5,
+    /**
+     * Solo en los extras: categorías donde se ofrecen (ej. ["Café"]). Vacía o null = en todo el menú.
+     * Puede llegar null si el servidor todavía no tiene el campo.
+     */
+    val aplicaA: List<String>? = null,
+    /**
+     * Solo en productos normales: ids de los extras que se le pueden agregar. Vacía = los
+     * de su categoría. Puede llegar null si el servidor todavía no tiene el campo.
+     */
+    val extras: List<String>? = null
 )
 data class ItemPedido(val nombreProducto: String, val cantidad: Int, val precioUnitario: Dinero? = null)
 data class Pedido(
@@ -64,10 +82,51 @@ data class Pedido(
     val horaRecogida: String? = null,
     val tiempoEstimadoMin: Int? = null,
     val creadoEn: String? = null,
-    val historial: List<CambioEstado>? = null
+    val historial: List<CambioEstado>? = null,
+    /** Solo lo ve el comprador: lo muestra al recoger y el vendedor lo pide para entregar. */
+    val codigoRecogida: String? = null,
+    /** 1 = el siguiente en la cocina; null si ya salió de la cola. */
+    val posicionEnCola: Int? = null
 )
 /** Un cambio de estado del pedido, con su fecha ISO. */
 data class CambioEstado(val estado: String, val fecha: String)
+
+/** "Si pides ahora, recoges a las 10:25": se calcula antes de confirmar el pedido. */
+data class EstimacionRecogida(val tiempoEstimadoMin: Int, val horaRecogida: String, val pedidosEnCola: Int)
+
+/** Aviso de un cambio de estado de un pedido del comprador. [fecha] en ISO. */
+data class Notificacion(val pedidoId: String, val estado: String, val mensaje: String, val fecha: String)
+
+// ---- Reportes ----
+/** Ventas de una cafetería (solo cuenta como ingreso lo ENTREGADO). */
+data class ResumenCafeteria(
+    val cafeteriaId: String,
+    val nombreCafeteria: String,
+    val pedidos: Int,
+    val entregados: Int,
+    val cancelados: Int,
+    val ingresos: Dinero,
+    val ticketPromedio: Dinero
+)
+/** Promedios en minutos; null si todavía no hay pedidos entregados para medir. */
+data class TiemposCafeteria(
+    val pedidosMedidos: Int,
+    val promedioPreparacionMin: Double? = null,
+    val promedioTotalMin: Double? = null
+)
+/** Métricas de una hora del día (0 a 23). */
+data class VentaPorHora(val hora: Int, val pedidos: Int, val piezas: Int, val entregados: Int, val ingresos: Double)
+data class ProductoMasVendido(val nombreProducto: String, val unidadesVendidas: Int, val ingresosTotales: Dinero)
+
+/** Moneda del catálogo (la administra la plataforma). */
+data class Moneda(
+    val id: String,
+    val codigo: String,
+    val nombre: String,
+    val simbolo: String,
+    val decimales: Int,
+    val activa: Boolean? = null
+)
 
 /** Cafetería vista por su dueño o por el administrador (incluye las que aún no ven los alumnos). */
 data class CafeteriaNegocio(
@@ -116,6 +175,10 @@ data class ProductoInput(
     val tiempoPreparacionMin: Int,
     val destacado: Boolean,
     val etiqueta: String,
+    /** Solo en los extras: categorías donde se ofrecen. Vacía = en todo el menú. */
+    val aplicaA: List<String> = emptyList(),
+    /** Solo en productos normales: ids de los extras que se le pueden agregar. */
+    val extras: List<String> = emptyList(),
     val imagenUrl: String?,
     /** Solo al crear: el servidor exige inventario inicial. */
     val stockInicial: Int,
@@ -166,10 +229,18 @@ private const val Q_LOGOUT = "mutation { logout }"
 private const val Q_ME = "query { me { id nombre correo rol escuelaId cafeteriaId fotoPerfilUrl } }"
 private const val Q_ESCUELAS = "query { escuelas { id clave nombre ciudad } }"
 private const val Q_CAFETERIAS = "query(\$escuelaId: ID!) { cafeteriasPorEscuela(escuelaId: \$escuelaId) { id nombre } }"
-private const val Q_PRODUCTOS = "query(\$cafeteriaId: ID!) { productosPorCafeteria(cafeteriaId: \$cafeteriaId) { id nombre disponible precio { monto moneda } inventario { stock requiereReposicion } descripcion categoria imagenUrl destacado etiqueta } }"
+private const val CAMPOS_PRODUCTO_MENU = "id nombre disponible precio { monto moneda } inventario { stock requiereReposicion } descripcion categoria imagenUrl destacado etiqueta tiempoPreparacionMin"
+private fun qProductos(campos: String) = "query(\$cafeteriaId: ID!) { productosPorCafeteria(cafeteriaId: \$cafeteriaId) { $campos } }"
 private const val Q_CAFETERIA = "query(\$id: ID!) { cafeteria(id: \$id) { id nombre } }"
-private const val Q_CREAR_PEDIDO = "mutation(\$usuarioId: ID!, \$cafeteriaId: ID!, \$items: [ItemPedidoInput!]!) { crearPedido(usuarioId: \$usuarioId, cafeteriaId: \$cafeteriaId, items: \$items) { id estado total { monto moneda } items { nombreProducto cantidad precioUnitario { monto moneda } } } }"
-private const val Q_PEDIDOS = "query(\$usuarioId: ID!) { pedidosPorUsuario(usuarioId: \$usuarioId) { id estado total { monto moneda } items { nombreProducto cantidad } } }"
+// El comprador ve su código de recogida, la hora, su lugar en la fila y el historial de estados
+private const val CAMPOS_PEDIDO_CLIENTE = "id estado creadoEn total { monto moneda } items { nombreProducto cantidad precioUnitario { monto moneda } } notas horaRecogida tiempoEstimadoMin codigoRecogida posicionEnCola historial { estado fecha }"
+private const val Q_CREAR_PEDIDO = "mutation(\$usuarioId: ID!, \$cafeteriaId: ID!, \$items: [ItemPedidoInput!]!, \$notas: String) { crearPedido(usuarioId: \$usuarioId, cafeteriaId: \$cafeteriaId, items: \$items, notas: \$notas) { $CAMPOS_PEDIDO_CLIENTE } }"
+private const val Q_PEDIDOS = "query(\$usuarioId: ID!) { pedidosPorUsuario(usuarioId: \$usuarioId) { $CAMPOS_PEDIDO_CLIENTE } }"
+private const val Q_ESTIMAR_RECOGIDA = "query(\$cafeteriaId: ID!, \$items: [ItemPedidoInput!]!) { estimarRecogida(cafeteriaId: \$cafeteriaId, items: \$items) { tiempoEstimadoMin horaRecogida pedidosEnCola } }"
+private const val M_CANCELAR_PEDIDO = "mutation(\$pedidoId: ID!) { cancelarPedido(pedidoId: \$pedidoId) { $CAMPOS_PEDIDO_CLIENTE } }"
+private const val Q_MIS_NOTIFICACIONES = "query(\$limite: Int) { misNotificaciones(limite: \$limite) { pedidoId estado mensaje fecha } }"
+private const val M_REGISTRAR_DISPOSITIVO = "mutation(\$token: String!) { registrarDispositivo(token: \$token) }"
+private const val M_QUITAR_DISPOSITIVO = "mutation(\$token: String!) { quitarDispositivo(token: \$token) }"
 private const val M_SOLICITAR_FIRMA = "mutation(\$tipo: TipoRecursoImagen!, \$cafeteriaId: ID) { solicitarFirmaSubida(tipo: \$tipo, cafeteriaId: \$cafeteriaId) { signature timestamp apiKey cloudName folder uploadPreset } }"
 private const val M_ACTUALIZAR_FOTO_PERFIL = "mutation(\$fotoUrl: String!) { actualizarFotoPerfil(fotoUrl: \$fotoUrl) { id nombre correo cafeteriaId fotoPerfilUrl } }"
 
@@ -178,12 +249,22 @@ private const val CAMPOS_PEDIDO_VENDEDOR = "id estado total { monto moneda } ite
 private const val CAMPOS_PRODUCTO_VENDEDOR = "id nombre disponible precio { monto moneda } inventario { stock requiereReposicion puntoReorden cantidadReposicion } descripcion categoria imagenUrl destacado etiqueta tiempoPreparacionMin"
 private const val Q_COLA = "query(\$cafeteriaId: ID!) { colaCafeteria(cafeteriaId: \$cafeteriaId) { $CAMPOS_PEDIDO_VENDEDOR } }"
 private const val M_ESTADO_PEDIDO = "mutation(\$pedidoId: ID!, \$nuevoEstado: String!, \$codigoRecogida: String) { actualizarEstadoPedido(pedidoId: \$pedidoId, nuevoEstado: \$nuevoEstado, codigoRecogida: \$codigoRecogida) { $CAMPOS_PEDIDO_VENDEDOR } }"
-private const val Q_PRODUCTOS_VENDEDOR = "query(\$cafeteriaId: ID!) { productosPorCafeteria(cafeteriaId: \$cafeteriaId) { $CAMPOS_PRODUCTO_VENDEDOR } }"
-private const val M_REGISTRAR_PRODUCTO = "mutation(\$nombre: String!, \$precio: DineroInput!, \$inventario: InventarioInput!, \$cafeteriaId: ID!, \$descripcion: String, \$categoria: String, \$imagenUrl: String, \$destacado: Boolean, \$etiqueta: String, \$tiempoPreparacionMin: Int) { registrarProducto(nombre: \$nombre, precio: \$precio, inventario: \$inventario, cafeteriaId: \$cafeteriaId, descripcion: \$descripcion, categoria: \$categoria, imagenUrl: \$imagenUrl, destacado: \$destacado, etiqueta: \$etiqueta, tiempoPreparacionMin: \$tiempoPreparacionMin) { $CAMPOS_PRODUCTO_VENDEDOR } }"
-private const val M_ACTUALIZAR_PRODUCTO = "mutation(\$productoId: ID!, \$cambios: ProductoCambiosInput!) { actualizarProducto(productoId: \$productoId, cambios: \$cambios) { $CAMPOS_PRODUCTO_VENDEDOR } }"
-private const val M_DISPONIBILIDAD = "mutation(\$productoId: ID!, \$disponible: Boolean!) { cambiarDisponibilidadProducto(productoId: \$productoId, disponible: \$disponible) { $CAMPOS_PRODUCTO_VENDEDOR } }"
-private const val Q_POR_REPONER = "query(\$cafeteriaId: ID!) { productosPorReponer(cafeteriaId: \$cafeteriaId) { $CAMPOS_PRODUCTO_VENDEDOR } }"
-private const val M_REPONER = "mutation(\$productoId: ID!, \$cantidad: Int) { reponerInventario(productoId: \$productoId, cantidad: \$cantidad) { $CAMPOS_PRODUCTO_VENDEDOR } }"
+private fun mRegistrarProducto(campos: String, opcionales: Set<String>): String {
+    // Los campos opcionales solo se mandan si el servidor los conoce (ver conOpcionales)
+    val variable = buildString {
+        if ("aplicaA" in opcionales) append(", \$aplicaA: [String!]")
+        if ("extras" in opcionales) append(", \$extras: [ID!]")
+    }
+    val argumento = buildString {
+        if ("aplicaA" in opcionales) append(", aplicaA: \$aplicaA")
+        if ("extras" in opcionales) append(", extras: \$extras")
+    }
+    return "mutation(\$nombre: String!, \$precio: DineroInput!, \$inventario: InventarioInput!, \$cafeteriaId: ID!, \$descripcion: String, \$categoria: String, \$imagenUrl: String, \$destacado: Boolean, \$etiqueta: String, \$tiempoPreparacionMin: Int$variable) { registrarProducto(nombre: \$nombre, precio: \$precio, inventario: \$inventario, cafeteriaId: \$cafeteriaId, descripcion: \$descripcion, categoria: \$categoria, imagenUrl: \$imagenUrl, destacado: \$destacado, etiqueta: \$etiqueta, tiempoPreparacionMin: \$tiempoPreparacionMin$argumento) { $campos } }"
+}
+private fun mActualizarProducto(campos: String) = "mutation(\$productoId: ID!, \$cambios: ProductoCambiosInput!) { actualizarProducto(productoId: \$productoId, cambios: \$cambios) { $campos } }"
+private fun mDisponibilidad(campos: String) = "mutation(\$productoId: ID!, \$disponible: Boolean!) { cambiarDisponibilidadProducto(productoId: \$productoId, disponible: \$disponible) { $campos } }"
+private fun qPorReponer(campos: String) = "query(\$cafeteriaId: ID!) { productosPorReponer(cafeteriaId: \$cafeteriaId) { $campos } }"
+private fun mReponer(campos: String) = "mutation(\$productoId: ID!, \$cantidad: Int) { reponerInventario(productoId: \$productoId, cantidad: \$cantidad) { $campos } }"
 // ---- Negocios (dueño y administrador de la plataforma) ----
 private const val CAMPOS_SESION = "token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId }"
 private const val CAMPOS_NEGOCIO = "id nombre estado motivoRechazo creadoEn dueno { id nombre correo cafeteriaId } cafeterias { id nombre ubicacion activa escuela { id clave nombre ciudad } }"
@@ -196,6 +277,23 @@ private const val M_REGISTRAR_CAFETERIA = "mutation(\$nombre: String!, \$ubicaci
 private const val Q_NEGOCIOS_POR_ESTADO = "query(\$estado: EstadoNegocio!) { negociosPorEstado(estado: \$estado) { $CAMPOS_NEGOCIO } }"
 private const val M_APROBAR_NEGOCIO = "mutation(\$negocioId: ID!) { aprobarNegocio(negocioId: \$negocioId) { $CAMPOS_NEGOCIO } }"
 private const val M_RECHAZAR_NEGOCIO = "mutation(\$negocioId: ID!, \$motivo: String!) { rechazarNegocio(negocioId: \$negocioId, motivo: \$motivo) { $CAMPOS_NEGOCIO } }"
+
+// ---- Reportes (dueño y administrador de escuela) ----
+private const val CAMPOS_RESUMEN = "cafeteriaId nombreCafeteria pedidos entregados cancelados ingresos { monto moneda } ticketPromedio { monto moneda }"
+private const val Q_RESUMEN_NEGOCIO = "query { resumenNegocio { $CAMPOS_RESUMEN } }"
+private const val Q_RESUMEN_ESCUELA = "query(\$escuelaId: ID!) { resumenEscuela(escuelaId: \$escuelaId) { $CAMPOS_RESUMEN } }"
+private const val Q_TIEMPOS = "query(\$cafeteriaId: ID!) { tiemposCafeteria(cafeteriaId: \$cafeteriaId) { pedidosMedidos promedioPreparacionMin promedioTotalMin } }"
+private const val Q_HORAS_PICO = "query(\$cafeteriaId: ID!, \$dia: String) { horasPico(cafeteriaId: \$cafeteriaId, dia: \$dia) { hora pedidos piezas entregados ingresos } }"
+private const val Q_MAS_VENDIDOS = "query(\$cafeteriaId: ID!) { productosMasVendidos(cafeteriaId: \$cafeteriaId) { nombreProducto unidadesVendidas ingresosTotales { monto moneda } } }"
+
+// ---- Plataforma: escuelas y monedas ----
+private const val CAMPOS_ESCUELA_ADMIN = "id clave nombre ciudad activa cafeterias { id nombre }"
+private const val Q_ESCUELAS_PLATAFORMA = "query { escuelasPlataforma { $CAMPOS_ESCUELA_ADMIN } }"
+private const val Q_ESCUELAS_ACTIVAS = "query { escuelas { $CAMPOS_ESCUELA_ADMIN } }"
+private const val M_ESTADO_ESCUELA = "mutation(\$escuelaId: ID!, \$activa: Boolean!) { cambiarEstadoEscuela(escuelaId: \$escuelaId, activa: \$activa) { $CAMPOS_ESCUELA_ADMIN } }"
+private const val CAMPOS_MONEDA = "id codigo nombre simbolo decimales activa"
+private const val Q_MONEDAS = "query { monedas { $CAMPOS_MONEDA } }"
+private const val M_REGISTRAR_MONEDA = "mutation(\$codigo: String!, \$nombre: String!, \$simbolo: String!, \$decimales: Int) { registrarMoneda(codigo: \$codigo, nombre: \$nombre, simbolo: \$simbolo, decimales: \$decimales) { $CAMPOS_MONEDA } }"
 
 // El vendedor no tiene permiso de reportes (es del JEFE): el resumen se calcula con sus pedidos
 private const val Q_PEDIDOS_CAFETERIA = "query(\$cafeteriaId: ID!) { pedidosPorCafeteria(cafeteriaId: \$cafeteriaId) { id estado creadoEn total { monto moneda } items { nombreProducto cantidad precioUnitario { monto moneda } } historial { estado fecha } } }"
@@ -295,25 +393,82 @@ object ApiClient {
         ejecutar("cafeteria", Q_CAFETERIA, mapOf("id" to id))
 
     suspend fun productos(cafeteriaId: String): List<Producto> =
-        ejecutar("productosPorCafeteria", Q_PRODUCTOS, mapOf("cafeteriaId" to cafeteriaId))
+        conOpcionales { op ->
+            ejecutar("productosPorCafeteria", qProductos(campos(CAMPOS_PRODUCTO_MENU, op)), mapOf("cafeteriaId" to cafeteriaId))
+        }
 
     // -------------------------------------------------------------------
     // Pedidos
     // -------------------------------------------------------------------
 
-    /** carrito: productoId -> cantidad */
-    suspend fun crearPedido(usuarioId: String, cafeteriaId: String, carrito: Map<String, Int>): Pedido =
+    /** carrito: productoId -> cantidad. [notas] llega a la cocina (vacía = sin notas). */
+    suspend fun crearPedido(usuarioId: String, cafeteriaId: String, carrito: Map<String, Int>, notas: String = ""): Pedido =
         ejecutar(
             "crearPedido", Q_CREAR_PEDIDO,
             mapOf(
                 "usuarioId" to usuarioId,
                 "cafeteriaId" to cafeteriaId,
-                "items" to carrito.map { (id, cantidad) -> mapOf("productoId" to id, "cantidad" to cantidad) }
+                "items" to itemsPedido(carrito),
+                "notas" to notas.takeIf { it.isNotBlank() }
             )
         )
 
     suspend fun pedidosDelUsuario(usuarioId: String): List<Pedido> =
         ejecutar("pedidosPorUsuario", Q_PEDIDOS, mapOf("usuarioId" to usuarioId))
+
+    /** A qué hora se recogería si se pide ahora (no crea nada). */
+    suspend fun estimarRecogida(cafeteriaId: String, carrito: Map<String, Int>): EstimacionRecogida =
+        ejecutar(
+            "estimarRecogida", Q_ESTIMAR_RECOGIDA,
+            mapOf("cafeteriaId" to cafeteriaId, "items" to itemsPedido(carrito)),
+            sesionRequerida = false
+        )
+
+    /** Solo mientras siga PENDIENTE; el servidor regresa el stock. */
+    suspend fun cancelarPedido(pedidoId: String): Pedido =
+        ejecutar("cancelarPedido", M_CANCELAR_PEDIDO, mapOf("pedidoId" to pedidoId))
+
+    private fun itemsPedido(carrito: Map<String, Int>) =
+        carrito.map { (id, cantidad) -> mapOf("productoId" to id, "cantidad" to cantidad) }
+
+    // -------------------------------------------------------------------
+    // Notificaciones
+    // -------------------------------------------------------------------
+
+    /** Avisos de cambios de estado de los pedidos del usuario, los más recientes primero. */
+    suspend fun misNotificaciones(limite: Int = 30): List<Notificacion> =
+        ejecutar("misNotificaciones", Q_MIS_NOTIFICACIONES, mapOf("limite" to limite))
+
+    /** Guarda en el servidor el token de FCM de este teléfono para recibir push. */
+    suspend fun registrarDispositivo(tokenFcm: String) {
+        ejecutar<Boolean>("registrarDispositivo", M_REGISTRAR_DISPOSITIVO, mapOf("token" to tokenFcm))
+    }
+
+    /** Este teléfono deja de recibir push de la cuenta (se llama antes del logout). */
+    suspend fun quitarDispositivo(tokenFcm: String) {
+        ejecutar<Boolean>("quitarDispositivo", M_QUITAR_DISPOSITIVO, mapOf("token" to tokenFcm))
+    }
+
+    // -------------------------------------------------------------------
+    // Reportes
+    // -------------------------------------------------------------------
+
+    /** Dueño: ventas de cada cafetería de su negocio. */
+    suspend fun resumenNegocio(): List<ResumenCafeteria> = ejecutar("resumenNegocio", Q_RESUMEN_NEGOCIO)
+
+    /** Administrador de escuela: ventas de cada cafetería de la escuela. */
+    suspend fun resumenEscuela(escuelaId: String): List<ResumenCafeteria> =
+        ejecutar("resumenEscuela", Q_RESUMEN_ESCUELA, mapOf("escuelaId" to escuelaId))
+
+    suspend fun tiemposCafeteria(cafeteriaId: String): TiemposCafeteria =
+        ejecutar("tiemposCafeteria", Q_TIEMPOS, mapOf("cafeteriaId" to cafeteriaId))
+
+    /** [dia] con formato AAAA-MM-DD; null = hoy (en la zona horaria de la escuela). */
+    suspend fun horasPico(cafeteriaId: String, dia: String? = null): List<VentaPorHora> =
+        ejecutar("horasPico", Q_HORAS_PICO, mapOf("cafeteriaId" to cafeteriaId, "dia" to dia))
+
+    suspend fun productosMasVendidos(cafeteriaId: String): List<ProductoMasVendido> =
+        ejecutar("productosMasVendidos", Q_MAS_VENDIDOS, mapOf("cafeteriaId" to cafeteriaId))
 
     // -------------------------------------------------------------------
     // Cloudinary e Imágenes
@@ -359,11 +514,14 @@ object ApiClient {
 
     /** Todos los productos de la cafeteria, también los pausados (a diferencia del menú del cliente). */
     suspend fun productosVendedor(cafeteriaId: String): List<Producto> =
-        ejecutar("productosPorCafeteria", Q_PRODUCTOS_VENDEDOR, mapOf("cafeteriaId" to cafeteriaId))
+        conOpcionales { op ->
+            ejecutar("productosPorCafeteria", qProductos(campos(CAMPOS_PRODUCTO_VENDEDOR, op)), mapOf("cafeteriaId" to cafeteriaId))
+        }
 
     suspend fun registrarProducto(cafeteriaId: String, datos: ProductoInput): Producto =
+        conOpcionales { op ->
         ejecutar(
-            "registrarProducto", M_REGISTRAR_PRODUCTO,
+            "registrarProducto", mRegistrarProducto(campos(CAMPOS_PRODUCTO_VENDEDOR, op), op),
             mapOf(
                 "cafeteriaId" to cafeteriaId,
                 "nombre" to datos.nombre,
@@ -380,13 +538,15 @@ object ApiClient {
                 "destacado" to datos.destacado,
                 "etiqueta" to datos.etiqueta,
                 "tiempoPreparacionMin" to datos.tiempoPreparacionMin
-            )
+            ) + opcionales(op, datos)
         )
+        }
 
     /** Edita un producto. El inventario no se cambia aquí (se usa [reponerInventario]). */
     suspend fun actualizarProducto(productoId: String, datos: ProductoInput): Producto =
+        conOpcionales { op ->
         ejecutar(
-            "actualizarProducto", M_ACTUALIZAR_PRODUCTO,
+            "actualizarProducto", mActualizarProducto(campos(CAMPOS_PRODUCTO_VENDEDOR, op)),
             mapOf(
                 "productoId" to productoId,
                 "cambios" to mapOf(
@@ -399,22 +559,29 @@ object ApiClient {
                     "destacado" to datos.destacado,
                     "etiqueta" to datos.etiqueta,
                     "tiempoPreparacionMin" to datos.tiempoPreparacionMin
-                )
+                ) + opcionales(op, datos)
             )
         )
+        }
 
     suspend fun cambiarDisponibilidadProducto(productoId: String, disponible: Boolean): Producto =
-        ejecutar(
-            "cambiarDisponibilidadProducto", M_DISPONIBILIDAD,
-            mapOf("productoId" to productoId, "disponible" to disponible)
-        )
+        conOpcionales { op ->
+            ejecutar(
+                "cambiarDisponibilidadProducto", mDisponibilidad(campos(CAMPOS_PRODUCTO_VENDEDOR, op)),
+                mapOf("productoId" to productoId, "disponible" to disponible)
+            )
+        }
 
     suspend fun productosPorReponer(cafeteriaId: String): List<Producto> =
-        ejecutar("productosPorReponer", Q_POR_REPONER, mapOf("cafeteriaId" to cafeteriaId))
+        conOpcionales { op ->
+            ejecutar("productosPorReponer", qPorReponer(campos(CAMPOS_PRODUCTO_VENDEDOR, op)), mapOf("cafeteriaId" to cafeteriaId))
+        }
 
     /** Suma [cantidad] al stock; sin cantidad usa la cantidad de reposición del producto. */
     suspend fun reponerInventario(productoId: String, cantidad: Int?): Producto =
-        ejecutar("reponerInventario", M_REPONER, mapOf("productoId" to productoId, "cantidad" to cantidad))
+        conOpcionales { op ->
+            ejecutar("reponerInventario", mReponer(campos(CAMPOS_PRODUCTO_VENDEDOR, op)), mapOf("productoId" to productoId, "cantidad" to cantidad))
+        }
 
     /** Todos los pedidos de la cafetería (también entregados y cancelados), con su historial. */
     suspend fun pedidosCafeteria(cafeteriaId: String): List<Pedido> =
@@ -482,6 +649,64 @@ object ApiClient {
 
     suspend fun rechazarNegocio(negocioId: String, motivo: String): Negocio =
         ejecutar("rechazarNegocio", M_RECHAZAR_NEGOCIO, mapOf("negocioId" to negocioId, "motivo" to motivo))
+
+    /**
+     * Todas las escuelas, también las suspendidas. Si el servidor desplegado todavía
+     * no tiene escuelasPlataforma, se muestran solo las activas.
+     */
+    suspend fun escuelasPlataforma(): List<Escuela> =
+        try {
+            ejecutar("escuelasPlataforma", Q_ESCUELAS_PLATAFORMA)
+        } catch (e: ApiException) {
+            if (e.message?.contains("escuelasPlataforma") != true) throw e
+            ejecutar("escuelas", Q_ESCUELAS_ACTIVAS)
+        }
+
+    /** Suspende (false) o reactiva (true) una escuela: sus alumnos dejan de poder pedir. */
+    suspend fun cambiarEstadoEscuela(escuelaId: String, activa: Boolean): Escuela =
+        ejecutar("cambiarEstadoEscuela", M_ESTADO_ESCUELA, mapOf("escuelaId" to escuelaId, "activa" to activa))
+
+    suspend fun monedas(): List<Moneda> = ejecutar("monedas", Q_MONEDAS, sesionRequerida = false)
+
+    suspend fun registrarMoneda(codigo: String, nombre: String, simbolo: String, decimales: Int): Moneda =
+        ejecutar(
+            "registrarMoneda", M_REGISTRAR_MONEDA,
+            mapOf("codigo" to codigo, "nombre" to nombre, "simbolo" to simbolo, "decimales" to decimales)
+        )
+
+    // -------------------------------------------------------------------
+    // Compatibilidad: aplicaA (en qué categorías se ofrece un extra) y extras (los
+    // extras de cada producto) son campos nuevos. Si el servidor desplegado todavía
+    // no conoce uno, la consulta se repite sin él y ya no se vuelve a pedir mientras
+    // la app siga abierta.
+    // -------------------------------------------------------------------
+
+    private val CAMPOS_OPCIONALES = setOf("aplicaA", "extras")
+
+    @Volatile
+    private var noSoportados: Set<String> = emptySet()
+
+    private fun campos(base: String, opcionales: Set<String>) =
+        (listOf(base) + opcionales.sorted()).joinToString(" ")
+
+    /** Variables de los campos opcionales que el servidor sí conoce. */
+    private fun opcionales(soportados: Set<String>, datos: ProductoInput): Map<String, Any?> = buildMap {
+        if ("aplicaA" in soportados) put("aplicaA", datos.aplicaA)
+        if ("extras" in soportados) put("extras", datos.extras)
+    }
+
+    private suspend inline fun <T> conOpcionales(llamada: (Set<String>) -> T): T {
+        while (true) {
+            val soportados = CAMPOS_OPCIONALES - noSoportados
+            try {
+                return llamada(soportados)
+            } catch (e: ApiException) {
+                // GraphQL nombra entre comillas el campo que no conoce: Cannot query field "extras"...
+                val desconocido = soportados.firstOrNull { e.message?.contains("\"$it\"") == true } ?: throw e
+                noSoportados = noSoportados + desconocido
+            }
+        }
+    }
 
     // -------------------------------------------------------------------
     // Envia la consulta y traduce los fallos a excepciones claras para la UI
