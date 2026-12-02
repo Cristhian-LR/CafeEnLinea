@@ -1,5 +1,27 @@
 package com.example.cafeenlinea.ui.home.view
 
+import com.example.cafeenlinea.ui.home.model.paraProducto
+
+import androidx.compose.foundation.layout.WindowInsets
+
+
+import androidx.compose.material3.Surface
+
+import kotlinx.coroutines.launch
+
+import androidx.compose.runtime.rememberCoroutineScope
+
+import androidx.compose.foundation.lazy.rememberLazyListState
+
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
+import com.example.cafeenlinea.ui.designsystem.AppSearchField
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,27 +29,26 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,14 +67,13 @@ import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.cart.model.CartItem
 import com.example.cafeenlinea.ui.cart.viewmodel.CartViewModel
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import com.example.cafeenlinea.ui.home.model.CafeteriaHomeUiState
 import com.example.cafeenlinea.ui.home.model.CafeteriaListItemUiState
 import com.example.cafeenlinea.ui.home.model.Extra
+import com.example.cafeenlinea.ui.home.model.para
 import com.example.cafeenlinea.ui.home.model.Shop
 import com.example.cafeenlinea.ui.home.viewmodel.CafeteriaHomeViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CafeteriaHomeView(
     onBack: () -> Unit = {},
@@ -64,14 +84,11 @@ fun CafeteriaHomeView(
     var selected by remember { mutableStateOf<ProductoElegido?>(null) }
     val pendiente by cartViewModel.pendiente.collectAsState()
     val carrito by cartViewModel.cafeteria.collectAsState()
+    val listState = rememberLazyListState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.home_title)) }
-            )
-        }
-    ) { innerPadding ->
+    // Sin márgenes de sistema propios: la pantalla principal ya deja el espacio de la
+    // barra de estado; si se aplica dos veces, el buscador queda muy abajo
+    Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -86,12 +103,12 @@ fun CafeteriaHomeView(
                     Column(
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .padding(24.dp),
+                            .padding(Espacio.xl),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(Espacio.m)
                     ) {
                         Text(uiState.error!!, color = MaterialTheme.colorScheme.error)
-                        Button(onClick = viewModel::cargarCafeterias) { Text(stringResource(R.string.action_retry)) }
+                        BotonPrimario(onClick = viewModel::cargarCafeterias) { Text(stringResource(R.string.action_retry)) }
                     }
                 }
 
@@ -100,32 +117,87 @@ fun CafeteriaHomeView(
                         text = uiState.emptyMessage!!,
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .padding(24.dp),
+                            .padding(Espacio.xl),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(uiState.cafeterias, key = { it.id }) { item ->
-                            CafeteriaExpandableCard(
-                                item = item,
-                                visibleMenu = viewModel.menuVisible(item),
-                                // Cada producto se agrega con su cafetería: el pedido va a esa
-                                onAddToCart = { cartItem -> cartViewModel.addItem(cartItem, item.id, item.nombre) },
-                                onToggle = { viewModel.toggleExpand(item.id) },
-                                onRetry = { viewModel.reintentarMenu(item.id) },
-                                onSearch = { query -> viewModel.onSearchQueryChange(item.id, query) },
-                                onSectionSelected = { name -> viewModel.onSectionSelected(item.id, name) },
-                                onSelectProduct = { target, extras ->
-                                    selected = ProductoElegido(target, extras, item.id, item.nombre)
+                    val scope = rememberCoroutineScope()
+                    // Posición del buscador de cada cafetería en la lista (para regresar a él)
+                    val indiceBuscador = remember(uiState.cafeterias) {
+                        var indice = 0
+                        buildMap {
+                            uiState.cafeterias.forEach { item ->
+                                indice++ // encabezado de la cafetería
+                                if (item.expanded && item.menu != null) {
+                                    indice++ // datos de la tienda
+                                    put(item.id, indice)
+                                    indice += 3 // buscador + categorías + menú
                                 }
-                            )
+                                indice++ // línea divisoria
+                            }
+                        }
+                    }
+                    // Al buscar o elegir categoría estando abajo, se vuelve al inicio de los resultados
+                    fun irAResultados(cafeteriaId: String) {
+                        val destino = indiceBuscador[cafeteriaId] ?: return
+                        if (listState.firstVisibleItemIndex > destino) {
+                            scope.launch { listState.animateScrollToItem(destino) }
+                        }
+                    }
+
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = Espacio.l)
+                    ) {
+                        uiState.cafeterias.forEach { item ->
+                            val visibleMenu = viewModel.menuVisible(item)
+                            item(key = item.id) {
+                                CafeteriaHeader(
+                                    item = item,
+                                    onToggle = { viewModel.toggleExpand(item.id) },
+                                    onRetry = { viewModel.reintentarMenu(item.id) }
+                                )
+                            }
+                            if (item.expanded && item.menu != null && visibleMenu != null) {
+                                item(key = item.id + "_tienda") {
+                                    visibleMenu.shop?.let { ShopHeader(it, Modifier.padding(bottom = Espacio.m)) }
+                                }
+                                // Solo el buscador queda fijo arriba mientras se baja por el menú
+                                stickyHeader(key = item.id + "_buscador") {
+                                    MenuSearchBar(
+                                        query = visibleMenu.searchQuery,
+                                        onSearch = { query ->
+                                            viewModel.onSearchQueryChange(item.id, query)
+                                            irAResultados(item.id)
+                                        }
+                                    )
+                                }
+                                item(key = item.id + "_categorias") {
+                                    // Categorías en burbujas redondas de color, como en las apps de comida
+                                    CategoryBubbleRow(
+                                        categorias = visibleMenu.sectionNames,
+                                        seleccionada = visibleMenu.selectedSection,
+                                        onSelect = { name -> viewModel.onSectionSelected(item.id, name) }
+                                    )
+                                }
+                                item(key = item.id + "_menu") {
+                                    CafeteriaMenuContent(
+                                        menu = visibleMenu,
+                                        // Cada producto se agrega con su cafetería: el pedido va a esa
+                                        onAddToCart = { cartItem -> cartViewModel.addItem(cartItem, item.id, item.nombre) },
+                                        onSelectProduct = { target, extras ->
+                                            selected = ProductoElegido(target, extras, item.id, item.nombre)
+                                        }
+                                    )
+                                }
+                            }
+                            item(key = item.id + "_linea") {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            }
                         }
                     }
                 }
@@ -145,7 +217,7 @@ fun CafeteriaHomeView(
         )
     }
 
-    // Un pedido va a una sola cafetería, como en Uber Eats o Rappi
+    // Un pedido va a una sola cafetería, como en las apps de comida a domicilio
     pendiente?.let { producto ->
         AlertDialog(
             onDismissRequest = cartViewModel::dismissPending,
@@ -160,12 +232,12 @@ fun CafeteriaHomeView(
                 )
             },
             confirmButton = {
-                TextButton(onClick = cartViewModel::replaceCartWithPending) {
+                BotonTexto(onClick = cartViewModel::replaceCartWithPending) {
                     Text(stringResource(R.string.cart_replace_confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = cartViewModel::dismissPending) {
+                BotonTexto(onClick = cartViewModel::dismissPending) {
                     Text(stringResource(android.R.string.cancel))
                 }
             }
@@ -181,31 +253,36 @@ private data class ProductoElegido(
     val cafeteriaNombre: String
 )
 
+/**
+ * Fila de la cafetería (se toca para abrir o cerrar su menú) y, abierta, los
+ * estados de carga, error o menú vacío. El menú va en sus propias filas de la lista.
+ */
 @Composable
-private fun CafeteriaExpandableCard(
+private fun CafeteriaHeader(
     item: CafeteriaListItemUiState,
-    visibleMenu: CafeteriaHomeUiState?,
-    onAddToCart: (CartItem) -> Unit,
     onToggle: () -> Unit,
-    onRetry: () -> Unit,
-    onSearch: (String) -> Unit,
-    onSectionSelected: (String?) -> Unit,
-    onSelectProduct: (DetailTarget, List<Extra>) -> Unit
+    onRetry: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth()
-    ) {
+    // Sin tarjeta: cada cafetería es una fila plana separada por una línea, como en las apps de comida
+    Column(modifier = Modifier.fillMaxWidth()) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onToggle)
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(horizontal = Espacio.l, vertical = Espacio.l),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Filled.Storefront, contentDescription = null)
+                }
+                Spacer(Modifier.width(Espacio.m))
                 Text(
                     text = item.nombre,
                     style = MaterialTheme.typography.titleMedium,
@@ -224,41 +301,48 @@ private fun CafeteriaExpandableCard(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(24.dp),
+                                .padding(Espacio.xl),
                             contentAlignment = Alignment.Center
                         ) { CafeLoading(size = 48.dp) }
                     }
 
                     item.error != null -> {
                         Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.padding(horizontal = Espacio.l, vertical = Espacio.s),
+                            verticalArrangement = Arrangement.spacedBy(Espacio.s)
                         ) {
                             Text(item.error, color = MaterialTheme.colorScheme.error)
-                            Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+                            BotonPrimario(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
                         }
                     }
 
                     item.isEmpty -> {
                         Text(
                             text = stringResource(R.string.home_menu_empty),
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = Espacio.l, vertical = Espacio.m),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    item.menu != null && visibleMenu != null -> {
-                        CafeteriaMenuContent(
-                            menu = visibleMenu,
-                            onAddToCart = onAddToCart,
-                            onSearch = onSearch,
-                            onSectionSelected = onSectionSelected,
-                            onSelectProduct = onSelectProduct
-                        )
-                    }
                 }
             }
         }
+    }
+}
+
+/**
+ * Buscador del menú. Va fijo arriba de la lista mientras se baja, con fondo
+ * para que los productos no se vean por debajo.
+ */
+@Composable
+private fun MenuSearchBar(query: String, onSearch: (String) -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxWidth()) {
+        AppSearchField(
+            value = query,
+            onValueChange = onSearch,
+            placeholder = stringResource(R.string.home_search_placeholder),
+            modifier = Modifier.padding(horizontal = Espacio.l, vertical = Espacio.s)
+        )
     }
 }
 
@@ -266,56 +350,28 @@ private fun CafeteriaExpandableCard(
 private fun CafeteriaMenuContent(
     menu: CafeteriaHomeUiState,
     onAddToCart: (CartItem) -> Unit,
-    onSearch: (String) -> Unit,
-    onSectionSelected: (String?) -> Unit,
     onSelectProduct: (DetailTarget, List<Extra>) -> Unit
 ) {
     val extrasDeMenu = menu.extras
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.padding(bottom = 12.dp)
+        verticalArrangement = Arrangement.spacedBy(Espacio.l),
+        modifier = Modifier.padding(top = Espacio.l, bottom = Espacio.l)
     ) {
-        menu.shop?.let { ShopHeader(it) }
-
-        Column {
-            OutlinedTextField(
-                value = menu.searchQuery,
-                onValueChange = onSearch,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                placeholder = { Text(stringResource(R.string.home_search_placeholder)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true
-            )
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(menu.sectionNames) { name ->
-                    FilterChip(
-                        selected = menu.selectedSection == name,
-                        onClick = { onSectionSelected(name) },
-                        label = { Text(name) }
-                    )
-                }
-            }
-        }
 
         if (menu.noResults) {
             Text(
                 text = stringResource(R.string.home_no_results),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp)
+                modifier = Modifier.padding(horizontal = Espacio.l)
             )
         }
 
         if (menu.featured.isNotEmpty()) {
             SectionTitle(stringResource(R.string.home_section_featured))
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(horizontal = Espacio.l),
+                horizontalArrangement = Arrangement.spacedBy(Espacio.l)
             ) {
                 items(menu.featured) { featured ->
                     FeaturedCard(
@@ -331,9 +387,11 @@ private fun CafeteriaMenuContent(
                                     price = featured.price,
                                     priceText = featured.priceText,
                                     image = featured.image,
-                                    productId = featured.productId
+                                    productId = featured.productId,
+                                    prepMin = featured.prepMin
                                 ),
-                                extrasDeMenu
+                                // Los extras que el vendedor le puso a este producto (o a su categoría)
+                                extrasDeMenu.paraProducto(featured.extrasIds, featured.section)
                             )
                         }
                     )
@@ -343,10 +401,9 @@ private fun CafeteriaMenuContent(
 
         menu.sections.forEach { section ->
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.padding(horizontal = Espacio.l)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Espacio.xs)) {
                     Text(
                         text = section.name,
                         style = MaterialTheme.typography.titleLarge,
@@ -374,9 +431,10 @@ private fun CafeteriaMenuContent(
                                     price = product.price,
                                     priceText = product.priceText,
                                     image = product.image,
-                                    productId = product.productId
+                                    productId = product.productId,
+                                    prepMin = product.prepMin
                                 ),
-                                extrasDeMenu
+                                extrasDeMenu.paraProducto(product.extrasIds, section.name)
                             )
                         }
                     )
@@ -387,8 +445,8 @@ private fun CafeteriaMenuContent(
         if (menu.combos.isNotEmpty()) {
             SectionTitle(stringResource(R.string.home_section_combos))
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(horizontal = Espacio.l),
+                horizontalArrangement = Arrangement.spacedBy(Espacio.l)
             ) {
                 items(menu.combos) { ComboCard(it, onAdd = onAddToCart) }
             }
@@ -397,22 +455,18 @@ private fun CafeteriaMenuContent(
                     text = menu.combosNote,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = Espacio.l)
                 )
             }
         }
 
         if (menu.extras.isNotEmpty()) {
             SectionTitle(stringResource(R.string.home_section_extras))
-            menu.extras.forEach { extra ->
-                Card(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxWidth()
-                ) {
+            Column(modifier = Modifier.padding(horizontal = Espacio.l)) {
+                menu.extras.forEach { extra ->
                     Row(
                         modifier = Modifier
-                            .padding(16.dp)
+                            .padding(vertical = Espacio.l)
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -420,10 +474,10 @@ private fun CafeteriaMenuContent(
                         Text(
                             text = extra.priceText,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -432,33 +486,39 @@ private fun CafeteriaMenuContent(
 
 /** Encabezado con el nombre de la cafetería, su lema y el banner de promoción. */
 @Composable
-private fun ShopHeader(shop: Shop) {
+private fun ShopHeader(shop: Shop, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = modifier.padding(horizontal = Espacio.l),
+        verticalArrangement = Arrangement.spacedBy(Espacio.s)
     ) {
-        Text(
-            text = shop.name,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = shop.tagline,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (shop.tagline.isNotBlank()) {
+            Text(
+                text = shop.tagline,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         if (shop.promo.isNotBlank()) {
-            Box(
+            // Promo en el verde de acento, como las ofertas de las apps de comida
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(12.dp)
+                    .clip(Formas.mediana)
+                    .background(MaterialTheme.colorScheme.tertiaryContainer)
+                    .padding(Espacio.m),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Icon(
+                    Icons.Filled.LocalOffer,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(Espacio.s))
                 Text(
                     text = shop.promo,
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -473,6 +533,6 @@ private fun SectionTitle(text: String) {
         text = text,
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(horizontal = 16.dp)
+        modifier = Modifier.padding(horizontal = Espacio.l)
     )
 }

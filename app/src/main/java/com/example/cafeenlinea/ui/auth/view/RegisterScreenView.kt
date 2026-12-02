@@ -1,5 +1,16 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.NotaObligatorios
+
+import com.example.cafeenlinea.ui.designsystem.obligatorio
+
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +34,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +41,6 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -104,7 +112,7 @@ fun RegisterScreenView(
                 .statusBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 32.dp, vertical = 16.dp)
+                .padding(horizontal = Espacio.xxl, vertical = Espacio.l)
         ) {
             IconButton(onClick = onBack) {
                 Icon(
@@ -114,28 +122,29 @@ fun RegisterScreenView(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espacio.s))
 
             Text(
                 text = stringResource(R.string.register_title),
                 color = colors.onBackground,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 24.sp
+                style = MaterialTheme.typography.headlineSmall
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Espacio.xs))
             Text(
                 text = stringResource(R.string.register_subtitle),
                 color = colors.onSurfaceVariant,
-                fontSize = 14.sp
+                style = MaterialTheme.typography.bodyMedium
             )
 
             Spacer(modifier = Modifier.height(28.dp))
 
             // --- NOMBRE ---
+            NotaObligatorios()
             OutlinedTextField(
                 value = uiState.nombre,
                 onValueChange = viewModel::onNombreChanged,
-                label = { Text(stringResource(R.string.register_name_label)) },
+                label = { Text(obligatorio(stringResource(R.string.register_name_label))) },
                 singleLine = true,
                 enabled = enabled,
                 isError = uiState.nombreError != null,
@@ -144,18 +153,18 @@ fun RegisterScreenView(
                     capitalization = KeyboardCapitalization.Words,
                     imeAction = ImeAction.Next
                 ),
-                shape = RoundedCornerShape(10.dp),
+                shape = Formas.mediana,
                 colors = authFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espacio.s))
 
             // --- CORREO ---
             OutlinedTextField(
                 value = uiState.correo,
                 onValueChange = viewModel::onCorreoChanged,
-                label = { Text(stringResource(R.string.login_email_label)) },
+                label = { Text(obligatorio(stringResource(R.string.login_email_label))) },
                 singleLine = true,
                 enabled = enabled,
                 isError = uiState.correoError != null,
@@ -165,12 +174,12 @@ fun RegisterScreenView(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Next
                 ),
-                shape = RoundedCornerShape(10.dp),
+                shape = Formas.mediana,
                 colors = authFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espacio.s))
 
             // --- CONTRASEÑA y CONFIRMACIÓN ---
             val passwordTextStyle = if (passwordVisible) {
@@ -189,7 +198,7 @@ fun RegisterScreenView(
             OutlinedTextField(
                 value = uiState.password,
                 onValueChange = viewModel::onPasswordChanged,
-                label = { Text(stringResource(R.string.login_password_label)) },
+                label = { Text(obligatorio(stringResource(R.string.login_password_label))) },
                 singleLine = true,
                 enabled = enabled,
                 isError = uiState.passwordError != null,
@@ -215,17 +224,17 @@ fun RegisterScreenView(
                         )
                     }
                 },
-                shape = RoundedCornerShape(10.dp),
+                shape = Formas.mediana,
                 colors = authFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espacio.s))
 
             OutlinedTextField(
                 value = uiState.confirmPassword,
                 onValueChange = viewModel::onConfirmPasswordChanged,
-                label = { Text(stringResource(R.string.register_confirm_password_label)) },
+                label = { Text(obligatorio(stringResource(R.string.register_confirm_password_label))) },
                 singleLine = true,
                 enabled = enabled,
                 isError = uiState.confirmPasswordError != null,
@@ -233,15 +242,16 @@ fun RegisterScreenView(
                 keyboardOptions = passwordKeyboard,
                 textStyle = passwordTextStyle,
                 visualTransformation = passwordTransformation,
-                shape = RoundedCornerShape(10.dp),
+                shape = Formas.mediana,
                 colors = authFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espacio.s))
 
             // --- ESCUELA (con sugerencias) y CIUDAD si es nueva ---
             EscuelaField(
+                label = obligatorio(stringResource(R.string.register_school_label)),
                 seleccion = uiState.escuela,
                 enabled = enabled,
                 onTextChanged = viewModel::onEscuelaTextoChanged,
@@ -252,17 +262,16 @@ fun RegisterScreenView(
             )
 
             if (uiState.error != null) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(text = uiState.error!!, color = colors.error, fontSize = 13.sp)
+                Spacer(modifier = Modifier.height(Espacio.s))
+                Text(text = uiState.error!!, color = colors.error, style = MaterialTheme.typography.bodySmall)
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(Espacio.xl))
 
             // --- BOTÓN CREAR CUENTA ---
-            Button(
+            BotonPrimario(
                 onClick = ::submit,
                 enabled = uiState.isButtonEnabled,
-                shape = RoundedCornerShape(10.dp),
                 colors = authButtonColors(),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -271,32 +280,32 @@ fun RegisterScreenView(
                 if (uiState.isLoading) {
                     CafeLoading(size = 28.dp)
                 } else {
-                    Text(stringResource(R.string.register_button), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.register_button), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espacio.s))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(R.string.register_have_account), color = colors.onSurfaceVariant, fontSize = 14.sp)
-                TextButton(onClick = onBack, enabled = enabled) {
+                Text(stringResource(R.string.register_have_account), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                BotonTexto(onClick = onBack, enabled = enabled) {
                     Text(stringResource(R.string.register_go_login), color = colors.primary, fontWeight = FontWeight.Medium)
                 }
             }
 
-            // Los dueños de cafeterías se registran por otro camino (como Uber Eats o Rappi Aliados)
-            HorizontalDivider(color = colors.outlineVariant, modifier = Modifier.padding(vertical = 8.dp))
-            TextButton(
+            // Los dueños de cafeterías se registran por otro camino (como en las apps de comida a domicilio)
+            HorizontalDivider(color = colors.outlineVariant, modifier = Modifier.padding(vertical = Espacio.s))
+            BotonTexto(
                 onClick = onRegisterBusiness,
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Filled.Storefront, contentDescription = null, tint = colors.primary)
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(Espacio.s))
                 Text(stringResource(R.string.register_go_business), color = colors.primary, fontWeight = FontWeight.Medium)
             }
         }
@@ -305,10 +314,10 @@ fun RegisterScreenView(
 
 @Composable
 internal fun FieldError(message: String) {
-    Text(text = message, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+    Text(text = message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
 internal fun FieldHint(message: String) {
-    Text(text = message, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+    Text(text = message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }

@@ -1,5 +1,9 @@
 package com.example.cafeenlinea.ui.auth.biometric
 
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonTexto
+
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -12,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,10 +47,10 @@ fun BiometricOfferDialog(
             Text(stringResource(R.string.biometric_offer_text))
         },
         confirmButton = {
-            TextButton(onClick = onAccept) { Text(stringResource(R.string.biometric_offer_accept)) }
+            BotonTexto(onClick = onAccept) { Text(stringResource(R.string.biometric_offer_accept)) }
         },
         dismissButton = {
-            TextButton(onClick = onDecline) { Text(stringResource(R.string.biometric_offer_decline)) }
+            BotonTexto(onClick = onDecline) { Text(stringResource(R.string.biometric_offer_decline)) }
         }
     )
 }
@@ -91,9 +94,9 @@ fun BiometricSettingRow() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = Espacio.xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(Espacio.l)
     ) {
         Icon(Icons.Filled.Fingerprint, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(

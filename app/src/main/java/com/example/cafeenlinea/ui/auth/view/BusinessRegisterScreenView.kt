@@ -1,5 +1,15 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.NotaObligatorios
+
+import com.example.cafeenlinea.ui.designsystem.obligatorio
+
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -15,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +33,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -97,40 +105,41 @@ fun BusinessRegisterScreenView(
                 .statusBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 32.dp, vertical = 16.dp)
+                .padding(horizontal = Espacio.xxl, vertical = Espacio.l)
         ) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back), tint = colors.onBackground)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Espacio.s))
             Text(
                 stringResource(R.string.business_title),
                 color = colors.onBackground,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 24.sp
+                style = MaterialTheme.typography.headlineSmall
             )
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.business_subtitle), color = colors.onSurfaceVariant, fontSize = 14.sp)
+            Spacer(Modifier.height(Espacio.xs))
+            Text(stringResource(R.string.business_subtitle), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 
-            Spacer(Modifier.height(16.dp))
-            Surface(shape = RoundedCornerShape(12.dp), color = colors.secondaryContainer) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.height(Espacio.l))
+            Surface(shape = Formas.mediana, color = colors.secondaryContainer) {
+                Row(Modifier.padding(Espacio.m), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Info, null, tint = colors.onSecondaryContainer, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(Espacio.m))
                     Text(
                         stringResource(R.string.business_review_note),
                         color = colors.onSecondaryContainer,
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
 
             // --- LA CAFETERÍA ---
             SectionLabel(stringResource(R.string.business_section_cafeteria))
+            NotaObligatorios()
             AuthField(
                 value = uiState.nombreNegocio,
                 onValueChange = { v -> viewModel.actualizar { it.copy(nombreNegocio = v, negocioError = null) } },
-                label = stringResource(R.string.business_name_label),
+                label = obligatorio(stringResource(R.string.business_name_label)),
                 error = uiState.negocioError?.let { stringResource(it) },
                 hint = stringResource(R.string.business_name_hint),
                 enabled = enabled,
@@ -139,7 +148,7 @@ fun BusinessRegisterScreenView(
             AuthField(
                 value = uiState.nombreCafeteria,
                 onValueChange = { v -> viewModel.actualizar { it.copy(nombreCafeteria = v) } },
-                label = stringResource(R.string.business_cafeteria_label),
+                label = obligatorio(stringResource(R.string.business_cafeteria_label)),
                 hint = stringResource(R.string.business_cafeteria_hint),
                 enabled = enabled,
                 capitalization = KeyboardCapitalization.Words
@@ -152,9 +161,9 @@ fun BusinessRegisterScreenView(
                 onCiudadChanged = viewModel::onCiudadChanged,
                 onRetryCatalog = viewModel::loadEscuelas,
                 onDone = { focusManager.clearFocus() },
-                label = stringResource(R.string.business_school_label)
+                label = obligatorio(stringResource(R.string.business_school_label))
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Espacio.s))
             AuthField(
                 value = uiState.ubicacion,
                 onValueChange = { v -> viewModel.actualizar { it.copy(ubicacion = v) } },
@@ -170,7 +179,7 @@ fun BusinessRegisterScreenView(
             AuthField(
                 value = uiState.nombre,
                 onValueChange = { v -> viewModel.actualizar { it.copy(nombre = v, cuentaErrores = it.cuentaErrores.copy(nombre = null)) } },
-                label = stringResource(R.string.business_owner_label),
+                label = obligatorio(stringResource(R.string.business_owner_label)),
                 error = cuenta.nombre?.let { stringResource(it) },
                 enabled = enabled,
                 capitalization = KeyboardCapitalization.Words
@@ -180,7 +189,7 @@ fun BusinessRegisterScreenView(
                 onValueChange = { v ->
                     viewModel.actualizar { it.copy(correo = v, correoDuplicado = false, cuentaErrores = it.cuentaErrores.copy(correo = null)) }
                 },
-                label = stringResource(R.string.login_email_label),
+                label = obligatorio(stringResource(R.string.login_email_label)),
                 error = when {
                     uiState.correoDuplicado -> stringResource(R.string.register_error_email_taken)
                     cuenta.correo != null -> stringResource(cuenta.correo)
@@ -192,7 +201,7 @@ fun BusinessRegisterScreenView(
             AuthField(
                 value = uiState.password,
                 onValueChange = { v -> viewModel.actualizar { it.copy(password = v, cuentaErrores = it.cuentaErrores.copy(password = null)) } },
-                label = stringResource(R.string.login_password_label),
+                label = obligatorio(stringResource(R.string.login_password_label)),
                 error = cuenta.password?.let { stringResource(it, PASSWORD_MIN_LENGTH) },
                 hint = stringResource(R.string.register_password_hint, PASSWORD_MIN_LENGTH),
                 enabled = enabled,
@@ -206,7 +215,7 @@ fun BusinessRegisterScreenView(
                 onValueChange = { v ->
                     viewModel.actualizar { it.copy(confirmPassword = v, cuentaErrores = it.cuentaErrores.copy(confirmPassword = null)) }
                 },
-                label = stringResource(R.string.register_confirm_password_label),
+                label = obligatorio(stringResource(R.string.register_confirm_password_label)),
                 error = cuenta.confirmPassword?.let { stringResource(it) },
                 enabled = enabled,
                 keyboardType = KeyboardType.Password,
@@ -217,36 +226,35 @@ fun BusinessRegisterScreenView(
             )
 
             uiState.error?.let {
-                Spacer(Modifier.height(8.dp))
-                Text(it, color = colors.error, fontSize = 13.sp)
+                Spacer(Modifier.height(Espacio.s))
+                Text(it, color = colors.error, style = MaterialTheme.typography.bodySmall)
             }
 
-            Spacer(Modifier.height(24.dp))
-            Button(
+            Spacer(Modifier.height(Espacio.xl))
+            BotonPrimario(
                 onClick = ::submit,
                 enabled = uiState.isButtonEnabled,
-                shape = RoundedCornerShape(10.dp),
                 colors = authButtonColors(),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
                 if (uiState.isLoading) CafeLoading(size = 28.dp)
-                else Text(stringResource(R.string.business_submit), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                else Text(stringResource(R.string.business_submit), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Espacio.l))
         }
     }
 }
 
 @Composable
 private fun SectionLabel(text: String) {
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(Espacio.xl))
     Text(
         text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp
+        style = MaterialTheme.typography.bodyMedium
     )
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(Espacio.s))
 }
 
 /** Campo de texto con los colores del login; muestra el error o la ayuda debajo. */
@@ -301,8 +309,8 @@ internal fun AuthField(
                 }
             }
         },
-        shape = RoundedCornerShape(10.dp),
+        shape = Formas.mediana,
         colors = authFieldColors(),
-        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+        modifier = Modifier.fillMaxWidth().padding(bottom = Espacio.xs)
     )
 }

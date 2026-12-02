@@ -8,6 +8,10 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import com.example.cafeenlinea.ui.designsystem.ColoresEstadoClaro
+import com.example.cafeenlinea.ui.designsystem.ColoresEstadoOscuro
+import com.example.cafeenlinea.ui.designsystem.LocalColoresEstado
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
@@ -68,73 +72,79 @@ private val LightColorScheme = lightColorScheme(
 )
 
 // Modo claro de las pantallas de adentro (inicio, pedidos, carrito, perfil):
-// verde salvia con fondos crema y neutros cálidos.
+// "petróleo y mandarina". Botones azul petróleo sobre fondo papel, texto tinta
+// y mandarina como acento (pedido listo, código de recogida, avance).
 private val SoftLightColorScheme = lightColorScheme(
-    primary = SageDark,
+    primary = Petroleo,
     onPrimary = Color.White,
-    primaryContainer = SageMist,
-    onPrimaryContainer = SageDeep,
-    secondary = Sage,
+    primaryContainer = PetroleoClaro,
+    onPrimaryContainer = PetroleoProfundo,
+    secondary = Pizarra,
     onSecondary = Color.White,
-    secondaryContainer = Taupe,
-    onSecondaryContainer = SageDeep,
-    tertiary = WarmGray,
+    secondaryContainer = Tinta,         // chips seleccionados y botón activo de la barra
+    onSecondaryContainer = Color.White,
+    tertiary = Mandarina,               // acento (listo, código, promociones)
     onTertiary = Color.White,
-    tertiaryContainer = Cream,
-    onTertiaryContainer = SageDeep,
-    background = CreamLight,
-    onBackground = SageDeep,
-    surface = CreamLight,
-    onSurface = SageDeep,
-    surfaceVariant = Sand,
-    onSurfaceVariant = WarmGray,
+    tertiaryContainer = MandarinaClara,
+    onTertiaryContainer = MandarinaProfunda,
+    error = Rojo,
+    onError = Color.White,
+    background = Papel,
+    onBackground = Tinta,
+    surface = Color.White,
+    onSurface = Tinta,
+    surfaceVariant = Niebla100,
+    onSurfaceVariant = TintaGris,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = CreamLight,
-    surfaceContainer = Cream,
-    surfaceContainerHigh = Cream,
-    surfaceContainerHighest = Cream,
-    outline = Stone,
-    outlineVariant = Taupe
+    surfaceContainerLow = Color(0xFFF2F1EC),
+    surfaceContainer = Color(0xFFEEEDE7), // barra de abajo
+    surfaceContainerHigh = Color(0xFFE8E8E2),
+    surfaceContainerHighest = Color(0xFFE1E2DC),
+    outline = Niebla300,
+    outlineVariant = Niebla200
 )
 
-// Modo oscuro de las pantallas de adentro: la misma paleta salvia + crema.
+// Modo oscuro de las pantallas de adentro: azul noche, botones petróleo claro
+// y mandarina clara de acento.
 private val SoftDarkColorScheme = darkColorScheme(
-    primary = SageLight,
-    onPrimary = Night,
-    primaryContainer = SageNight,
-    onPrimaryContainer = SageMist,
-    secondary = Khaki,
-    onSecondary = Night,
-    secondaryContainer = SageNight,     // chips seleccionados y botón activo de la barra
-    onSecondaryContainer = CreamSoft,
-    tertiary = Taupe,
-    onTertiary = Night,
-    tertiaryContainer = Umber,
-    onTertiaryContainer = CreamSoft,
-    background = Night,
-    onBackground = CreamSoft,
-    surface = Night,
-    onSurface = CreamSoft,
-    surfaceVariant = NightHigh,
-    onSurfaceVariant = TaupeMuted,
-    surfaceContainerLowest = NightLowest,
-    surfaceContainerLow = NightLow,
-    surfaceContainer = NightBar,
-    surfaceContainerHigh = NightCard,
-    surfaceContainerHighest = NightCard,
-    outline = StoneDark,
-    outlineVariant = Umber
+    primary = PetroleoNoche,
+    onPrimary = Color(0xFF003640),
+    primaryContainer = Color(0xFF0B4C59),
+    onPrimaryContainer = Color(0xFFBCEAF2),
+    secondary = Color(0xFFB4C7CE),
+    onSecondary = Color(0xFF1E333B),
+    secondaryContainer = NieblaNoche,   // chips seleccionados y botón activo de la barra
+    onSecondaryContainer = Tinta,
+    tertiary = MandarinaNoche,
+    onTertiary = MandarinaProfunda,
+    tertiaryContainer = Color(0xFF6B2F0B),
+    onTertiaryContainer = Color(0xFFFFDCC8),
+    error = RojoNoche,
+    onError = Color(0xFF690005),
+    background = Noche,
+    onBackground = NieblaNoche,
+    surface = Noche,
+    onSurface = NieblaNoche,
+    surfaceVariant = Noche4,
+    onSurfaceVariant = GrisNoche,
+    surfaceContainerLowest = Color(0xFF08141A),
+    surfaceContainerLow = Noche1,
+    surfaceContainer = Noche2,          // barra de abajo
+    surfaceContainerHigh = Noche3,      // tarjetas
+    surfaceContainerHighest = Noche4,
+    outline = Color(0xFF7E9299),
+    outlineVariant = Color(0xFF34474E)
 )
 
 /**
- * @param softLight usa la paleta salvia + crema (pantallas de adentro), en claro y en oscuro.
+ * @param softLight usa la paleta "petróleo y mandarina" (pantallas de adentro), en claro y en oscuro.
  * El onboarding pasa false para conservar sus colores originales.
  */
 @Composable
 fun CafeEnLineaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     softLight: Boolean = true,
-    // Dynamic color (Android 12+) is off so the app always uses the green palette
+    // Dynamic color (Android 12+) is off so the app always uses its own palette
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -150,9 +160,12 @@ fun CafeEnLineaTheme(
         else -> LightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    // Éxito y advertencia (lo que Material no trae) también cambian con el modo oscuro
+    CompositionLocalProvider(LocalColoresEstado provides if (darkTheme) ColoresEstadoOscuro else ColoresEstadoClaro) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

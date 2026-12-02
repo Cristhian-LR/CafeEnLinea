@@ -1,5 +1,12 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.AppTopBar
+
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -47,7 +53,7 @@ fun VendorSummaryView(viewModel: VendorSummaryViewModel) {
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.vendor_tab_summary)) }) }
+        topBar = { AppTopBar(stringResource(R.string.vendor_tab_summary)) }
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
@@ -62,8 +68,8 @@ fun VendorSummaryView(viewModel: VendorSummaryViewModel) {
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                            .padding(Espacio.l),
+                        verticalArrangement = Arrangement.spacedBy(Espacio.l)
                     ) {
                         // Si falló al actualizar, se sigue viendo lo anterior con el aviso arriba
                         uiState.error?.let { SectionNote(it) }
@@ -78,22 +84,24 @@ fun VendorSummaryView(viewModel: VendorSummaryViewModel) {
 }
 
 @Composable
-private fun SummaryCard(title: String, content: @Composable () -> Unit) {
+internal fun SummaryCard(title: String, content: @Composable () -> Unit) {
+    // Tarjeta plana con borde fino, para los reportes
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = Formas.mediana,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Espacio.l)) {
             SectionTitle(title)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Espacio.m))
             content()
         }
     }
 }
 
 @Composable
-private fun SectionNote(text: String) {
+internal fun SectionNote(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -109,7 +117,7 @@ private fun TodayCard(resumen: ResumenVendedor) {
                 Modifier.weight(1.3f)
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Espacio.m))
         val pico = resumen.horaPico
         if (pico == null) {
             SectionNote(stringResource(R.string.vendor_summary_no_sales))
@@ -117,21 +125,21 @@ private fun TodayCard(resumen: ResumenVendedor) {
             Text(
                 stringResource(R.string.vendor_summary_peak, horaDelDia(pico.hora), pico.pedidos),
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.tertiary
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Espacio.m))
             HourBars(resumen.porHora)
         }
     }
 }
 
 @Composable
-private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(
             value,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1
@@ -142,15 +150,15 @@ private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
 
 /** Barras de pedidos por hora; la hora pico va en el color fuerte. */
 @Composable
-private fun HourBars(porHora: List<PedidosPorHora>) {
+internal fun HourBars(porHora: List<PedidosPorHora>) {
     if (porHora.isEmpty()) return
     val maximo = porHora.maxOf { it.pedidos }.coerceAtLeast(1)
     val colors = MaterialTheme.colorScheme
 
     SectionNote(stringResource(R.string.vendor_summary_by_hour))
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(Espacio.s))
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Espacio.xs),
         verticalAlignment = Alignment.Bottom,
         modifier = Modifier.fillMaxWidth().height(120.dp)
     ) {
@@ -172,7 +180,7 @@ private fun HourBars(porHora: List<PedidosPorHora>) {
                         .fillMaxWidth()
                         .fillMaxHeight((pedidos.toFloat() / maximo * 0.75f).coerceAtLeast(0.02f))
                         .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                        .background(if (pedidos == maximo) colors.primary else colors.primary.copy(alpha = 0.45f))
+                        .background(if (pedidos == maximo) colors.primary else colors.outline)
                 )
                 Text(hora.toString(), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
@@ -190,7 +198,7 @@ private fun TopSellersCard(resumen: ResumenVendedor) {
         }
         val maximo = lista.maxOf { it.unidades }.coerceAtLeast(1)
         lista.forEachIndexed { index, producto ->
-            if (index > 0) Spacer(Modifier.height(12.dp))
+            if (index > 0) Spacer(Modifier.height(Espacio.m))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${index + 1}. ${producto.nombre}",
@@ -205,11 +213,11 @@ private fun TopSellersCard(resumen: ResumenVendedor) {
                         dineroTexto(producto.ingresos, resumen.moneda),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Espacio.xs))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
@@ -222,10 +230,10 @@ private fun TopSellersCard(resumen: ResumenVendedor) {
                         Modifier
                             .fillMaxWidth(producto.unidades.toFloat() / maximo)
                             .fillMaxHeight()
-                            .background(MaterialTheme.colorScheme.primary)
+                            .background(MaterialTheme.colorScheme.tertiary)
                     )
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Espacio.s))
                 Text(
                     stringResource(R.string.vendor_summary_units, producto.unidades),
                     style = MaterialTheme.typography.labelMedium,
@@ -248,7 +256,7 @@ private fun TimesCard(resumen: ResumenVendedor) {
             Stat(stringResource(R.string.vendor_summary_total_time), minutos(resumen.entregaPromedioMin), Modifier.weight(1f))
         }
         if (resumen.pedidosMedidos > 0) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Espacio.s))
             SectionNote(stringResource(R.string.vendor_summary_measured, resumen.pedidosMedidos))
         }
     }

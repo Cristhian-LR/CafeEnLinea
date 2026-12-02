@@ -114,7 +114,7 @@
 
     <string name="terms_body">Last updated: October 2026\n\n1. Use of the service\nCafeEnLinea lets you browse the cafeteria menu and build an order within the platform. Using the app means you accept these terms.\n\n2. Orders\nPrices shown may change without notice. Product availability depends on the cafeteria\'s inventory at the time the order is confirmed.\n\n3. User account\nYou are responsible for keeping your username and password confidential, and for all activity carried out from your account.\n\n4. Privacy\nThe information you provide (name, username) is used only to identify you within the app and manage your orders.\n\n5. Support\nFor questions, complaints or clarifications, you can contact us from the Support section in your profile.\n\n6. Changes to these terms\nThese terms may be updated periodically. We will notify you of relevant changes within the app.</string>
 
-    <string name="privacy_body">Last updated: October 2026\n\n1. Data controller\nCafeEnLinea, as part of an academic project, is responsible for the use of the personal data collected through this app.\n\n2. Data we collect\nWhen you use the app we collect: your username, and the orders you place within the platform (products, quantities and totals).\n\n3. Purpose\nYour data is used only to identify you within the app, manage your session and show your order history.\n\n4. We don\'t share your information\nYour data is not sold, rented or shared with third parties outside this project.\n\n5. Storage\nYour session is stored locally on your device so you don\'t have to sign in every time you open the app.\n\n6. Your rights\nYou can sign out at any time from the Profile section, which deletes the session saved on this device.\n\n7. Contact\nFor questions about how your data is handled, you can write to us from the Support section in your profile.</string>
+    <string name="privacy_body">Last updated: December 2026\n\n1. Data controller\nCafeEnLinea is an academic project. The team that develops it is responsible for the personal data collected in this app.\n\n2. Data we collect\n• Account: name, email, school and account type (student, vendor, owner or administrator). Your password is stored encrypted: nobody on the team can read it.\n• Profile photo, only if you upload one. It is stored on Cloudinary.\n• Orders: items, quantities, totals, notes for the kitchen, pickup time and code, and every status change.\n• Notifications: an identifier for your phone (Firebase Cloud Messaging token) to tell you how your orders are going.\n• Security: every sign-in, successful or failed, with date, email and IP address, to detect unauthorized access.\n\n3. What we use it for\nTo identify you, so the cafeteria can prepare and hand over your order, to notify you of its progress, and to build sales reports for cafeterias and your school. Reports are totals: they don\'t say who bought what.\n\n4. Who it is shared with\nThe cafeteria you order from sees your orders and their notes, but not your pickup code until you show it. The cloud services that run the app also process it (server and databases, Cloudinary for images and Firebase for notifications). We don\'t sell or rent your data.\n\n5. Storage and security\nOn your phone, your session is stored encrypted with the Android Keystore. If you turn on fingerprint or face unlock, your phone does the check: the app never receives your fingerprint. Order notifications are deleted after 7 days, and the notification identifier when you sign out or after 60 days unused.\n\n6. Your rights\nYou can see your orders, change your photo, turn off notifications in Android settings and sign out at any time. To access, correct, delete or object to the use of your data, write to us from the support section of your profile.\n\n7. Changes to this notice\nIf it changes, we\'ll publish it here with its new date.</string>
 
     <!-- Notifications -->
     <string name="notification_default_title">Café Express</string>
@@ -323,4 +323,147 @@
     <string name="admin_error_reason">Type the reason for the owner</string>
     <string name="admin_msg_approved">Business approved: its cafeterias are now visible</string>
     <string name="admin_msg_rejected">Business rejected</string>
+    <string name="vendor_form_extra_applies_title">Which items is it offered with?</string>
+    <string name="vendor_form_extra_applies_hint">Pick the categories. If you pick none, it is offered with the whole menu.</string>
+    <string name="vendor_form_extra_applies_none">There are no other categories yet: this extra will be offered with the whole menu.</string>
+    <string name="vendor_menu_extra_applies">Offered with: %1$s</string>
+    <string name="vendor_menu_extra_everywhere">Offered with the whole menu</string>
+
+    <!-- General (new) -->
+    <string name="action_save">Save</string>
+
+    <!-- Order status -->
+    <string name="order_status_pending">Pending</string>
+    <string name="order_status_accepted">Accepted</string>
+    <string name="order_status_preparing">Preparing</string>
+    <string name="order_status_ready">Ready for pickup</string>
+    <string name="order_status_delivered">Picked up</string>
+    <string name="order_status_cancelled">Cancelled</string>
+
+    <!-- My orders -->
+    <string name="orders_title">My orders</string>
+    <string name="orders_error_title">We couldn\'t load your orders</string>
+    <string name="orders_empty_title">No orders yet</string>
+    <string name="orders_empty_body">When you place an order from your cart, you\'ll see its progress here.</string>
+    <string name="orders_go_to_menu">See the menu</string>
+    <string name="orders_section_active">In progress</string>
+    <string name="orders_section_history">History</string>
+    <string name="orders_number">Order %1$s</string>
+    <string name="orders_item_line">%1$d× %2$s</string>
+    <string name="orders_notes">Notes: %1$s</string>
+    <string name="orders_code_label">Pickup code</string>
+    <string name="orders_code_ready">It\'s ready! Show this code at the counter</string>
+    <string name="orders_code_a11y">Pickup code: %1$s</string>
+    <string name="orders_pickup_at">Pick it up at %1$s</string>
+    <string name="orders_pickup_at_in">Pick it up at %1$s (in %2$d min)</string>
+    <string name="orders_queue_next">You\'re next in the kitchen</string>
+    <plurals name="orders_queue_ahead">
+        <item quantity="one">%d order ahead of yours</item>
+        <item quantity="other">%d orders ahead of yours</item>
+    </plurals>
+    <string name="orders_progress_a11y">Order progress: step %1$d of %2$d</string>
+    <string name="orders_show_timeline">Show order history</string>
+    <string name="orders_hide_timeline">Hide history</string>
+    <string name="orders_cancel">Cancel order</string>
+    <string name="orders_cancel_title">Cancel order %1$s?</string>
+    <string name="orders_cancel_body">You can only cancel before the cafeteria accepts it. You won\'t be charged.</string>
+    <string name="orders_cancel_confirm">Yes, cancel</string>
+    <string name="orders_cancel_keep">Keep it</string>
+    <string name="orders_msg_cancelled">Order cancelled</string>
+
+    <!-- Notifications -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty_title">No notifications yet</string>
+    <string name="notifications_empty_body">You\'ll see here when the cafeteria accepts, prepares or finishes your order.</string>
+    <string name="notifications_new">New</string>
+    <string name="notifications_order_and_date">Order %1$s · %2$s</string>
+    <plurals name="notifications_unread">
+        <item quantity="one">Notifications: %d unread</item>
+        <item quantity="other">Notifications: %d unread</item>
+    </plurals>
+
+    <!-- Cart (new) -->
+    <string name="cart_from_cafeteria">From %1$s</string>
+    <string name="cart_notes_label">Notes for the kitchen (optional)</string>
+    <string name="cart_notes_hint">E.g. I\'ll pick it up at 10, no cutlery…</string>
+    <string name="cart_notes_support">Each item\'s notes are sent too.</string>
+    <string name="cart_pickup_loading">Estimating pickup time…</string>
+    <string name="cart_pickup_estimate">Pick it up at %1$s (in %2$d min)</string>
+    <string name="cart_pickup_minutes">Ready in about %1$d min</string>
+    <plurals name="cart_pickup_queue">
+        <item quantity="one">%d order in the kitchen ahead of yours</item>
+        <item quantity="other">%d orders in the kitchen ahead of yours</item>
+    </plurals>
+
+    <!-- Reports -->
+    <string name="reports_business_title">Business reports</string>
+    <string name="reports_business_subtitle">Sales, peak hours, best sellers and times</string>
+    <string name="reports_school_title">My school\'s report</string>
+    <string name="reports_sales_title">Sales by cafeteria</string>
+    <string name="reports_no_cafeterias">No cafeterias with sales yet.</string>
+    <string name="reports_cancelled">Cancelled</string>
+    <string name="reports_income_total">Revenue: %1$s</string>
+    <string name="reports_income_note">Only picked-up orders count.</string>
+    <string name="reports_cafeteria_line">%1$d orders · %2$d picked up · %3$d cancelled · average ticket %4$s</string>
+    <string name="reports_choose_cafeteria">Cafeteria details</string>
+    <string name="reports_peak_title">Peak hours</string>
+    <string name="reports_today">Today</string>
+    <string name="reports_yesterday">Yesterday</string>
+    <string name="reports_peak_empty">No orders that day.</string>
+    <string name="reports_pieces">Items</string>
+    <string name="reports_top_title">Best sellers</string>
+    <string name="reports_top_note">Since the cafeteria joined the app, from picked-up orders.</string>
+
+    <!-- Platform: schools and currencies -->
+    <string name="admin_section_businesses">Businesses</string>
+    <string name="admin_section_schools">Schools</string>
+    <string name="admin_section_currencies">Currencies</string>
+    <string name="admin_schools_search">Search by name, code or city</string>
+    <string name="admin_schools_empty">No schools match that name.</string>
+    <string name="admin_schools_help">A suspended school doesn\'t appear at sign-up and its students can\'t order.</string>
+    <string name="admin_school_suspended">Suspended</string>
+    <plurals name="admin_school_cafeterias">
+        <item quantity="one">%d cafeteria</item>
+        <item quantity="other">%d cafeterias</item>
+    </plurals>
+    <string name="admin_school_toggle_active">%1$s is active. Tap to suspend it.</string>
+    <string name="admin_school_toggle_suspended">%1$s is suspended. Tap to reactivate it.</string>
+    <string name="admin_school_suspend_title">Suspend %1$s?</string>
+    <string name="admin_school_suspend_body">Its students won\'t be able to sign up or order until you reactivate it.</string>
+    <string name="admin_school_suspend">Suspend</string>
+    <string name="admin_school_msg_suspended">School suspended</string>
+    <string name="admin_school_msg_activated">School reactivated</string>
+    <string name="admin_currencies_help">Product prices are stored in one of these currencies.</string>
+    <string name="admin_currency_add">Add currency</string>
+    <string name="admin_currency_detail">Symbol %1$s · %2$d decimals</string>
+    <string name="admin_currency_inactive">Inactive</string>
+    <string name="admin_currency_code">Code (ISO 4217)</string>
+    <string name="admin_currency_name">Name</string>
+    <string name="admin_currency_name_hint">E.g. US dollar</string>
+    <string name="admin_currency_symbol">Symbol</string>
+    <string name="admin_currency_decimals">Decimals</string>
+    <string name="admin_currency_error_code">Enter 3 letters, e.g. USD.</string>
+    <string name="admin_currency_error_duplicate">That currency already exists.</string>
+    <string name="admin_currency_error_name">Enter the name.</string>
+    <string name="admin_currency_error_symbol">Enter the symbol.</string>
+    <string name="admin_currency_error_decimals">From 0 to 4.</string>
+    <string name="admin_currency_msg_added">Currency added</string>
+    <string name="home_category_selected_a11y">%1$s, selected. Tap again to see the whole menu.</string>
+    <string name="terms_error_title">Could not load the terms.</string>
+    <string name="terms_error_server">Server: %1$s</string>
+    <string name="form_required_note">* Required fields</string>
+    <string name="role_client">Student</string>
+    <string name="role_vendor">Vendor</string>
+    <string name="role_owner">Cafeteria owner</string>
+    <string name="role_school_admin">School administrator</string>
+    <string name="role_platform_admin">Platform team</string>
+    <string name="home_prep_time">%1$d min</string>
+    <string name="home_prep_time_long">Preparation time: %1$d min</string>
+    <string name="home_prep_time_a11y">Takes about %1$d minutes to prepare</string>
+    <string name="vendor_form_extras_title">Extras that can be added</string>
+    <string name="vendor_form_extras_hint">If you pick none, the extras of its category are offered.</string>
+    <string name="vendor_form_extra_chip">%1$s (+%2$s)</string>
+    <string name="orders_pending_estimate">Ready about %1$d min after the cafeteria accepts your order</string>
+    <string name="cart_pickup_starts">The time starts when the cafeteria accepts your order.</string>
+    <string name="vendor_form_time_owner_only">Only the cafeteria owner can change the time.</string>
 </resources>

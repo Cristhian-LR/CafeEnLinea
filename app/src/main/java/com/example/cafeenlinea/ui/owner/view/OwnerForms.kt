@@ -1,5 +1,13 @@
 package com.example.cafeenlinea.ui.owner.view
 
+import com.example.cafeenlinea.ui.designsystem.obligatorio
+
+import com.example.cafeenlinea.ui.designsystem.Formas
+
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
+import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,9 +16,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -73,11 +79,11 @@ internal fun VendedorFormSheet(
             enabled = enabled,
             onSelect = { id -> onChange { it.copy(cafeteriaId = id, cafeteriaError = null) } }
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Espacio.s))
         AuthField(
             value = form.nombre,
             onValueChange = { v -> onChange { it.copy(nombre = v, errores = it.errores.copy(nombre = null)) } },
-            label = stringResource(R.string.register_name_label),
+            label = obligatorio(stringResource(R.string.register_name_label)),
             error = form.errores.nombre?.let { stringResource(it) },
             enabled = enabled,
             capitalization = KeyboardCapitalization.Words
@@ -85,7 +91,7 @@ internal fun VendedorFormSheet(
         AuthField(
             value = form.correo,
             onValueChange = { v -> onChange { it.copy(correo = v, correoDuplicado = false, errores = it.errores.copy(correo = null)) } },
-            label = stringResource(R.string.login_email_label),
+            label = obligatorio(stringResource(R.string.login_email_label)),
             error = when {
                 form.correoDuplicado -> stringResource(R.string.register_error_email_taken)
                 form.errores.correo != null -> stringResource(form.errores.correo)
@@ -97,7 +103,7 @@ internal fun VendedorFormSheet(
         AuthField(
             value = form.password,
             onValueChange = { v -> onChange { it.copy(password = v, errores = it.errores.copy(password = null)) } },
-            label = stringResource(R.string.owner_vendor_password),
+            label = obligatorio(stringResource(R.string.owner_vendor_password)),
             error = form.errores.password?.let { stringResource(it, PASSWORD_MIN_LENGTH) },
             hint = stringResource(R.string.register_password_hint, PASSWORD_MIN_LENGTH),
             enabled = enabled,
@@ -128,7 +134,7 @@ internal fun CafeteriaFormSheet(form: CafeteriaForm, viewModel: OwnerViewModel) 
         AuthField(
             value = form.nombre,
             onValueChange = { v -> viewModel.actualizarCafeteria { it.copy(nombre = v, nombreError = null) } },
-            label = stringResource(R.string.business_cafeteria_label),
+            label = obligatorio(stringResource(R.string.business_cafeteria_label)),
             error = form.nombreError?.let { stringResource(it) },
             enabled = enabled,
             capitalization = KeyboardCapitalization.Words
@@ -141,9 +147,9 @@ internal fun CafeteriaFormSheet(form: CafeteriaForm, viewModel: OwnerViewModel) 
             onCiudadChanged = viewModel::onCiudadChanged,
             onRetryCatalog = viewModel::cargarEscuelas,
             onDone = {},
-            label = stringResource(R.string.business_school_label)
+            label = obligatorio(stringResource(R.string.business_school_label))
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Espacio.s))
         AuthField(
             value = form.ubicacion,
             onValueChange = { v -> viewModel.actualizarCafeteria { it.copy(ubicacion = v) } },
@@ -179,23 +185,22 @@ private fun FormSheet(
                 .verticalScroll(rememberScrollState())
                 .imePadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp)
+                .padding(horizontal = Espacio.xl)
+                .padding(bottom = Espacio.xl)
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Espacio.xs))
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Espacio.l))
             content()
             error?.let {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Espacio.s))
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(20.dp))
-            Button(
+            BotonPrimario(
                 onClick = onSave,
                 enabled = !guardando,
-                shape = RoundedCornerShape(10.dp),
                 colors = authButtonColors(),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
@@ -224,11 +229,11 @@ private fun CafeteriaPicker(
             readOnly = true,
             enabled = enabled,
             singleLine = true,
-            label = { Text(stringResource(R.string.owner_vendor_cafeteria)) },
+            label = { Text(obligatorio(stringResource(R.string.owner_vendor_cafeteria))) },
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            shape = RoundedCornerShape(10.dp),
+            shape = Formas.mediana,
             colors = authFieldColors(),
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled).fillMaxWidth()
         )

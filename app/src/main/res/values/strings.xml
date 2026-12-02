@@ -117,7 +117,7 @@
 
     <string name="terms_body">Última actualización: octubre 2026\n\n1. Uso del servicio\nCafeEnLinea permite consultar el menú de la cafetería y armar un pedido dentro de la plataforma. El uso de la app implica la aceptación de estos términos.\n\n2. Pedidos\nLos precios mostrados pueden cambiar sin previo aviso. La disponibilidad de los productos depende del inventario de la cafetería al momento de confirmar el pedido.\n\n3. Cuenta de usuario\nEres responsable de mantener la confidencialidad de tu usuario y contraseña, así como de toda actividad realizada desde tu cuenta.\n\n4. Privacidad\nLa información que proporcionas (nombre, usuario) se usa únicamente para identificarte dentro de la app y gestionar tus pedidos.\n\n5. Soporte\nPara dudas, quejas o aclaraciones, puedes contactarnos desde la sección de Soporte en tu perfil.\n\n6. Cambios en estos términos\nEstos términos pueden actualizarse periódicamente. Te notificaremos los cambios relevantes dentro de la app.</string>
 
-    <string name="privacy_body">Última actualización: octubre 2026\n\n1. Responsable del tratamiento de datos\nCafeEnLinea, como parte de un proyecto académico, es responsable del uso de los datos personales que se recaban a través de esta app.\n\n2. Datos que recabamos\nAl usar la app recabamos: nombre de usuario, y los pedidos que realizas dentro de la plataforma (productos, cantidades y totales).\n\n3. Finalidad\nTus datos se usan únicamente para identificarte dentro de la app, gestionar tu sesión y mostrarte tu historial de pedidos.\n\n4. No compartimos tu información\nTus datos no se venden, rentan ni comparten con terceros ajenos a este proyecto.\n\n5. Almacenamiento\nTu sesión se guarda localmente en tu dispositivo para que no tengas que iniciar sesión cada vez que abres la app.\n\n6. Tus derechos\nPuedes cerrar sesión en cualquier momento desde la sección de Perfil, lo cual elimina tu sesión guardada en este dispositivo.\n\n7. Contacto\nPara dudas sobre el manejo de tus datos, puedes escribirnos desde la sección de Soporte en tu perfil.</string>
+    <string name="privacy_body">Última actualización: diciembre de 2026\n\n1. Responsable\nCafeEnLinea es un proyecto académico. El equipo que lo desarrolla es responsable del uso de los datos personales que se recaban en esta app.\n\n2. Datos que recabamos\n• Cuenta: nombre, correo electrónico, escuela y tipo de cuenta (alumno, vendedor, dueño o administrador). Tu contraseña se guarda cifrada: nadie del equipo puede leerla.\n• Foto de perfil, solo si decides subir una. Se guarda en Cloudinary.\n• Pedidos: productos, cantidades, totales, notas para la cocina, hora y código de recogida, y cada cambio de estado.\n• Notificaciones: un identificador de tu teléfono (token de Firebase Cloud Messaging) para avisarte cómo van tus pedidos.\n• Seguridad: cada inicio de sesión, correcto o fallido, con fecha, correo y dirección IP, para detectar accesos indebidos.\n\n3. Para qué los usamos\nPara identificarte, para que la cafetería prepare y te entregue tu pedido, para avisarte cómo va y para hacer reportes de ventas para las cafeterías y tu escuela. Los reportes son totales: no dicen quién compró.\n\n4. Con quién se comparten\nLa cafetería donde pides ve tus pedidos y sus notas, pero no tu código de recogida hasta que se lo muestras. También los procesan los servicios de nube que hacen funcionar la app (servidor y bases de datos, Cloudinary para imágenes y Firebase para notificaciones). No vendemos ni rentamos tus datos.\n\n5. Almacenamiento y seguridad\nEn tu teléfono, la sesión se guarda cifrada con el almacén de llaves de Android. Si activas huella o rostro, la validación la hace tu teléfono: la app nunca recibe tu huella. Los avisos de tus pedidos se borran a los 7 días, y el identificador de notificaciones al cerrar sesión o tras 60 días sin usarse.\n\n6. Tus derechos\nPuedes ver tus pedidos, cambiar tu foto, apagar las notificaciones en los ajustes de Android y cerrar sesión cuando quieras. Para acceder, corregir, cancelar u oponerte al uso de tus datos (derechos ARCO), escríbenos desde la sección de soporte de tu perfil.\n\n7. Cambios a este aviso\nSi cambia, lo publicaremos aquí con su nueva fecha.</string>
 
     <!-- Notificaciones -->
     <string name="notification_default_title">Café Express</string>
@@ -326,4 +326,147 @@
     <string name="admin_error_reason">Escribe el motivo para el dueño</string>
     <string name="admin_msg_approved">Negocio aprobado: sus cafeterías ya se ven</string>
     <string name="admin_msg_rejected">Negocio rechazado</string>
+    <string name="vendor_form_extra_applies_title">¿En qué productos se ofrece?</string>
+    <string name="vendor_form_extra_applies_hint">Elige las categorías. Si no eliges ninguna, se ofrece en todo el menú.</string>
+    <string name="vendor_form_extra_applies_none">Todavía no hay otras categorías: este extra se ofrecerá en todo el menú.</string>
+    <string name="vendor_menu_extra_applies">Se ofrece en: %1$s</string>
+    <string name="vendor_menu_extra_everywhere">Se ofrece en todo el menú</string>
+
+    <!-- General (nuevas) -->
+    <string name="action_save">Guardar</string>
+
+    <!-- Estados del pedido -->
+    <string name="order_status_pending">Pendiente</string>
+    <string name="order_status_accepted">Aceptado</string>
+    <string name="order_status_preparing">En preparación</string>
+    <string name="order_status_ready">Listo para recoger</string>
+    <string name="order_status_delivered">Entregado</string>
+    <string name="order_status_cancelled">Cancelado</string>
+
+    <!-- Mis pedidos -->
+    <string name="orders_title">Mis pedidos</string>
+    <string name="orders_error_title">No pudimos cargar tus pedidos</string>
+    <string name="orders_empty_title">Aún no tienes pedidos</string>
+    <string name="orders_empty_body">Cuando confirmes un pedido desde el carrito, aquí verás cómo va.</string>
+    <string name="orders_go_to_menu">Ver el menú</string>
+    <string name="orders_section_active">En curso</string>
+    <string name="orders_section_history">Historial</string>
+    <string name="orders_number">Pedido %1$s</string>
+    <string name="orders_item_line">%1$d× %2$s</string>
+    <string name="orders_notes">Notas: %1$s</string>
+    <string name="orders_code_label">Código para recoger</string>
+    <string name="orders_code_ready">¡Ya está listo! Muestra este código en la caja</string>
+    <string name="orders_code_a11y">Código para recoger: %1$s</string>
+    <string name="orders_pickup_at">Recógelo a las %1$s</string>
+    <string name="orders_pickup_at_in">Recógelo a las %1$s (en %2$d min)</string>
+    <string name="orders_queue_next">Eres el siguiente en la cocina</string>
+    <plurals name="orders_queue_ahead">
+        <item quantity="one">Hay %d pedido antes que el tuyo</item>
+        <item quantity="other">Hay %d pedidos antes que el tuyo</item>
+    </plurals>
+    <string name="orders_progress_a11y">Avance del pedido: paso %1$d de %2$d</string>
+    <string name="orders_show_timeline">Ver historial del pedido</string>
+    <string name="orders_hide_timeline">Ocultar historial</string>
+    <string name="orders_cancel">Cancelar pedido</string>
+    <string name="orders_cancel_title">¿Cancelar el pedido %1$s?</string>
+    <string name="orders_cancel_body">Solo se puede cancelar mientras la cafetería no lo acepta. No se te cobrará nada.</string>
+    <string name="orders_cancel_confirm">Sí, cancelar</string>
+    <string name="orders_cancel_keep">Conservarlo</string>
+    <string name="orders_msg_cancelled">Pedido cancelado</string>
+
+    <!-- Avisos (Mis pedidos › Notificaciones) -->
+    <string name="notifications_title">Notificaciones</string>
+    <string name="notifications_empty_title">Sin avisos por ahora</string>
+    <string name="notifications_empty_body">Aquí verás cuando la cafetería acepte, prepare o tenga listo tu pedido.</string>
+    <string name="notifications_new">Nuevo</string>
+    <string name="notifications_order_and_date">Pedido %1$s · %2$s</string>
+    <plurals name="notifications_unread">
+        <item quantity="one">Notificaciones: %d sin leer</item>
+        <item quantity="other">Notificaciones: %d sin leer</item>
+    </plurals>
+
+    <!-- Carrito (nuevas) -->
+    <string name="cart_from_cafeteria">De %1$s</string>
+    <string name="cart_notes_label">Notas para la cocina (opcional)</string>
+    <string name="cart_notes_hint">Ej. paso por él a las 10, sin cubiertos…</string>
+    <string name="cart_notes_support">Las notas de cada producto también se envían.</string>
+    <string name="cart_pickup_loading">Calculando la hora de recogida…</string>
+    <string name="cart_pickup_estimate">Recógelo a las %1$s (en %2$d min)</string>
+    <string name="cart_pickup_minutes">Listo en unos %1$d min</string>
+    <plurals name="cart_pickup_queue">
+        <item quantity="one">%d pedido en la cocina antes que el tuyo</item>
+        <item quantity="other">%d pedidos en la cocina antes que el tuyo</item>
+    </plurals>
+
+    <!-- Reportes -->
+    <string name="reports_business_title">Reportes del negocio</string>
+    <string name="reports_business_subtitle">Ventas, horas pico, lo más vendido y tiempos</string>
+    <string name="reports_school_title">Reporte de mi escuela</string>
+    <string name="reports_sales_title">Ventas por cafetería</string>
+    <string name="reports_no_cafeterias">Todavía no hay cafeterías con ventas.</string>
+    <string name="reports_cancelled">Cancelados</string>
+    <string name="reports_income_total">Ingresos: %1$s</string>
+    <string name="reports_income_note">Solo cuentan los pedidos entregados.</string>
+    <string name="reports_cafeteria_line">%1$d pedidos · %2$d entregados · %3$d cancelados · ticket promedio %4$s</string>
+    <string name="reports_choose_cafeteria">Detalle de la cafetería</string>
+    <string name="reports_peak_title">Horas pico</string>
+    <string name="reports_today">Hoy</string>
+    <string name="reports_yesterday">Ayer</string>
+    <string name="reports_peak_empty">No hubo pedidos ese día.</string>
+    <string name="reports_pieces">Piezas</string>
+    <string name="reports_top_title">Lo más vendido</string>
+    <string name="reports_top_note">Desde que la cafetería abrió en la app, con pedidos entregados.</string>
+
+    <!-- Plataforma: escuelas y monedas -->
+    <string name="admin_section_businesses">Negocios</string>
+    <string name="admin_section_schools">Escuelas</string>
+    <string name="admin_section_currencies">Monedas</string>
+    <string name="admin_schools_search">Buscar por nombre, clave o ciudad</string>
+    <string name="admin_schools_empty">No hay escuelas con ese nombre.</string>
+    <string name="admin_schools_help">Una escuela suspendida no aparece en el registro y sus alumnos no pueden pedir.</string>
+    <string name="admin_school_suspended">Suspendida</string>
+    <plurals name="admin_school_cafeterias">
+        <item quantity="one">%d cafetería</item>
+        <item quantity="other">%d cafeterías</item>
+    </plurals>
+    <string name="admin_school_toggle_active">%1$s está activa. Toca para suspenderla.</string>
+    <string name="admin_school_toggle_suspended">%1$s está suspendida. Toca para reactivarla.</string>
+    <string name="admin_school_suspend_title">¿Suspender %1$s?</string>
+    <string name="admin_school_suspend_body">Sus alumnos ya no podrán registrarse ni hacer pedidos hasta que la reactives.</string>
+    <string name="admin_school_suspend">Suspender</string>
+    <string name="admin_school_msg_suspended">Escuela suspendida</string>
+    <string name="admin_school_msg_activated">Escuela reactivada</string>
+    <string name="admin_currencies_help">Los precios de los productos se guardan en una de estas monedas.</string>
+    <string name="admin_currency_add">Agregar moneda</string>
+    <string name="admin_currency_detail">Símbolo %1$s · %2$d decimales</string>
+    <string name="admin_currency_inactive">Inactiva</string>
+    <string name="admin_currency_code">Código (ISO 4217)</string>
+    <string name="admin_currency_name">Nombre</string>
+    <string name="admin_currency_name_hint">Ej. Dólar estadounidense</string>
+    <string name="admin_currency_symbol">Símbolo</string>
+    <string name="admin_currency_decimals">Decimales</string>
+    <string name="admin_currency_error_code">Escribe 3 letras, ej. USD.</string>
+    <string name="admin_currency_error_duplicate">Esa moneda ya existe.</string>
+    <string name="admin_currency_error_name">Escribe el nombre.</string>
+    <string name="admin_currency_error_symbol">Escribe el símbolo.</string>
+    <string name="admin_currency_error_decimals">De 0 a 4.</string>
+    <string name="admin_currency_msg_added">Moneda agregada</string>
+    <string name="home_category_selected_a11y">%1$s, seleccionada. Toca otra vez para ver todo el menú.</string>
+    <string name="terms_error_title">No se pudieron cargar los términos.</string>
+    <string name="terms_error_server">Servidor: %1$s</string>
+    <string name="form_required_note">* Campos obligatorios</string>
+    <string name="role_client">Alumno</string>
+    <string name="role_vendor">Vendedor</string>
+    <string name="role_owner">Dueño de cafetería</string>
+    <string name="role_school_admin">Administrador de escuela</string>
+    <string name="role_platform_admin">Equipo de la plataforma</string>
+    <string name="home_prep_time">%1$d min</string>
+    <string name="home_prep_time_long">Tiempo de preparación: %1$d min</string>
+    <string name="home_prep_time_a11y">Tarda unos %1$d minutos en prepararse</string>
+    <string name="vendor_form_extras_title">Extras que se le pueden agregar</string>
+    <string name="vendor_form_extras_hint">Si no eliges ninguno, se ofrecen los extras de su categoría.</string>
+    <string name="vendor_form_extra_chip">%1$s (+%2$s)</string>
+    <string name="orders_pending_estimate">Listo unos %1$d min después de que la cafetería acepte tu pedido</string>
+    <string name="cart_pickup_starts">El tiempo empieza a contar cuando la cafetería acepta tu pedido.</string>
+    <string name="vendor_form_time_owner_only">Solo el dueño de la cafetería puede cambiar el tiempo.</string>
 </resources>

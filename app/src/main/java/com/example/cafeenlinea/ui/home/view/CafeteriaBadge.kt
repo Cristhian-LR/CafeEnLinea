@@ -1,5 +1,7 @@
 package com.example.cafeenlinea.ui.home.view
 
+import com.example.cafeenlinea.ui.designsystem.Espacio
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,7 +17,7 @@ import androidx.compose.ui.unit.dp
  *
  * @param text Texto del badge. Si viene vacío, no dibuja nada.
  * @param highlighted true para el color primario (precio), false para el
- *   secundario (etiqueta informativa).
+ *   verde de acento (etiqueta informativa).
  */
 @Composable
 fun CafeteriaBadge(
@@ -25,16 +27,16 @@ fun CafeteriaBadge(
     if (text.isBlank()) return
     Surface(
         color = if (highlighted) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.secondaryContainer,
+        else MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer
-        else MaterialTheme.colorScheme.onSecondaryContainer,
+        else MaterialTheme.colorScheme.onTertiaryContainer,
         shape = MaterialTheme.shapes.small
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = Espacio.s, vertical = Espacio.xs)
         )
     }
 }
