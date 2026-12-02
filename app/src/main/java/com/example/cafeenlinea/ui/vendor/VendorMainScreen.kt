@@ -1,5 +1,10 @@
 package com.example.cafeenlinea.ui.vendor
 
+import com.example.cafeenlinea.ui.designsystem.AppNavigationBar
+import com.example.cafeenlinea.ui.designsystem.appNavigationBarItemColors
+
+import com.example.cafeenlinea.fcm.PushEvents
+import com.example.cafeenlinea.fcm.TipoPush
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -13,7 +18,6 @@ import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -106,7 +110,9 @@ fun VendorMainScreen(onLogout: () -> Unit) {
 fun CafeteriaPanel(
     cafeteriaId: String,
     extraTab: PanelExtraTab,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Solo el dueño cambia los tiempos de preparación; el vendedor los ve. */
+    esDueno: Boolean = false
 ) {
     val navController = rememberNavController()
     val appContext = LocalContext.current.applicationContext
@@ -144,6 +150,21 @@ fun CafeteriaPanel(
             ordersViewModel.refreshSilently()
         }
     }
+    // Push de pedido nuevo: se actualiza al momento, sin esperar la siguiente vuelta
+    LaunchedEffect(ordersViewModel) {
+        PushEvents.eventos.collect { evento ->
+            if (evento.tipo == TipoPush.PEDIDO_NUEVO) ordersViewModel.refreshSilently()
+        }
+    }
+    // Tocó la notificación de un pedido nuevo: se abre la pestaña de pedidos
+    val notificacionTocada by PushEvents.abrirDesdeNotificacion.collectAsState()
+    LaunchedEffect(notificacionTocada) {
+        if (notificacionTocada != null) {
+            ordersViewModel.refreshSilently()
+            navController.navigateToTab(PanelRoutes.ORDERS)
+            PushEvents.consumirNotificacionTocada()
+        }
+    }
 
     val tabs = listOf(
         PanelTab(PanelRoutes.ORDERS, R.string.vendor_tab_orders, Icons.AutoMirrored.Filled.ReceiptLong),
@@ -157,12 +178,13 @@ fun CafeteriaPanel(
     Scaffold(
         modifier = modifier,
         bottomBar = {
-            NavigationBar {
+            AppNavigationBar {
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val current = backStackEntry?.destination
                 tabs.forEach { tab ->
                     val label = stringResource(tab.label)
                     NavigationBarItem(
+                        colors = appNavigationBarItemColors(),
                         selected = current?.hierarchy?.any { it.route == tab.route } == true,
                         onClick = {
                             navController.navigateToTab(tab.route)
@@ -195,7 +217,7 @@ fun CafeteriaPanel(
             modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
         ) {
             composable(PanelRoutes.ORDERS) { VendorOrdersView(ordersViewModel) }
-            composable(PanelRoutes.MENU) { VendorMenuView(menuViewModel) }
+            composable(PanelRoutes.MENU) { VendorMenuView(menuViewModel, puedeEditarTiempos = esDueno) }
             composable(PanelRoutes.INVENTORY) { VendorInventoryView(inventoryViewModel) }
             composable(PanelRoutes.SUMMARY) { VendorSummaryView(summaryViewModel) }
             composable(PanelRoutes.EXTRA) { extraTab.content() }
