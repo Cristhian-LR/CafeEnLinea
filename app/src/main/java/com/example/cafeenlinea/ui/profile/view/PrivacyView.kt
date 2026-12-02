@@ -20,8 +20,8 @@ import androidx.compose.ui.res.stringResource
 import com.example.cafeenlinea.R
 
 /**
- * Aviso de privacidad. Texto de ejemplo (placeholder): reemplazar con el
- * texto real del negocio/equipo antes de entregar.
+ * Aviso de privacidad (texto en R.string.privacy_body). Describe lo que de verdad
+ * guarda la app y el servidor: cuenta, foto, pedidos, token de push y bitácora de accesos.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
