@@ -69,6 +69,8 @@ fun BiometricSettingRow() {
 
     val sessionPreferences = remember { SessionPreferences(context) }
     var enabled by remember { mutableStateOf(sessionPreferences.isBiometricEnabled()) }
+    val enableTitle = stringResource(R.string.biometric_enable_title)
+    val enableSubtitle = stringResource(R.string.biometric_enable_subtitle)
 
     fun onToggle(checked: Boolean) {
         if (!checked) {
@@ -79,8 +81,8 @@ fun BiometricSettingRow() {
         val activity = context.findFragmentActivity() ?: return
         showBiometricPrompt(
             activity = activity,
-            title = context.getString(R.string.biometric_enable_title),
-            subtitle = context.getString(R.string.biometric_enable_subtitle)
+            title = enableTitle,
+            subtitle = enableSubtitle
         ) { result ->
             if (result == BiometricResult.Success) {
                 sessionPreferences.setBiometricEnabled(true)

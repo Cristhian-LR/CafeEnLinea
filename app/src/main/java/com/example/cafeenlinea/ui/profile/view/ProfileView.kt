@@ -146,6 +146,15 @@ private fun ProfileMainContent(
     // Cierra la sesión también en el servidor y quita el token de push de este teléfono
     val logoutViewModel: LogoutViewModel = viewModel()
     val username = sessionPreferences.username() ?: stringResource(R.string.profile_default_username)
+    // Textos que usan los callbacks (subida, permisos, soporte); se leen aquí para que
+    // sigan el idioma/configuración actual sin consultar el Context desde la lambda.
+    val profileErrorUploadText = stringResource(R.string.profile_error_upload)
+    val profileErrorGalleryPermissionText = stringResource(R.string.profile_error_gallery_permission)
+    val profileErrorCameraPermissionText = stringResource(R.string.profile_error_camera_permission)
+    val profileSupportEmailSubjectText = stringResource(R.string.profile_support_email_subject)
+    val profileErrorNoEmailAppText = stringResource(R.string.profile_error_no_email_app)
+    val profileSupportWhatsappMessageText = stringResource(R.string.profile_support_whatsapp_message)
+    val profileErrorNoWhatsappText = stringResource(R.string.profile_error_no_whatsapp)
     val coroutineScope = rememberCoroutineScope()
 
     // Ahora guarda una URL de Cloudinary, no una ruta local.
@@ -177,9 +186,9 @@ private fun ProfileMainContent(
             } catch (e: SesionExpiradaException) {
                 Toast.makeText(context, mensajeDeError(e, "subir foto de perfil"), Toast.LENGTH_LONG).show()
             } catch (e: ApiException) {
-                Toast.makeText(context, e.message ?: context.getString(R.string.profile_error_upload), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, e.message ?: profileErrorUploadText, Toast.LENGTH_LONG).show()
             } catch (e: Exception) {
-                Toast.makeText(context, e.message ?: context.getString(R.string.profile_error_upload), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, e.message ?: profileErrorUploadText, Toast.LENGTH_SHORT).show()
             } finally {
                 isUploading = false
             }
@@ -205,7 +214,7 @@ private fun ProfileMainContent(
         if (granted) {
             galleryLauncher.launch("image/*")
         } else {
-            Toast.makeText(context, context.getString(R.string.profile_error_gallery_permission), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, profileErrorGalleryPermissionText, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -225,7 +234,7 @@ private fun ProfileMainContent(
             pendingCameraUri = uri
             cameraLauncher.launch(uri)
         } else {
-            Toast.makeText(context, context.getString(R.string.profile_error_camera_permission), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, profileErrorCameraPermissionText, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -392,11 +401,11 @@ private fun ProfileMainContent(
                     try {
                         val intent = Intent(Intent.ACTION_SENDTO).apply {
                             data = Uri.parse("mailto:$SUPPORT_EMAIL")
-                            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.profile_support_email_subject))
+                            putExtra(Intent.EXTRA_SUBJECT, profileSupportEmailSubjectText)
                         }
                         context.startActivity(intent)
                     } catch (e: ActivityNotFoundException) {
-                        Toast.makeText(context, context.getString(R.string.profile_error_no_email_app), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, profileErrorNoEmailAppText, Toast.LENGTH_SHORT).show()
                     }
                 }
             )
@@ -406,11 +415,11 @@ private fun ProfileMainContent(
                 label = stringResource(R.string.profile_support_whatsapp),
                 onClick = {
                     try {
-                        val message = Uri.encode(context.getString(R.string.profile_support_whatsapp_message))
+                        val message = Uri.encode(profileSupportWhatsappMessageText)
                         val uri = Uri.parse("https://wa.me/$SUPPORT_WHATSAPP_NUMBER?text=$message")
                         context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                     } catch (e: ActivityNotFoundException) {
-                        Toast.makeText(context, context.getString(R.string.profile_error_no_whatsapp), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, profileErrorNoWhatsappText, Toast.LENGTH_SHORT).show()
                     }
                 }
             )

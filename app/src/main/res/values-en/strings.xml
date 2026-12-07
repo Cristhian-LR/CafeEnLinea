@@ -60,6 +60,7 @@
     <!-- Tabs -->
     <string name="tab_home">Home</string>
     <string name="tab_cart">Cart</string>
+    <string name="tab_orders">Orders</string>
     <string name="tab_profile">Profile</string>
 
     <!-- Home / menu -->

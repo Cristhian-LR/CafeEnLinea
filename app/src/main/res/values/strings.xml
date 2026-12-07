@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CafeEnLinea</string>
+    <string name="app_name" translatable="false">CafeEnLinea</string>
 
     <!-- General -->
     <string name="app_display_name">Café en Línea</string>
