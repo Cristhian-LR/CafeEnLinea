@@ -69,7 +69,12 @@ data class Producto(
      * Solo en productos normales: ids de los extras que se le pueden agregar. Vacía = los
      * de su categoría. Puede llegar null si el servidor todavía no tiene el campo.
      */
-    val extras: List<String>? = null
+    val extras: List<String>? = null,
+    /**
+     * Ya está listo para entregar (aguas, refrescos): no suma minutos al pedido.
+     * Puede llegar null si el servidor todavía no tiene el campo.
+     */
+    val sinPreparacion: Boolean? = null
 )
 data class ItemPedido(val nombreProducto: String, val cantidad: Int, val precioUnitario: Dinero? = null)
 data class Pedido(
@@ -179,6 +184,8 @@ data class ProductoInput(
     val aplicaA: List<String> = emptyList(),
     /** Solo en productos normales: ids de los extras que se le pueden agregar. */
     val extras: List<String> = emptyList(),
+    /** Ya está listo para entregar: no pasa por la cocina. */
+    val sinPreparacion: Boolean = false,
     val imagenUrl: String?,
     /** Solo al crear: el servidor exige inventario inicial. */
     val stockInicial: Int,
@@ -254,10 +261,12 @@ private fun mRegistrarProducto(campos: String, opcionales: Set<String>): String 
     val variable = buildString {
         if ("aplicaA" in opcionales) append(", \$aplicaA: [String!]")
         if ("extras" in opcionales) append(", \$extras: [ID!]")
+        if ("sinPreparacion" in opcionales) append(", \$sinPreparacion: Boolean")
     }
     val argumento = buildString {
         if ("aplicaA" in opcionales) append(", aplicaA: \$aplicaA")
         if ("extras" in opcionales) append(", extras: \$extras")
+        if ("sinPreparacion" in opcionales) append(", sinPreparacion: \$sinPreparacion")
     }
     return "mutation(\$nombre: String!, \$precio: DineroInput!, \$inventario: InventarioInput!, \$cafeteriaId: ID!, \$descripcion: String, \$categoria: String, \$imagenUrl: String, \$destacado: Boolean, \$etiqueta: String, \$tiempoPreparacionMin: Int$variable) { registrarProducto(nombre: \$nombre, precio: \$precio, inventario: \$inventario, cafeteriaId: \$cafeteriaId, descripcion: \$descripcion, categoria: \$categoria, imagenUrl: \$imagenUrl, destacado: \$destacado, etiqueta: \$etiqueta, tiempoPreparacionMin: \$tiempoPreparacionMin$argumento) { $campos } }"
 }
@@ -675,13 +684,13 @@ object ApiClient {
         )
 
     // -------------------------------------------------------------------
-    // Compatibilidad: aplicaA (en qué categorías se ofrece un extra) y extras (los
-    // extras de cada producto) son campos nuevos. Si el servidor desplegado todavía
+    // Compatibilidad: aplicaA (en qué categorías se ofrece un extra), extras (los
+    // extras de cada producto) y sinPreparacion (productos ya listos) son campos nuevos. Si el servidor desplegado todavía
     // no conoce uno, la consulta se repite sin él y ya no se vuelve a pedir mientras
     // la app siga abierta.
     // -------------------------------------------------------------------
 
-    private val CAMPOS_OPCIONALES = setOf("aplicaA", "extras")
+    private val CAMPOS_OPCIONALES = setOf("aplicaA", "extras", "sinPreparacion")
 
     @Volatile
     private var noSoportados: Set<String> = emptySet()
@@ -693,6 +702,7 @@ object ApiClient {
     private fun opcionales(soportados: Set<String>, datos: ProductoInput): Map<String, Any?> = buildMap {
         if ("aplicaA" in soportados) put("aplicaA", datos.aplicaA)
         if ("extras" in soportados) put("extras", datos.extras)
+        if ("sinPreparacion" in soportados) put("sinPreparacion", datos.sinPreparacion)
     }
 
     private suspend inline fun <T> conOpcionales(llamada: (Set<String>) -> T): T {

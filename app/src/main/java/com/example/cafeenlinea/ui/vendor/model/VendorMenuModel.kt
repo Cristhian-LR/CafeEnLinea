@@ -13,6 +13,7 @@ const val MONEDA_POR_DEFECTO = "MXN"
 /** Mismos límites que valida el servidor. */
 const val TIEMPO_PREPARACION_MIN = 1
 const val TIEMPO_PREPARACION_MAX = 120
+const val TIEMPO_PREPARACION_POR_DEFECTO = 5
 
 /** Categoría que pone el servidor cuando no se manda ninguna. */
 const val CATEGORIA_POR_DEFECTO = "Menu"
@@ -83,6 +84,8 @@ data class ProductForm(
     val categoria: String = "",
     val descripcion: String = "",
     val tiempoPreparacion: String = "5",
+    /** Ya está listo para entregar (aguas, refrescos): no se pide tiempo de preparación. */
+    val sinPreparacion: Boolean = false,
     val stockInicial: String = "20",
     val puntoReorden: String = "5",
     val destacado: Boolean = false,
@@ -118,6 +121,7 @@ data class ProductForm(
             categoria = producto.categoria,
             descripcion = producto.descripcion,
             tiempoPreparacion = producto.tiempoPreparacionMin.toString(),
+            sinPreparacion = producto.sinPreparacion == true,
             stockInicial = producto.inventario.stock.toString(),
             puntoReorden = producto.inventario.puntoReorden.toString(),
             destacado = producto.destacado,
@@ -172,7 +176,8 @@ fun ProductForm.validar(): ProductFormErrors {
         nombre = if (nombre.isBlank()) R.string.vendor_form_error_name else null,
         precio = if (leerPrecio(precio) == null) R.string.vendor_form_error_price else null,
         categoria = if (categoria.isBlank()) R.string.vendor_form_error_category else null,
-        tiempo = if (tiempo == null || tiempo !in TIEMPO_PREPARACION_MIN..TIEMPO_PREPARACION_MAX)
+        // Si ya está listo no se pide tiempo
+        tiempo = if (!sinPreparacion && (tiempo == null || tiempo !in TIEMPO_PREPARACION_MIN..TIEMPO_PREPARACION_MAX))
             R.string.vendor_form_error_time else null,
         // El inventario solo se captura al crear; al editar se usa "Reponer"
         stock = if (esNuevo && (stock == null || stock < 0)) R.string.vendor_form_error_stock else null,
@@ -187,7 +192,10 @@ fun ProductForm.aInput(categoriaFinal: String, imagenFinal: String?): ProductoIn
     moneda = moneda,
     categoria = categoriaFinal,
     descripcion = descripcion.trim(),
-    tiempoPreparacionMin = tiempoPreparacion.trim().toInt(),
+    // Si ya está listo se conserva el tiempo que tenía (el servidor lo ignora)
+    tiempoPreparacionMin = tiempoPreparacion.trim().toIntOrNull()
+        ?.coerceIn(TIEMPO_PREPARACION_MIN, TIEMPO_PREPARACION_MAX) ?: TIEMPO_PREPARACION_POR_DEFECTO,
+    sinPreparacion = sinPreparacion,
     destacado = destacado,
     etiqueta = etiqueta.trim(),
     // Si dejó de ser extra, se limpia para que no quede guardado de más

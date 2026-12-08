@@ -215,6 +215,8 @@
     <string name="vendor_form_reorder">Avisarme cuando queden</string>
     <string name="vendor_form_stock_note">El stock se cambia desde Inventario.</string>
     <string name="vendor_form_featured">Destacar en el menú</string>
+    <string name="vendor_form_ready">Ya está listo para entregar</string>
+    <string name="vendor_form_ready_hint">Aguas, refrescos, papitas… No suma tiempo al pedido.</string>
     <string name="vendor_form_tag">Etiqueta corta (opcional)</string>
     <string name="vendor_form_tag_hint">Ej. Nuevo, Vegano</string>
     <string name="vendor_form_photo_add">Agregar foto</string>

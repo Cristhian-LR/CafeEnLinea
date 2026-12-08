@@ -266,18 +266,41 @@ internal fun ProductFormSheet(
                 capitalization = KeyboardCapitalization.Sentences
             )
 
-            FormField(
-                value = form.tiempoPreparacion,
-                onValueChange = { v ->
-                    onChange { it.copy(tiempoPreparacion = v.filter(Char::isDigit).take(3), errores = it.errores.copy(tiempo = null)) }
-                },
-                label = if (puedeEditarTiempo) obligatorio(stringResource(R.string.vendor_form_time))
-                else stringResource(R.string.vendor_form_time),
-                error = form.errores.tiempo,
-                enabled = enabled && puedeEditarTiempo,
-                hint = if (puedeEditarTiempo) null else stringResource(R.string.vendor_form_time_owner_only),
-                keyboardType = KeyboardType.Number
-            )
+            // Productos ya listos (aguas, refrescos): no pasan por la cocina
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.vendor_form_ready),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurface
+                    )
+                    Text(
+                        stringResource(R.string.vendor_form_ready_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = form.sinPreparacion,
+                    onCheckedChange = { v -> onChange { it.copy(sinPreparacion = v, errores = it.errores.copy(tiempo = null)) } },
+                    enabled = enabled && puedeEditarTiempo
+                )
+            }
+
+            if (!form.sinPreparacion) {
+                FormField(
+                    value = form.tiempoPreparacion,
+                    onValueChange = { v ->
+                        onChange { it.copy(tiempoPreparacion = v.filter(Char::isDigit).take(3), errores = it.errores.copy(tiempo = null)) }
+                    },
+                    label = if (puedeEditarTiempo) obligatorio(stringResource(R.string.vendor_form_time))
+                    else stringResource(R.string.vendor_form_time),
+                    error = form.errores.tiempo,
+                    enabled = enabled && puedeEditarTiempo,
+                    hint = if (puedeEditarTiempo) null else stringResource(R.string.vendor_form_time_owner_only),
+                    keyboardType = KeyboardType.Number
+                )
+            }
 
             // El inventario inicial solo al crear; al editar se cambia desde Inventario
             if (form.esNuevo) {

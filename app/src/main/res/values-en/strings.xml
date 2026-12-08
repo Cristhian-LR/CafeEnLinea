@@ -212,6 +212,8 @@
     <string name="vendor_form_reorder">Warn me when this many are left</string>
     <string name="vendor_form_stock_note">Stock is changed from Inventory.</string>
     <string name="vendor_form_featured">Feature on the menu</string>
+    <string name="vendor_form_ready">Ready to hand over</string>
+    <string name="vendor_form_ready_hint">Water, sodas, chips… Adds no time to the order.</string>
     <string name="vendor_form_tag">Short tag (optional)</string>
     <string name="vendor_form_tag_hint">E.g. New, Vegan</string>
     <string name="vendor_form_photo_add">Add photo</string>
