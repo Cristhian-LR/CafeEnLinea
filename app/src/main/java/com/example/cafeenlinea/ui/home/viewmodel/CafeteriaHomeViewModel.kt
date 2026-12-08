@@ -55,9 +55,12 @@ class CafeteriaHomeViewModel(application: Application) : AndroidViewModel(applic
                     }
                     else -> emptyList()
                 }
-                val emptyMessage = if (items.isEmpty() && cafeteriaId.isNullOrBlank() && escuelaId.isNullOrBlank()) {
-                    str(R.string.home_empty_no_escuela)
-                } else null
+                val emptyMessage = when {
+                    items.isNotEmpty() -> null
+                    cafeteriaId.isNullOrBlank() && escuelaId.isNullOrBlank() -> str(R.string.home_empty_no_escuela)
+                    // Escuela nueva o sin cafeterías aprobadas todavía: antes se veía la pantalla en blanco
+                    else -> str(R.string.home_empty_no_cafeterias)
+                }
                 _uiState.update { it.copy(isLoading = false, cafeterias = items, emptyMessage = emptyMessage) }
                 // Caso vendedor (una sola cafeteria): expandir y cargar de inmediato.
                 if (items.size == 1) toggleExpand(items.first().id)
