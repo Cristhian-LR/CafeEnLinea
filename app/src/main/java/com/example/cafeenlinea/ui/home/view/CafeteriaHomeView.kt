@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.WindowInsets
 
 
 import androidx.compose.material3.Surface
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 
 import kotlinx.coroutines.launch
 
@@ -148,55 +149,62 @@ fun CafeteriaHomeView(
                         }
                     }
 
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = Espacio.l)
+                    // Deslizar hacia abajo vuelve a pedir el menú (precios, agotados)
+                    PullToRefreshBox(
+                        isRefreshing = uiState.isRefreshing,
+                        onRefresh = viewModel::refresh,
+                        modifier = Modifier.fillMaxSize()
                     ) {
-                        uiState.cafeterias.forEach { item ->
-                            val visibleMenu = viewModel.menuVisible(item)
-                            item(key = item.id) {
-                                CafeteriaHeader(
-                                    item = item,
-                                    onToggle = { viewModel.toggleExpand(item.id) },
-                                    onRetry = { viewModel.reintentarMenu(item.id) }
-                                )
-                            }
-                            if (item.expanded && item.menu != null && visibleMenu != null) {
-                                item(key = item.id + "_tienda") {
-                                    visibleMenu.shop?.let { ShopHeader(it, Modifier.padding(bottom = Espacio.m)) }
-                                }
-                                // Solo el buscador queda fijo arriba mientras se baja por el menú
-                                stickyHeader(key = item.id + "_buscador") {
-                                    MenuSearchBar(
-                                        query = visibleMenu.searchQuery,
-                                        onSearch = { query ->
-                                            viewModel.onSearchQueryChange(item.id, query)
-                                            irAResultados(item.id)
-                                        }
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(bottom = Espacio.l)
+                        ) {
+                            uiState.cafeterias.forEach { item ->
+                                val visibleMenu = viewModel.menuVisible(item)
+                                item(key = item.id) {
+                                    CafeteriaHeader(
+                                        item = item,
+                                        onToggle = { viewModel.toggleExpand(item.id) },
+                                        onRetry = { viewModel.reintentarMenu(item.id) }
                                     )
                                 }
-                                item(key = item.id + "_categorias") {
-                                    // Categorías en burbujas redondas de color, como en las apps de comida
-                                    CategoryBubbleRow(
-                                        categorias = visibleMenu.sectionNames,
-                                        seleccionada = visibleMenu.selectedSection,
-                                        onSelect = { name -> viewModel.onSectionSelected(item.id, name) }
-                                    )
+                                if (item.expanded && item.menu != null && visibleMenu != null) {
+                                    item(key = item.id + "_tienda") {
+                                        visibleMenu.shop?.let { ShopHeader(it, Modifier.padding(bottom = Espacio.m)) }
+                                    }
+                                    // Solo el buscador queda fijo arriba mientras se baja por el menú
+                                    stickyHeader(key = item.id + "_buscador") {
+                                        MenuSearchBar(
+                                            query = visibleMenu.searchQuery,
+                                            onSearch = { query ->
+                                                viewModel.onSearchQueryChange(item.id, query)
+                                                irAResultados(item.id)
+                                            }
+                                        )
+                                    }
+                                    item(key = item.id + "_categorias") {
+                                        // Categorías en burbujas redondas de color, como en las apps de comida
+                                        CategoryBubbleRow(
+                                            categorias = visibleMenu.sectionNames,
+                                            seleccionada = visibleMenu.selectedSection,
+                                            onSelect = { name -> viewModel.onSectionSelected(item.id, name) }
+                                        )
+                                    }
+                                    item(key = item.id + "_menu") {
+                                        CafeteriaMenuContent(
+                                            menu = visibleMenu,
+                                            // Cada producto se agrega con su cafetería: el pedido va a esa
+                                            onAddToCart = { cartItem -> cartViewModel.addItem(cartItem, item.id, item.nombre) },
+                                            onSelectProduct = { target, extras ->
+                                                selected = ProductoElegido(target, extras, item.id, item.nombre)
+                                            }
+                                        )
+                                    }
                                 }
-                                item(key = item.id + "_menu") {
-                                    CafeteriaMenuContent(
-                                        menu = visibleMenu,
-                                        // Cada producto se agrega con su cafetería: el pedido va a esa
-                                        onAddToCart = { cartItem -> cartViewModel.addItem(cartItem, item.id, item.nombre) },
-                                        onSelectProduct = { target, extras ->
-                                            selected = ProductoElegido(target, extras, item.id, item.nombre)
-                                        }
-                                    )
+                                item(key = item.id + "_linea") {
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 }
-                            }
-                            item(key = item.id + "_linea") {
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
                         }
                     }

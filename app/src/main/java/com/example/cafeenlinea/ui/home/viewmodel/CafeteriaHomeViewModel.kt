@@ -98,6 +98,40 @@ class CafeteriaHomeViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    /**
+     * Deslizar hacia abajo. Vuelve a pedir los menús abiertos sin perder la búsqueda
+     * ni la categoría elegida; si no hay ninguno abierto, recarga la lista de cafeterías.
+     */
+    fun refresh() {
+        if (_uiState.value.isRefreshing) return
+        val abiertas = _uiState.value.cafeterias.filter { it.expanded && it.menu != null }
+        if (abiertas.isEmpty()) {
+            cargarCafeterias()
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isRefreshing = true) }
+            abiertas.forEach { item ->
+                try {
+                    val nuevo = menuDesdeRespuesta(CafeteriaRepository.cargarMenu(item.id))
+                    actualizarItem(item.id) { actual ->
+                        val anterior = actual.menu
+                        actual.copy(
+                            error = null,
+                            menu = nuevo.copy(
+                                searchQuery = anterior?.searchQuery.orEmpty(),
+                                selectedSection = anterior?.selectedSection
+                            )
+                        )
+                    }
+                } catch (e: Exception) {
+                    actualizarItem(item.id) { it.copy(error = mensajeDeError(e, R.string.home_error_refresh)) }
+                }
+            }
+            _uiState.update { it.copy(isRefreshing = false) }
+        }
+    }
+
     fun reintentarMenu(cafeteriaId: String) {
         cargarMenuSiHaceFalta(cafeteriaId, force = true)
     }
