@@ -9,6 +9,7 @@ import com.example.cafeenlinea.ui.designsystem.BotonPrimario
 import com.example.cafeenlinea.common.components.ProductImage
 import androidx.compose.ui.unit.sp
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,6 +94,8 @@ fun CartView(
     }
 
     Scaffold(
+        // Con el teclado abierto (nota para la cocina) el carrito se recorre hacia arriba
+        modifier = Modifier.imePadding(),
         topBar = { TopAppBar(title = { Text(stringResource(R.string.cart_title)) }) },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
