@@ -15,13 +15,20 @@ data class RegisterUiState(
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
 
-    val escuela: EscuelaSeleccion = EscuelaSeleccion(),
+    /** Alumno: solo escuelas del catálogo que ya tienen cafeterías. */
+    val escuela: EscuelaSeleccion = EscuelaSeleccion(soloCatalogo = true),
+
+    /** Después de llenar los datos se confirma el correo con un código de 6 dígitos. */
+    val esperandoCodigo: Boolean = false,
+    val codigo: String = "",
+    val codigoError: String? = null,
 
     val isLoading: Boolean = false,
     val error: String? = null,
     val isRegistered: Boolean = false
 ) {
     val isButtonEnabled: Boolean
-        get() = nombre.isNotBlank() && correo.isNotBlank() && password.isNotBlank() &&
+        get() = if (esperandoCodigo) codigo.length == 6 && !isLoading
+        else nombre.isNotBlank() && correo.isNotBlank() && password.isNotBlank() &&
             confirmPassword.isNotBlank() && escuela.completa && !isLoading
 }

@@ -496,4 +496,9 @@
     <string name="account_name_label">Nombre</string>
     <string name="account_name_saved">Nombre actualizado</string>
     <string name="account_error_name_long">El nombre no puede pasar de %1$d caracteres</string>
+    <string name="register_continue">Continuar</string>
+    <string name="register_code_sent">Te mandamos un código a %1$s para confirmar que es tuyo. Escríbelo para crear tu cuenta.</string>
+    <string name="register_edit_data">Cambiar mis datos</string>
+    <string name="register_school_pick_hint">Elige tu escuela de la lista. Solo aparecen las que ya tienen cafeterías.</string>
+    <string name="register_error_school_pick">Elige tu escuela de la lista. Si no aparece, todavía no tiene cafeterías en CafeEnLinea.</string>
 </resources>

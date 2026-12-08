@@ -94,6 +94,8 @@ internal fun EscuelaField(
                         seleccion.esNueva && seleccion.texto.trim().length >= ESCUELA_MIN_LENGTH -> Hint(
                             stringResource(R.string.register_school_new)
                         )
+                        // Alumno: solo de la lista (escuelas que ya tienen cafeterías)
+                        seleccion.soloCatalogo -> Hint(stringResource(R.string.register_school_pick_hint))
                         else -> Hint(stringResource(R.string.register_school_hint))
                     }
                 },
