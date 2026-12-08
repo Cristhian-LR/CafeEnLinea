@@ -6,6 +6,7 @@ import com.example.cafeenlinea.R
 import com.example.cafeenlinea.data.remote.Pedido
 import com.example.cafeenlinea.data.remote.mensajeDeError
 import com.example.cafeenlinea.ui.orders.model.OrdersUiState
+import com.example.cafeenlinea.ui.orders.model.FiltroPedidos
 import com.example.cafeenlinea.ui.orders.model.sePuedeCancelar
 import com.example.cafeenlinea.ui.orders.model.separarPedidos
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +58,8 @@ class OrdersViewModel(
     fun clearError() {
         _uiState.update { it.copy(error = null) }
     }
+
+    fun onFiltro(filtro: FiltroPedidos) = _uiState.update { it.copy(filtro = filtro) }
 
     fun clearMensaje() {
         _uiState.update { it.copy(mensaje = null) }

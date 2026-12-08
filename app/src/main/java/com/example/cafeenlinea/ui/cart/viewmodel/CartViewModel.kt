@@ -13,9 +13,13 @@ import com.example.cafeenlinea.ui.cart.model.buildOrderNotes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import com.example.cafeenlinea.ui.cart.data.CarritoAlmacen
+import com.example.cafeenlinea.ui.cart.data.CarritoGuardado
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -36,6 +40,9 @@ data class EstimacionUi(
 /** La cafetería a la que va el pedido (la de los productos del carrito). */
 data class CarritoCafeteria(val id: String, val nombre: String)
 
+/** Producto que se acaba de quitar; la vista ofrece "Deshacer" mientras exista. */
+data class ProductoQuitado(val item: CartItem, val indice: Int, val cafeteria: CarritoCafeteria?)
+
 /** Producto de otra cafetería esperando a que el alumno decida si vacía el carrito. */
 data class ProductoPendiente(val item: CartItem, val cafeteria: CarritoCafeteria)
 
@@ -46,9 +53,11 @@ data class ProductoPendiente(val item: CartItem, val cafeteria: CarritoCafeteria
  *
  * @param estimarRecogida Calcula la hora de recogida (null = no se muestra, ej. en pruebas).
  * @param enviarPedido Se puede reemplazar en las pruebas por uno falso.
+ * @param almacen Dónde se guarda el carrito para no perderlo al cerrar la app (null = no se guarda).
  */
 class CartViewModel(
     private val estimarRecogida: EstimarRecogida? = ApiClient::estimarRecogida,
+    private val almacen: CarritoAlmacen? = null,
     private val enviarPedido: EnviarPedido = ApiClient::crearPedido
 ) : ViewModel() {
 
@@ -85,6 +94,26 @@ class CartViewModel(
     /** Producto de otra cafetería que espera confirmación para empezar otro carrito. */
     private val _pendiente = MutableStateFlow<ProductoPendiente?>(null)
     val pendiente: StateFlow<ProductoPendiente?> = _pendiente.asStateFlow()
+
+    /** Último producto quitado, para "Deshacer". */
+    private val _quitado = MutableStateFlow<ProductoQuitado?>(null)
+    val quitado: StateFlow<ProductoQuitado?> = _quitado.asStateFlow()
+
+    init {
+        // Se recupera el carrito guardado y, desde ahí, cada cambio se guarda
+        almacen?.cargar()?.let { guardado ->
+            _items.value = guardado.items
+            _cafeteria.value = guardado.cafeteria?.takeIf { guardado.items.isNotEmpty() }
+            _notaGeneral.value = guardado.nota.take(NOTAS_PEDIDO_MAX)
+        }
+        if (almacen != null) {
+            viewModelScope.launch {
+                combine(_items, _cafeteria, _notaGeneral) { items, cafeteria, nota ->
+                    CarritoGuardado(cafeteria, items, nota)
+                }.drop(1).collect { almacen.guardar(it) }
+            }
+        }
+    }
 
     /**
      * Agrega un producto de [cafeteriaId]. Un pedido va a una sola cafetería: si
@@ -134,21 +163,42 @@ class CartViewModel(
         }
     }
 
-    /** Baja la cantidad; si llega a 0, lo quita del carrito. */
+    /** Baja la cantidad; si llega a 0, lo quita del carrito (con opción de deshacer). */
     fun decreaseQuantity(id: String) {
-        _items.update { current ->
-            current.mapNotNull {
-                if (it.id == id) {
-                    if (it.quantity > 1) it.copy(quantity = it.quantity - 1) else null
-                } else it
-            }
+        val item = _items.value.find { it.id == id } ?: return
+        if (item.quantity <= 1) {
+            removeItem(id)
+            return
         }
+        _items.update { current -> current.map { if (it.id == id) it.copy(quantity = it.quantity - 1) else it } }
+    }
+
+    /** Quita el producto; queda en [quitado] para poder deshacerlo. */
+    fun removeItem(id: String) {
+        val actual = _items.value
+        val indice = actual.indexOfFirst { it.id == id }
+        if (indice < 0) return
+        _quitado.value = ProductoQuitado(actual[indice], indice, _cafeteria.value)
+        _items.value = actual.filterNot { it.id == id }
         olvidarCafeteriaSiVacio()
     }
 
-    fun removeItem(id: String) {
-        _items.update { current -> current.filterNot { it.id == id } }
-        olvidarCafeteriaSiVacio()
+    /** "Deshacer": regresa el producto a su lugar (y la cafetería, si el carrito quedó vacío). */
+    fun deshacerQuitar() {
+        val quitado = _quitado.value ?: return
+        _quitado.value = null
+        if (_cafeteria.value == null) _cafeteria.value = quitado.cafeteria
+        // Si mientras tanto se empezó un carrito de otra cafetería, ya no se regresa
+        if (_cafeteria.value?.id != quitado.cafeteria?.id) return
+        _items.update { current ->
+            if (current.any { it.id == quitado.item.id }) current
+            else current.toMutableList().apply { add(quitado.indice.coerceAtMost(size), quitado.item) }
+        }
+    }
+
+    /** Ya se cerró el aviso: el producto quitado se olvida. */
+    fun olvidarQuitado() {
+        _quitado.value = null
     }
 
     fun clearCart() {

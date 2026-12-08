@@ -59,6 +59,10 @@
 
     <!-- Tabs -->
     <string name="tab_home">Home</string>
+    <plurals name="tab_cart_badge_a11y">
+        <item quantity="one">%1$s, %2$d item</item>
+        <item quantity="other">%1$s, %2$d items</item>
+    </plurals>
     <string name="tab_cart">Cart</string>
     <string name="tab_orders">Orders</string>
     <string name="tab_profile">Profile</string>
@@ -71,6 +75,7 @@
     <string name="home_section_combos">Combos</string>
     <string name="home_section_extras">Extras</string>
     <string name="home_error_no_cafeteria">Your account has no cafeteria assigned.</string>
+    <string name="home_empty_no_cafeterias">Your school has no cafeterias on CafeEnLinea yet. They will show up here once one signs up.</string>
     <string name="home_empty_no_escuela">No cafeterias to show. Your account has no school or cafeteria assigned.</string>
     <string name="home_cafeteria_default_name">Cafeteria</string>
     <string name="home_menu_empty">This cafeteria has no products available right now.</string>
@@ -89,6 +94,10 @@
     <string name="cart_total">Total</string>
     <string name="cart_confirm">Place order</string>
     <string name="cart_empty">Your cart is empty</string>
+    <string name="cart_empty_body">Add items from the menu to build your order.</string>
+    <string name="cart_keep_shopping">Keep shopping</string>
+    <string name="cart_item_removed">Removed %1$s</string>
+    <string name="cart_undo">Undo</string>
     <string name="cart_item_note">Note: %1$s</string>
     <string name="cart_replace_title">Start a new cart?</string>
     <string name="cart_replace_body">Your cart has items from %1$s. To order from %2$s it has to be emptied, because each order is from a single cafeteria.</string>
@@ -346,6 +355,11 @@
 
     <!-- My orders -->
     <string name="orders_title">My orders</string>
+    <string name="orders_filter_all">All</string>
+    <string name="orders_filter_active">In progress</string>
+    <string name="orders_filter_completed">Completed</string>
+    <string name="orders_filter_cancelled">Cancelled</string>
+    <string name="orders_filter_empty">You have no orders with this filter.</string>
     <string name="orders_error_title">We couldn\'t load your orders</string>
     <string name="orders_empty_title">No orders yet</string>
     <string name="orders_empty_body">When you place an order from your cart, you\'ll see its progress here.</string>
@@ -493,4 +507,9 @@
     <string name="account_name_label">Name</string>
     <string name="account_name_saved">Name updated</string>
     <string name="account_error_name_long">The name can\'t be longer than %1$d characters</string>
+    <string name="register_continue">Continue</string>
+    <string name="register_code_sent">We sent a code to %1$s to confirm it is yours. Enter it to create your account.</string>
+    <string name="register_edit_data">Change my details</string>
+    <string name="register_school_pick_hint">Pick your school from the list. Only schools with cafeterias appear.</string>
+    <string name="register_error_school_pick">Pick your school from the list. If it is not there, it has no cafeterias on CafeEnLinea yet.</string>
 </resources>

@@ -25,16 +25,22 @@ data class EscuelaSeleccion(
     @StringRes val ciudadError: Int? = null,
     val cargando: Boolean = false,
     /** Falló la carga del catálogo; se puede seguir (el servidor busca por nombre). */
-    val catalogoError: String? = null
+    val catalogoError: String? = null,
+    /**
+     * Solo se puede elegir una escuela del catálogo (registro de alumnos: solo
+     * escuelas con cafeterías). Los dueños sí pueden escribir una escuela nueva.
+     */
+    val soloCatalogo: Boolean = false
 ) {
     val sugerencias: List<Escuela>
         get() = EscuelaSugerencias.buscar(escuelas, texto).filter { it.id != seleccionada?.id }
 
     /** Lo escrito no está en el catálogo: se creará y hace falta la ciudad. */
-    val esNueva: Boolean get() = texto.isNotBlank() && seleccionada == null
+    val esNueva: Boolean get() = !soloCatalogo && texto.isNotBlank() && seleccionada == null
 
     /** Tiene lo mínimo para habilitar el botón de enviar. */
-    val completa: Boolean get() = texto.isNotBlank() && (!esNueva || ciudad.isNotBlank())
+    val completa: Boolean
+        get() = if (soloCatalogo) seleccionada != null else texto.isNotBlank() && (!esNueva || ciudad.isNotBlank())
 
     /** Nombre limpio para mandar al servidor. */
     val nombreLimpio: String get() = seleccionada?.nombre ?: TextoBusqueda.limpiar(texto)
@@ -67,6 +73,10 @@ data class EscuelaSeleccion(
 
     /** Marca los errores de escuela y ciudad. Devuelve el estado con errores y si es válida. */
     fun validada(): Pair<EscuelaSeleccion, Boolean> {
+        if (soloCatalogo) {
+            val error = if (seleccionada == null) R.string.register_error_school_pick else null
+            return copy(error = error, ciudadError = null) to (error == null)
+        }
         val limpio = TextoBusqueda.limpiar(texto)
         val error = when {
             limpio.isBlank() -> R.string.register_error_school_required

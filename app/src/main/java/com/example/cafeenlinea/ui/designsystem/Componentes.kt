@@ -77,14 +77,17 @@ fun AppNavigationBar(content: @Composable RowScope.() -> Unit) {
     }
 }
 
-/** Colores de cada pestaña: activa en el color fuerte, las demás en gris. */
+/**
+ * Colores de cada pestaña: la activa en petróleo con su "píldora" de fondo (se
+ * distingue de un vistazo); las demás en gris.
+ */
 @Composable
 fun appNavigationBarItemColors(): NavigationBarItemColors {
     val colors = MaterialTheme.colorScheme
     return NavigationBarItemDefaults.colors(
-        selectedIconColor = colors.onBackground,
-        selectedTextColor = colors.onBackground,
-        indicatorColor = Color.Transparent,
+        selectedIconColor = colors.onPrimaryContainer,
+        selectedTextColor = colors.primary,
+        indicatorColor = colors.primaryContainer,
         unselectedIconColor = colors.onSurfaceVariant,
         unselectedTextColor = colors.onSurfaceVariant
     )

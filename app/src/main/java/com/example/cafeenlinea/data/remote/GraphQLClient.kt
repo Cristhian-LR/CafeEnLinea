@@ -230,7 +230,10 @@ internal interface GraphQLService {
 // Consultas (una sola linea cada una; "\$" es el simbolo $ de GraphQL en Kotlin)
 // ---------------------------------------------------------------------------
 private const val Q_LOGIN = "mutation(\$correo: String!, \$password: String!) { login(correo: \$correo, password: \$password) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
-private const val Q_REGISTRO = "mutation(\$nombre: String!, \$correo: String!, \$password: String!, \$escuelaId: ID!) { registro(nombre: \$nombre, correo: \$correo, password: \$password, escuelaId: \$escuelaId) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
+private const val Q_REGISTRO = "mutation(\$nombre: String!, \$correo: String!, \$password: String!, \$escuelaId: ID!, \$codigoVerificacion: String) { registro(nombre: \$nombre, correo: \$correo, password: \$password, escuelaId: \$escuelaId, codigoVerificacion: \$codigoVerificacion) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
+// Alumnos: solo escuelas que ya tienen cafeterías; y el código para confirmar el correo
+private const val Q_ESCUELAS_CON_CAFETERIAS = "query { escuelas(conCafeterias: true) { id clave nombre ciudad } }"
+private const val M_SOLICITAR_CODIGO_REGISTRO = "mutation(\$correo: String!, \$nombre: String) { solicitarCodigoRegistro(correo: \$correo, nombre: \$nombre) }"
 private const val Q_REGISTRO_ESCUELA_NUEVA = "mutation(\$nombre: String!, \$correo: String!, \$password: String!, \$nombreEscuela: String!, \$ciudadEscuela: String) { registro(nombre: \$nombre, correo: \$correo, password: \$password, nombreEscuela: \$nombreEscuela, ciudadEscuela: \$ciudadEscuela) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
 private const val Q_LOGOUT = "mutation { logout }"
 private const val Q_ME = "query { me { id nombre correo rol escuelaId cafeteriaId fotoPerfilUrl } }"
@@ -423,6 +426,34 @@ object ApiClient {
     // -------------------------------------------------------------------
 
     suspend fun escuelas(): List<Escuela> = ejecutar("escuelas", Q_ESCUELAS)
+
+    /** Escuelas que un alumno puede elegir al registrarse: las que ya tienen cafeterías. */
+    suspend fun escuelasConCafeterias(): List<Escuela> =
+        ejecutar("escuelas", Q_ESCUELAS_CON_CAFETERIAS, sesionRequerida = false)
+
+    /** Manda al correo el código de 6 dígitos para confirmar que es suyo antes de crear la cuenta. */
+    suspend fun solicitarCodigoRegistro(correo: String, nombre: String) {
+        token = null
+        ejecutar<Boolean>(
+            "solicitarCodigoRegistro", M_SOLICITAR_CODIGO_REGISTRO,
+            mapOf("correo" to correo, "nombre" to nombre), sesionRequerida = false
+        )
+    }
+
+    /** Alumno: crea la cuenta en una escuela del catálogo con el código que llegó al correo. */
+    suspend fun registroAlumno(nombre: String, correo: String, password: String, escuelaId: String, codigo: String): Sesion {
+        token = null
+        val sesion: Sesion = ejecutar(
+            "registro", Q_REGISTRO,
+            mapOf(
+                "nombre" to nombre, "correo" to correo, "password" to password,
+                "escuelaId" to escuelaId, "codigoVerificacion" to codigo
+            ),
+            sesionRequerida = false
+        )
+        token = sesion.token
+        return sesion
+    }
 
     suspend fun cafeteriasPorEscuela(escuelaId: String): List<Cafeteria> =
         ejecutar("cafeteriasPorEscuela", Q_CAFETERIAS, mapOf("escuelaId" to escuelaId))

@@ -60,7 +60,11 @@
     <string name="onboarding_pickup_description">Te avisamos en cuanto tu pedido esté listo para que solo pases a recogerlo.</string>
 
     <!-- Pestañas -->
-    <string name="tab_home">Home</string>
+    <string name="tab_home">Inicio</string>
+    <plurals name="tab_cart_badge_a11y">
+        <item quantity="one">%1$s, %2$d producto</item>
+        <item quantity="other">%1$s, %2$d productos</item>
+    </plurals>
     <string name="tab_cart">Carrito</string>
     <string name="tab_orders">Pedidos</string>
     <string name="tab_profile">Perfil</string>
@@ -73,6 +77,7 @@
     <string name="home_section_combos">Combos</string>
     <string name="home_section_extras">Extras</string>
     <string name="home_error_no_cafeteria">Tu usuario no tiene una cafetería asignada.</string>
+    <string name="home_empty_no_cafeterias">Tu escuela todavía no tiene cafeterías en CafeEnLinea. Cuando alguna se registre, aparecerá aquí.</string>
     <string name="home_empty_no_escuela">No hay cafeterías para mostrar. Tu cuenta no tiene una escuela o cafetería asignada.</string>
     <string name="home_cafeteria_default_name">Cafetería</string>
     <string name="home_menu_empty">Esta cafetería no tiene productos disponibles por ahora.</string>
@@ -91,6 +96,10 @@
     <string name="cart_total">Total</string>
     <string name="cart_confirm">Confirmar pedido</string>
     <string name="cart_empty">Tu carrito está vacío</string>
+    <string name="cart_empty_body">Agrega productos del menú para armar tu pedido.</string>
+    <string name="cart_keep_shopping">Seguir comprando</string>
+    <string name="cart_item_removed">Se quitó %1$s</string>
+    <string name="cart_undo">Deshacer</string>
     <string name="cart_item_note">Nota: %1$s</string>
     <string name="cart_replace_title">¿Empezar un carrito nuevo?</string>
     <string name="cart_replace_body">Tu carrito tiene productos de %1$s. Para pedir en %2$s hay que vaciarlo, porque cada pedido es de una sola cafetería.</string>
@@ -348,6 +357,11 @@
 
     <!-- Mis pedidos -->
     <string name="orders_title">Mis pedidos</string>
+    <string name="orders_filter_all">Todos</string>
+    <string name="orders_filter_active">En proceso</string>
+    <string name="orders_filter_completed">Completados</string>
+    <string name="orders_filter_cancelled">Cancelados</string>
+    <string name="orders_filter_empty">No tienes pedidos con este filtro.</string>
     <string name="orders_error_title">No pudimos cargar tus pedidos</string>
     <string name="orders_empty_title">Aún no tienes pedidos</string>
     <string name="orders_empty_body">Cuando confirmes un pedido desde el carrito, aquí verás cómo va.</string>
@@ -495,4 +509,9 @@
     <string name="account_name_label">Nombre</string>
     <string name="account_name_saved">Nombre actualizado</string>
     <string name="account_error_name_long">El nombre no puede pasar de %1$d caracteres</string>
+    <string name="register_continue">Continuar</string>
+    <string name="register_code_sent">Te mandamos un código a %1$s para confirmar que es tuyo. Escríbelo para crear tu cuenta.</string>
+    <string name="register_edit_data">Cambiar mis datos</string>
+    <string name="register_school_pick_hint">Elige tu escuela de la lista. Solo aparecen las que ya tienen cafeterías.</string>
+    <string name="register_error_school_pick">Elige tu escuela de la lista. Si no aparece, todavía no tiene cafeterías en CafeEnLinea.</string>
 </resources>

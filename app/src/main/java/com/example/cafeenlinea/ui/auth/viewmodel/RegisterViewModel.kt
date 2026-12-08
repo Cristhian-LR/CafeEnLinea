@@ -60,7 +60,7 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             _uiState.update { it.copy(escuela = it.escuela.cargandoCatalogo()) }
             try {
-                val escuelas = ApiClient.escuelas()
+                val escuelas = ApiClient.escuelasConCafeterias()
                 _uiState.update { it.copy(escuela = it.escuela.conCatalogo(escuelas)) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(escuela = it.escuela.conErrorCatalogo(mensajeCatalogos(e))) }
@@ -77,9 +77,21 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
     fun onCiudadChanged(value: String) =
         _uiState.update { it.copy(escuela = it.escuela.conCiudad(value), error = null) }
 
-    // ---- Registro ----
+    // ---- Registro: 1) datos y código al correo  2) código y se crea la cuenta ----
 
+    fun onCodigoChanged(value: String) =
+        _uiState.update { it.copy(codigo = value.filter(Char::isDigit).take(6), codigoError = null, error = null) }
+
+    /** Regresa a los datos (por ejemplo, si escribió mal el correo). */
+    fun editarDatos() = _uiState.update { it.copy(esperandoCodigo = false, codigo = "", codigoError = null, error = null) }
+
+    /** Botón principal: en el primer paso manda el código; en el segundo crea la cuenta. */
     fun register() {
+        if (_uiState.value.esperandoCodigo) confirmarCodigo() else enviarCodigo()
+    }
+
+    /** Valida los datos y manda el código al correo. También sirve para "reenviar código". */
+    fun enviarCodigo() {
         val state = _uiState.value
         if (state.isLoading) return
 
@@ -102,29 +114,60 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                val sesion = ApiClient.registro(
+                ApiClient.solicitarCodigoRegistro(state.correo.trim(), state.nombre.trim())
+                _uiState.update { it.copy(isLoading = false, esperandoCodigo = true, codigo = "", codigoError = null) }
+            } catch (e: Exception) {
+                manejarError(e)
+            }
+        }
+    }
+
+    /** Con el código del correo se crea la cuenta y se entra directo. */
+    private fun confirmarCodigo() {
+        val state = _uiState.value
+        if (state.isLoading) return
+        val escuelaId = state.escuela.seleccionada?.id ?: return editarDatos()
+        if (state.codigo.length != 6) {
+            _uiState.update { it.copy(codigoError = str(R.string.forgot_error_code)) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            try {
+                val sesion = ApiClient.registroAlumno(
                     nombre = state.nombre.trim(),
                     correo = state.correo.trim(),
                     password = state.password,
-                    escuelaId = escuela.seleccionada?.id,
-                    nombreEscuela = escuela.nombreLimpio,
-                    ciudadEscuela = escuela.ciudadParaEnviar
+                    escuelaId = escuelaId,
+                    codigo = state.codigo
                 )
                 session.saveSession(sesion.token, sesion.expiraEn, sesion.usuario)
                 _uiState.update { it.copy(isLoading = false, isRegistered = true) }
-            } catch (e: SinConexionException) {
-                _uiState.update { it.copy(isLoading = false, error = str(R.string.error_no_connection)) }
-            } catch (e: ApiException) {
-                if (e.codigo == "CORREO_DUPLICADO") {
-                    _uiState.update {
-                        it.copy(isLoading = false, correoError = str(R.string.register_error_email_taken))
-                    }
-                } else {
-                    _uiState.update { it.copy(isLoading = false, error = mensajeDeError(e, "crear la cuenta")) }
-                }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = str(R.string.register_error_generic)) }
+                manejarError(e)
             }
+        }
+    }
+
+    private fun manejarError(e: Exception) {
+        when (e) {
+            is SinConexionException -> {
+                _uiState.update { it.copy(isLoading = false, error = str(R.string.error_no_connection)) }
+            }
+            is ApiException -> when (e.codigo) {
+                // El correo ya tiene cuenta: se regresa a los datos para cambiarlo
+                "CORREO_DUPLICADO" -> _uiState.update {
+                    it.copy(
+                        isLoading = false, esperandoCodigo = false,
+                        correoError = str(R.string.register_error_email_taken)
+                    )
+                }
+                "CODIGO_INVALIDO", "CODIGO_REQUERIDO" -> _uiState.update {
+                    it.copy(isLoading = false, codigoError = e.message)
+                }
+                else -> _uiState.update { it.copy(isLoading = false, error = mensajeDeError(e, "crear la cuenta")) }
+            }
+            else -> _uiState.update { it.copy(isLoading = false, error = str(R.string.register_error_generic)) }
         }
     }
 

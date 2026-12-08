@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -76,6 +77,8 @@ import com.example.cafeenlinea.data.remote.CambioEstado
 import com.example.cafeenlinea.data.remote.Dinero
 import com.example.cafeenlinea.data.remote.Pedido
 import com.example.cafeenlinea.ui.orders.model.OrderStatus
+import com.example.cafeenlinea.ui.orders.model.FiltroPedidos
+import com.example.cafeenlinea.ui.designsystem.AppChip
 import com.example.cafeenlinea.ui.orders.model.codigoVisible
 import com.example.cafeenlinea.ui.orders.model.creadoEnMillis
 import com.example.cafeenlinea.ui.orders.model.isoMillis
@@ -179,12 +182,31 @@ fun OrdersView(
                             }
                         }
                     } else {
-                        OrdersList(
-                            enCurso = uiState.enCurso,
-                            historial = uiState.historial,
-                            cancelando = uiState.cancelando,
-                            onCancel = viewModel::pedirCancelacion
-                        )
+                        val (enCurso, historial) = uiState.visibles
+                        Column(Modifier.fillMaxSize()) {
+                            FiltrosPedidos(uiState.filtro, viewModel::onFiltro)
+                            if (enCurso.isEmpty() && historial.isEmpty()) {
+                                // Hay pedidos, pero ninguno con este filtro
+                                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                                    item {
+                                        Text(
+                                            stringResource(R.string.orders_filter_empty),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.fillMaxWidth().padding(top = 64.dp, start = Espacio.xl, end = Espacio.xl)
+                                        )
+                                    }
+                                }
+                            } else {
+                                OrdersList(
+                                    enCurso = enCurso,
+                                    historial = historial,
+                                    cancelando = uiState.cancelando,
+                                    onCancel = viewModel::pedirCancelacion
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -207,6 +229,23 @@ fun OrdersView(
                 }
             }
         )
+    }
+}
+
+/** Todos, En proceso, Completados y Cancelados. */
+@Composable
+private fun FiltrosPedidos(elegido: FiltroPedidos, onElegir: (FiltroPedidos) -> Unit) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(Espacio.s),
+        contentPadding = PaddingValues(horizontal = Espacio.l, vertical = Espacio.s)
+    ) {
+        items(FiltroPedidos.entries) { filtro ->
+            AppChip(
+                selected = filtro == elegido,
+                onClick = { onElegir(filtro) },
+                label = { Text(stringResource(filtro.etiqueta)) }
+            )
+        }
     }
 }
 
@@ -500,9 +539,12 @@ internal fun statusText(clave: String): String {
 private fun StatusChip(status: OrderStatus, clave: String) {
     val colors = MaterialTheme.colorScheme
     val (fondo, texto) = when (status) {
-        OrderStatus.PENDIENTE -> colors.secondaryContainer to colors.onSecondaryContainer
-        OrderStatus.ACEPTADO, OrderStatus.EN_PREPARACION -> colors.primaryContainer to colors.onPrimaryContainer
-        OrderStatus.LISTO -> colors.tertiary to colors.onTertiary
+        // Pendiente amarillo, aceptado azul, preparando naranja, listo verde,
+        // entregado verde oscuro y cancelado rojo
+        OrderStatus.PENDIENTE -> MaterialTheme.estado.advertenciaContenedor to MaterialTheme.estado.onAdvertenciaContenedor
+        OrderStatus.ACEPTADO -> colors.primaryContainer to colors.onPrimaryContainer
+        OrderStatus.EN_PREPARACION -> colors.tertiary to colors.onTertiary
+        OrderStatus.LISTO -> MaterialTheme.estado.exito to MaterialTheme.estado.onExito
         OrderStatus.CANCELADO -> colors.errorContainer to colors.onErrorContainer
         OrderStatus.ENTREGADO -> MaterialTheme.estado.exitoContenedor to MaterialTheme.estado.onExitoContenedor
         OrderStatus.DESCONOCIDO -> colors.surfaceVariant to colors.onSurfaceVariant

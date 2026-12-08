@@ -379,8 +379,8 @@ private fun ProfileMainContent(
                     )
                 }
             }
-            // Tipo de cuenta, para saber con qué cuenta se entró (alumno, vendedor, administrador...)
-            etiquetaDeRol(sessionPreferences.rol())?.let { rol ->
+            // Tipo de cuenta: solo se muestra al vendedor (el alumno no necesita la etiqueta)
+            etiquetaVisibleDeRol(sessionPreferences.rol())?.let { rol ->
                 Text(
                     text = stringResource(rol),
                     style = MaterialTheme.typography.labelLarge,
@@ -498,6 +498,11 @@ private fun createTempCameraUri(context: android.content.Context): Uri {
     val tempFile = File.createTempFile("camera_photo_", ".jpg", context.cacheDir)
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", tempFile)
 }
+
+/** La etiqueta del tipo de cuenta bajo el nombre solo aparece para el vendedor. */
+@StringRes
+internal fun etiquetaVisibleDeRol(rol: String?): Int? =
+    if (rol == "VENDEDOR") etiquetaDeRol(rol) else null
 
 /** Nombre del rol para mostrar; null si el servidor no lo mandó. */
 @StringRes
