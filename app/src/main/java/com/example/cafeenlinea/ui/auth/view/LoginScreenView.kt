@@ -69,6 +69,7 @@ internal val PasswordDotSpacing = (-1).sp
 fun LoginScreenView(
     onLoginSuccess: () -> Unit,
     onNavigateToRegister: () -> Unit,
+    onForgotPassword: () -> Unit = {},
     viewModel: LoginViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -213,6 +214,15 @@ fun LoginScreenView(
                     .fillMaxWidth()
                     .focusRequester(passwordFocusRequester)
             )
+
+            // ¿Olvidaste tu contraseña? (manda un código al correo)
+            BotonTexto(
+                onClick = onForgotPassword,
+                enabled = !uiState.isLoading,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(stringResource(R.string.forgot_link), style = MaterialTheme.typography.bodyMedium)
+            }
 
             // Mensaje de error general o temporizador de bloqueo
             if (uiState.error != null) {

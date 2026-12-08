@@ -76,7 +76,8 @@
     <string name="home_empty_no_escuela">No hay cafeterías para mostrar. Tu cuenta no tiene una escuela o cafetería asignada.</string>
     <string name="home_cafeteria_default_name">Cafetería</string>
     <string name="home_menu_empty">Esta cafetería no tiene productos disponibles por ahora.</string>
-    <string name="home_error_session_expired">Tu sesión expiró. Cierra sesión desde Perfil e inicia de nuevo.</string>
+    <string name="home_error_session_expired">Tu sesión expiró. Inicia sesión de nuevo.</string>
+    <string name="session_expired_toast">Tu sesión expiró. Inicia sesión de nuevo.</string>
     <string name="home_error_load">No se pudo cargar el menú. Intenta de nuevo.</string>
     <string name="home_error_refresh">No se pudo actualizar. Intenta de nuevo.</string>
 
@@ -471,4 +472,27 @@
     <string name="orders_pending_estimate">Listo unos %1$d min después de que la cafetería acepte tu pedido</string>
     <string name="cart_pickup_starts">El tiempo empieza a contar cuando la cafetería acepta tu pedido.</string>
     <string name="vendor_form_time_owner_only">Solo el dueño de la cafetería puede cambiar el tiempo.</string>
+    <!-- Cuenta: recuperar y cambiar contraseña, cambiar nombre -->
+    <string name="forgot_link">¿Olvidaste tu contraseña?</string>
+    <string name="forgot_title">Recuperar contraseña</string>
+    <string name="forgot_subtitle_email">Escribe el correo de tu cuenta y te mandamos un código de 6 dígitos.</string>
+    <string name="forgot_subtitle_code">Te mandamos un código a %1$s. Escríbelo junto con tu contraseña nueva.</string>
+    <string name="forgot_code_label">Código de 6 dígitos</string>
+    <string name="forgot_send_code">Enviar código</string>
+    <string name="forgot_save">Cambiar contraseña</string>
+    <string name="forgot_spam_hint">¿No te llegó? Revisa tu carpeta de spam. El código vence en 15 minutos.</string>
+    <string name="forgot_resend">Reenviar código</string>
+    <string name="forgot_change_email">Usar otro correo</string>
+    <string name="forgot_done_toast">Listo. Inicia sesión con tu contraseña nueva.</string>
+    <string name="forgot_error_code">Escribe los 6 dígitos del código</string>
+    <string name="account_change_password">Cambiar contraseña</string>
+    <string name="account_current_password">Contraseña actual</string>
+    <string name="account_new_password">Contraseña nueva</string>
+    <string name="account_error_current_required">Escribe tu contraseña actual</string>
+    <string name="account_error_same_password">La contraseña nueva debe ser distinta a la actual</string>
+    <string name="account_password_changed">Contraseña cambiada. Se cerró la sesión en tus otros dispositivos.</string>
+    <string name="account_edit_name">Editar nombre</string>
+    <string name="account_name_label">Nombre</string>
+    <string name="account_name_saved">Nombre actualizado</string>
+    <string name="account_error_name_long">El nombre no puede pasar de %1$d caracteres</string>
 </resources>
