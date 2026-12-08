@@ -70,6 +70,26 @@ fun separarPedidos(pedidos: List<Pedido>): Pair<List<Pedido>, List<Pedido>> {
     return ordenados.partition { OrderStatus.from(it.estado).enCurso }
 }
 
+/** Filtros de "Mis pedidos". */
+enum class FiltroPedidos(@StringRes val etiqueta: Int) {
+    TODOS(R.string.orders_filter_all),
+    EN_PROCESO(R.string.orders_filter_active),
+    COMPLETADOS(R.string.orders_filter_completed),
+    CANCELADOS(R.string.orders_filter_cancelled)
+}
+
+/** Aplica el filtro a las dos secciones (en curso e historial). */
+fun filtrarPedidos(
+    enCurso: List<Pedido>,
+    historial: List<Pedido>,
+    filtro: FiltroPedidos
+): Pair<List<Pedido>, List<Pedido>> = when (filtro) {
+    FiltroPedidos.TODOS -> enCurso to historial
+    FiltroPedidos.EN_PROCESO -> enCurso to emptyList()
+    FiltroPedidos.COMPLETADOS -> emptyList<Pedido>() to historial.filter { OrderStatus.from(it.estado) == OrderStatus.ENTREGADO }
+    FiltroPedidos.CANCELADOS -> emptyList<Pedido>() to historial.filter { OrderStatus.from(it.estado) == OrderStatus.CANCELADO }
+}
+
 /** Estado de la pantalla de Pedidos. */
 data class OrdersUiState(
     val isLoading: Boolean = false,
@@ -84,7 +104,11 @@ data class OrdersUiState(
     /** Pedidos con una cancelación en camino. */
     val cancelando: Set<String> = emptySet(),
     /** Mensaje corto de una acción que salió bien (ej. "Pedido cancelado"). */
-    @StringRes val mensaje: Int? = null
+    @StringRes val mensaje: Int? = null,
+    val filtro: FiltroPedidos = FiltroPedidos.TODOS
 ) {
     val isEmpty: Boolean get() = enCurso.isEmpty() && historial.isEmpty()
+
+    /** Lo que se ve con el filtro elegido. */
+    val visibles: Pair<List<Pedido>, List<Pedido>> get() = filtrarPedidos(enCurso, historial, filtro)
 }

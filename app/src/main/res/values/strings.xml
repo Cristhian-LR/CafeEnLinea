@@ -357,6 +357,11 @@
 
     <!-- Mis pedidos -->
     <string name="orders_title">Mis pedidos</string>
+    <string name="orders_filter_all">Todos</string>
+    <string name="orders_filter_active">En proceso</string>
+    <string name="orders_filter_completed">Completados</string>
+    <string name="orders_filter_cancelled">Cancelados</string>
+    <string name="orders_filter_empty">No tienes pedidos con este filtro.</string>
     <string name="orders_error_title">No pudimos cargar tus pedidos</string>
     <string name="orders_empty_title">Aún no tienes pedidos</string>
     <string name="orders_empty_body">Cuando confirmes un pedido desde el carrito, aquí verás cómo va.</string>
