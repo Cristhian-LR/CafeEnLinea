@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.cart.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.Formas
 
 import com.example.cafeenlinea.ui.designsystem.Espacio
@@ -57,7 +58,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.cart.model.CartItem
 import com.example.cafeenlinea.ui.cart.viewmodel.CartViewModel
 import androidx.compose.ui.res.stringResource
@@ -146,7 +146,7 @@ fun CartView(
                             .padding(top = Espacio.m)
                     ) {
                         if (isSubmitting) {
-                            CafeLoading(size = 28.dp)
+                            CargaBoton()
                         } else {
                             Text(stringResource(R.string.cart_confirm))
                         }

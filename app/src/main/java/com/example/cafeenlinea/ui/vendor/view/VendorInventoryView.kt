@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.Espacio
 
 import com.example.cafeenlinea.ui.designsystem.BotonPrimario
@@ -50,7 +51,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.Producto
 import com.example.cafeenlinea.ui.vendor.viewmodel.VendorInventoryViewModel
 
@@ -209,7 +209,7 @@ private fun StockRow(producto: Producto, bajo: Boolean, enProceso: Boolean, onRe
                 colors = if (bajo) ButtonDefaults.buttonColors()
                 else ButtonDefaults.buttonColors(containerColor = colors.surfaceVariant, contentColor = colors.onSurface)
             ) {
-                if (enProceso) CafeLoading(size = 24.dp)
+                if (enProceso) CargaBoton()
                 else Text(stringResource(R.string.vendor_inventory_restock), fontWeight = FontWeight.SemiBold)
             }
         }

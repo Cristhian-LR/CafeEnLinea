@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.NotaObligatorios
 
 import com.example.cafeenlinea.ui.designsystem.obligatorio
@@ -64,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.auth.model.PASSWORD_MIN_LENGTH
 import com.example.cafeenlinea.ui.auth.viewmodel.RegisterViewModel
 
@@ -265,37 +265,16 @@ fun RegisterScreenView(
             // --- CONFIRMAR EL CORREO: código de 6 dígitos ---
             if (uiState.esperandoCodigo) {
                 Spacer(modifier = Modifier.height(Espacio.l))
-                Text(
-                    text = stringResource(R.string.register_code_sent, uiState.correo.trim()),
-                    color = colors.onBackground,
-                    style = MaterialTheme.typography.bodyMedium
+                CodigoCorreoPaso(
+                    textoEnviado = stringResource(R.string.register_code_sent, uiState.correo.trim()),
+                    codigo = uiState.codigo,
+                    codigoError = uiState.codigoError,
+                    cargando = uiState.isLoading,
+                    onCodigo = viewModel::onCodigoChanged,
+                    onReenviar = viewModel::enviarCodigo,
+                    onEditarDatos = viewModel::editarDatos,
+                    onListo = ::submit
                 )
-                Spacer(modifier = Modifier.height(Espacio.s))
-                OutlinedTextField(
-                    value = uiState.codigo,
-                    onValueChange = viewModel::onCodigoChanged,
-                    label = { Text(obligatorio(stringResource(R.string.forgot_code_label))) },
-                    singleLine = true,
-                    enabled = !uiState.isLoading,
-                    isError = uiState.codigoError != null,
-                    supportingText = {
-                        val error = uiState.codigoError
-                        if (error != null) FieldError(error) else FieldHint(stringResource(R.string.forgot_spam_hint))
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { submit() }),
-                    shape = Formas.mediana,
-                    colors = authFieldColors(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    BotonTexto(onClick = viewModel::enviarCodigo, enabled = !uiState.isLoading) {
-                        Text(stringResource(R.string.forgot_resend), color = colors.primary)
-                    }
-                    BotonTexto(onClick = viewModel::editarDatos, enabled = !uiState.isLoading) {
-                        Text(stringResource(R.string.register_edit_data), color = colors.primary)
-                    }
-                }
             }
 
             if (uiState.error != null) {
@@ -315,7 +294,7 @@ fun RegisterScreenView(
                     .height(50.dp)
             ) {
                 if (uiState.isLoading) {
-                    CafeLoading(size = 28.dp)
+                    CargaBoton()
                 } else {
                     Text(
                         stringResource(if (uiState.esperandoCodigo) R.string.register_button else R.string.register_continue),

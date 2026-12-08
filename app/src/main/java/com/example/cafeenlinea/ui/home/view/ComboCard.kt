@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,15 +31,22 @@ import com.example.cafeenlinea.R
 import com.example.cafeenlinea.ui.cart.model.CartItem
 import com.example.cafeenlinea.ui.home.model.Combo
 
-/** Combo estilo app de comida: foto con "+" que lo agrega directo al carrito y los datos debajo. */
+/**
+ * Combo estilo app de comida: tocarlo abre su detalle (extras, nota, cantidad) y
+ * el "+" de la foto lo agrega directo al carrito.
+ */
 @Composable
 fun ComboCard(
     combo: Combo,
     onAdd: (CartItem) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
     Column(
-        modifier = modifier.width(220.dp),
+        modifier = modifier
+            .width(220.dp)
+            .clip(Formas.mediana)
+            .clickable(onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(Espacio.xs)
     ) {
         Box {

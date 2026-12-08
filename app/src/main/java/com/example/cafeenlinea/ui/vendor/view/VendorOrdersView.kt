@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.Espacio
 
 import com.example.cafeenlinea.ui.designsystem.BotonPrimario
@@ -62,7 +63,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.Pedido
 import com.example.cafeenlinea.ui.vendor.model.ColumnaPedido
 import com.example.cafeenlinea.ui.vendor.model.FlujoPedido
@@ -224,7 +224,7 @@ fun VendorOrdersView(viewModel: VendorOrdersViewModel) {
                     onClick = { viewModel.confirmarEntrega(codigoInvalido) },
                     enabled = !enProceso && uiState.codigo.length == 4
                 ) {
-                    if (enProceso) CafeLoading(size = 24.dp)
+                    if (enProceso) CargaBoton()
                     else Text(stringResource(R.string.vendor_action_deliver))
                 }
             },
@@ -348,7 +348,7 @@ private fun OrderCard(
                             .weight(1f)
                             .height(48.dp)
                     ) {
-                        if (enProceso) CafeLoading(size = 24.dp)
+                        if (enProceso) CargaBoton()
                         else Text(stringResource(accion), fontWeight = FontWeight.SemiBold)
                     }
                 }

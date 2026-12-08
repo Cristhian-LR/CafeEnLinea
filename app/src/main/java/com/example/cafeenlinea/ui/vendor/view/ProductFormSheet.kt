@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.data.remote.Producto
 
 import com.example.cafeenlinea.ui.vendor.model.alternarExtra
@@ -60,7 +61,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.R
 import com.example.cafeenlinea.common.TextoBusqueda
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.vendor.model.ProductForm
 import com.example.cafeenlinea.ui.vendor.model.alternarAplicaA
 import com.example.cafeenlinea.ui.vendor.model.aplicaEn
@@ -371,7 +371,7 @@ internal fun ProductFormSheet(
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                if (form.guardando) CafeLoading(size = 28.dp)
+                if (form.guardando) CargaBoton()
                 else Text(stringResource(R.string.vendor_form_save), fontWeight = FontWeight.Medium)
             }
         }

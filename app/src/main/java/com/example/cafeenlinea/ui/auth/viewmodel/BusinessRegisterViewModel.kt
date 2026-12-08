@@ -2,6 +2,7 @@ package com.example.cafeenlinea.ui.auth.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cafeenlinea.data.remote.ApiClient
 import com.example.cafeenlinea.data.remote.ApiException
 import com.example.cafeenlinea.data.remote.Escuela
 import com.example.cafeenlinea.data.remote.RegistroCafeteriaInput
@@ -20,11 +21,13 @@ import kotlinx.coroutines.launch
  * @param cargarEscuelas Catálogo de escuelas para las sugerencias.
  * @param registrar Crea negocio, cafetería y cuenta; devuelve la sesión del dueño.
  * @param guardarSesion Guarda la sesión como en el login.
+ * @param solicitarCodigo Manda al correo del dueño el código para confirmarlo: (correo, nombre).
  */
 class BusinessRegisterViewModel(
     private val cargarEscuelas: suspend () -> List<Escuela>,
     private val registrar: suspend (RegistroCafeteriaInput) -> Sesion,
-    private val guardarSesion: (Sesion) -> Unit
+    private val guardarSesion: (Sesion) -> Unit,
+    private val solicitarCodigo: suspend (String, String) -> Unit = ApiClient::solicitarCodigoRegistro
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BusinessRegisterUiState())
@@ -56,29 +59,60 @@ class BusinessRegisterViewModel(
         }
     }
 
+    fun onCodigoChanged(value: String) =
+        _uiState.update { it.copy(codigo = value.filter(Char::isDigit).take(6), codigoError = null, error = null) }
+
+    /** Regresa a los datos (por ejemplo, si escribió mal el correo). */
+    fun editarDatos() = _uiState.update { it.copy(esperandoCodigo = false, codigo = "", codigoError = null, error = null) }
+
+    /** Botón principal: primero manda el código al correo; después registra la cafetería. */
     fun register() {
+        if (_uiState.value.esperandoCodigo) confirmarCodigo() else enviarCodigo()
+    }
+
+    /** Valida los datos y manda el código al correo del dueño (también "reenviar código"). */
+    fun enviarCodigo() {
         val state = _uiState.value
         if (state.isLoading) return
         val (validado, ok) = state.validado()
         if (!ok) {
-            _uiState.value = validado
+            _uiState.value = validado.copy(esperandoCodigo = false)
             return
         }
-
         _uiState.value = validado.copy(isLoading = true, error = null)
         viewModelScope.launch {
             try {
-                val sesion = registrar(validado.aInput())
+                solicitarCodigo(validado.correo.trim(), validado.nombre.trim())
+                _uiState.update { it.copy(isLoading = false, esperandoCodigo = true, codigo = "", codigoError = null) }
+            } catch (e: Exception) {
+                manejarError(e)
+            }
+        }
+    }
+
+    private fun confirmarCodigo() {
+        val state = _uiState.value
+        if (state.isLoading || state.codigo.length != 6) return
+        _uiState.value = state.copy(isLoading = true, error = null)
+        viewModelScope.launch {
+            try {
+                val sesion = registrar(state.aInput())
                 guardarSesion(sesion)
                 _uiState.update { it.copy(isLoading = false, isRegistered = true) }
             } catch (e: Exception) {
-                _uiState.update {
-                    if (e is ApiException && e.codigo == "CORREO_DUPLICADO") {
-                        it.copy(isLoading = false, correoDuplicado = true)
-                    } else {
-                        it.copy(isLoading = false, error = mensajeDeError(e, "registrar tu cafetería"))
-                    }
-                }
+                manejarError(e)
+            }
+        }
+    }
+
+    private fun manejarError(e: Exception) {
+        _uiState.update {
+            when {
+                e is ApiException && e.codigo == "CORREO_DUPLICADO" ->
+                    it.copy(isLoading = false, esperandoCodigo = false, correoDuplicado = true)
+                e is ApiException && (e.codigo == "CODIGO_INVALIDO" || e.codigo == "CODIGO_REQUERIDO") ->
+                    it.copy(isLoading = false, codigoError = e.message)
+                else -> it.copy(isLoading = false, error = mensajeDeError(e, "registrar tu cafetería"))
             }
         }
     }

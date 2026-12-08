@@ -1,5 +1,7 @@
 package com.example.cafeenlinea.ui.home.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaPantalla
+import com.example.cafeenlinea.ui.designsystem.EsqueletoMenu
 import com.example.cafeenlinea.ui.home.model.paraProducto
 
 import androidx.compose.foundation.layout.WindowInsets
@@ -64,7 +66,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.cart.model.CartItem
 import com.example.cafeenlinea.ui.cart.viewmodel.CartViewModel
 import androidx.compose.material3.AlertDialog
@@ -97,7 +98,7 @@ fun CafeteriaHomeView(
         ) {
             when {
                 uiState.isLoading && uiState.cafeterias.isEmpty() -> {
-                    CafeLoading()
+                    CargaPantalla(stringResource(R.string.carga_cafeterias))
                 }
 
                 uiState.error != null && uiState.cafeterias.isEmpty() -> {
@@ -305,14 +306,8 @@ private fun CafeteriaHeader(
 
             if (item.expanded) {
                 when {
-                    item.isLoading -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(Espacio.xl),
-                            contentAlignment = Alignment.Center
-                        ) { CafeLoading(size = 48.dp) }
-                    }
+                    // Mientras llega el menú se ve su forma (buscador, categorías y productos)
+                    item.isLoading -> EsqueletoMenu()
 
                     item.error != null -> {
                         Column(
@@ -456,7 +451,29 @@ private fun CafeteriaMenuContent(
                 contentPadding = PaddingValues(horizontal = Espacio.l),
                 horizontalArrangement = Arrangement.spacedBy(Espacio.l)
             ) {
-                items(menu.combos) { ComboCard(it, onAdd = onAddToCart) }
+                items(menu.combos) { combo ->
+                    ComboCard(
+                        combo = combo,
+                        onAdd = onAddToCart,
+                        // Tocar el combo abre su detalle, igual que un producto
+                        onClick = {
+                            onSelectProduct(
+                                DetailTarget(
+                                    cartId = "combo_${combo.id}",
+                                    name = combo.name,
+                                    description = combo.includes,
+                                    badge = "",
+                                    sectionNote = menu.combosNote,
+                                    price = combo.price,
+                                    priceText = combo.priceText,
+                                    image = combo.image,
+                                    productId = combo.productId
+                                ),
+                                extrasDeMenu.paraProducto(emptyList(), "Combos")
+                            )
+                        }
+                    )
+                }
             }
             if (menu.combosNote.isNotBlank()) {
                 Text(

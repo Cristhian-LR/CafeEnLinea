@@ -1,5 +1,7 @@
 package com.example.cafeenlinea.ui.admin
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
+import com.example.cafeenlinea.ui.designsystem.CargaAccion
 import com.example.cafeenlinea.ui.designsystem.NotaObligatorios
 
 import com.example.cafeenlinea.ui.designsystem.obligatorio
@@ -57,7 +59,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.Escuela
 import com.example.cafeenlinea.data.remote.Moneda
 import com.example.cafeenlinea.ui.vendor.view.VendorError
@@ -193,7 +194,7 @@ private fun EscuelaRow(escuela: Escuela, enProceso: Boolean, onToggle: () -> Uni
             }
             Spacer(Modifier.width(Espacio.m))
             if (enProceso) {
-                CafeLoading(size = 32.dp)
+                CargaAccion()
             } else {
                 val descripcion = stringResource(
                     if (activa) R.string.admin_school_toggle_active else R.string.admin_school_toggle_suspended,
@@ -345,7 +346,7 @@ private fun MonedaFormDialog(form: MonedaForm, viewModel: MonedasAdminViewModel)
         },
         confirmButton = {
             BotonTexto(onClick = viewModel::guardar, enabled = !form.guardando) {
-                if (form.guardando) CafeLoading(size = 24.dp) else Text(stringResource(R.string.action_save))
+                if (form.guardando) CargaBoton() else Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {

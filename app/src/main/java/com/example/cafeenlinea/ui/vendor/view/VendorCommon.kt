@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.vendor.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaPantalla
 import com.example.cafeenlinea.ui.designsystem.Espacio
 
 import com.example.cafeenlinea.ui.designsystem.BotonPrimario
@@ -30,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.Dinero
 import com.example.cafeenlinea.ui.vendor.model.isoAMillis
 import java.text.DateFormat
@@ -59,9 +59,7 @@ internal fun horaDelDia(hora: Int): String = String.format(Locale.US, "%d:00", h
 
 @Composable
 internal fun VendorLoading() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CafeLoading(size = 120.dp)
-    }
+    CargaPantalla()
 }
 
 /** Mensaje centrado con ícono. Se puede desplazar para que funcione "deslizar para actualizar". */

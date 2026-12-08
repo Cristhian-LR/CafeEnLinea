@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.NotaObligatorios
 
 import com.example.cafeenlinea.ui.designsystem.obligatorio
@@ -62,7 +63,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.auth.model.PASSWORD_MIN_LENGTH
 import com.example.cafeenlinea.ui.auth.viewmodel.BusinessRegisterViewModel
 
@@ -81,7 +81,8 @@ fun BusinessRegisterScreenView(
     val colors = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val enabled = !uiState.isLoading
+    // Mientras se espera el código del correo, los datos quedan fijos ("Cambiar mis datos" los libera)
+    val enabled = !uiState.isLoading && !uiState.esperandoCodigo
 
     LaunchedEffect(uiState.isRegistered) {
         if (uiState.isRegistered) onRegistered()
@@ -225,6 +226,21 @@ fun BusinessRegisterScreenView(
                 onDone = ::submit
             )
 
+            // Confirmar el correo del dueño con el código de 6 dígitos
+            if (uiState.esperandoCodigo) {
+                Spacer(Modifier.height(Espacio.l))
+                CodigoCorreoPaso(
+                    textoEnviado = stringResource(R.string.register_code_sent, uiState.correo.trim()),
+                    codigo = uiState.codigo,
+                    codigoError = uiState.codigoError,
+                    cargando = uiState.isLoading,
+                    onCodigo = viewModel::onCodigoChanged,
+                    onReenviar = viewModel::enviarCodigo,
+                    onEditarDatos = viewModel::editarDatos,
+                    onListo = ::submit
+                )
+            }
+
             uiState.error?.let {
                 Spacer(Modifier.height(Espacio.s))
                 Text(it, color = colors.error, style = MaterialTheme.typography.bodySmall)
@@ -237,8 +253,12 @@ fun BusinessRegisterScreenView(
                 colors = authButtonColors(),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                if (uiState.isLoading) CafeLoading(size = 28.dp)
-                else Text(stringResource(R.string.business_submit), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
+                if (uiState.isLoading) CargaBoton()
+                else Text(
+                    stringResource(if (uiState.esperandoCodigo) R.string.business_submit else R.string.register_continue),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium
+                )
             }
             Spacer(Modifier.height(Espacio.l))
         }

@@ -1,5 +1,35 @@
 package com.example.cafeenlinea.ui.designsystem
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.example.cafeenlinea.R
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
@@ -155,16 +185,57 @@ fun AddButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Al tocarlo: rebota, se pone del color principal, cambia a ✓ un momento y vibra un poco
+    var agregado by remember { mutableStateOf(false) }
+    val escala = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    val colors = MaterialTheme.colorScheme
+    val fondo by animateColorAsState(if (agregado) colors.primary else colors.surface, label = "fondoAgregar")
+    val contenido by animateColorAsState(if (agregado) colors.onPrimary else colors.onSurface, label = "iconoAgregar")
+    LaunchedEffect(agregado) {
+        if (agregado) {
+            delay(1_100)
+            agregado = false
+        }
+    }
+    val descripcion = if (agregado) stringResource(R.string.cart_added) else contentDescription
+
     Surface(
-        onClick = onClick,
+        onClick = {
+            onClick()
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            agregado = true
+            scope.launch {
+                escala.snapTo(1f)
+                escala.animateTo(1.3f, tween(durationMillis = 90))
+                escala.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium))
+            }
+        },
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = fondo,
+        contentColor = contenido,
         shadowElevation = 4.dp,
-        modifier = modifier.size(36.dp)
+        modifier = modifier
+            .size(36.dp)
+            .graphicsLayer {
+                scaleX = escala.value
+                scaleY = escala.value
+            }
+            .semantics { liveRegion = LiveRegionMode.Polite }
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Add, contentDescription = contentDescription, modifier = Modifier.size(20.dp))
+            AnimatedContent(
+                targetState = agregado,
+                transitionSpec = { (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut()) },
+                label = "iconoAgregar"
+            ) { listo ->
+                Icon(
+                    if (listo) Icons.Filled.Check else Icons.Filled.Add,
+                    contentDescription = descripcion,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }

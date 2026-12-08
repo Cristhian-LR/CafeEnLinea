@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">CafeEnLinea</string>
+    <string name="app_name">Cafe Online</string>
 
     <!-- General -->
-    <string name="app_display_name">Café en Línea</string>
-    <string name="cd_app_logo">Logo de Café en Línea</string>
+    <string name="app_display_name">Cafe Online</string>
+    <string name="cd_app_logo">Logo de Cafe Online</string>
     <string name="cd_back">Regresar</string>
     <string name="action_add">Agregar</string>
     <string name="action_retry">Reintentar</string>
@@ -39,7 +39,7 @@
     <string name="biometric_enable_subtitle">Confirma con tu huella o rostro</string>
     <string name="biometric_setting_label">Entrar con huella o rostro</string>
     <string name="biometric_use_password">Usar contraseña</string>
-    <string name="biometric_lock_prompt_title">Entrar a Café en Línea</string>
+    <string name="biometric_lock_prompt_title">Entrar a Cafe Online</string>
     <string name="biometric_lock_prompt_subtitle">Usa tu huella o rostro</string>
     <string name="biometric_lock_message">Confirma que eres tú para continuar</string>
     <string name="biometric_lock_button">Usar huella o rostro</string>
@@ -50,7 +50,7 @@
     <string name="onboarding_start">Comenzar</string>
     <string name="cd_next">Siguiente</string>
     <string name="onboarding_welcome_tag">Bienvenida</string>
-    <string name="onboarding_welcome_title">Bienvenido a Café en Línea</string>
+    <string name="onboarding_welcome_title">Bienvenido a Cafe Online</string>
     <string name="onboarding_welcome_description">Ordena tu comida y snacks favoritos desde cualquier punto del campus.</string>
     <string name="onboarding_orders_tag">Pedidos</string>
     <string name="onboarding_orders_title">Pide desde tu celular</string>
@@ -77,7 +77,7 @@
     <string name="home_section_combos">Combos</string>
     <string name="home_section_extras">Extras</string>
     <string name="home_error_no_cafeteria">Tu usuario no tiene una cafetería asignada.</string>
-    <string name="home_empty_no_cafeterias">Tu escuela todavía no tiene cafeterías en CafeEnLinea. Cuando alguna se registre, aparecerá aquí.</string>
+    <string name="home_empty_no_cafeterias">Tu escuela todavía no tiene cafeterías en Cafe Online. Cuando alguna se registre, aparecerá aquí.</string>
     <string name="home_empty_no_escuela">No hay cafeterías para mostrar. Tu cuenta no tiene una escuela o cafetería asignada.</string>
     <string name="home_cafeteria_default_name">Cafetería</string>
     <string name="home_menu_empty">Esta cafetería no tiene productos disponibles por ahora.</string>
@@ -116,8 +116,8 @@
     <string name="profile_privacy">Aviso de privacidad</string>
     <string name="profile_support_email">Soporte por correo</string>
     <string name="profile_support_whatsapp">Soporte por WhatsApp</string>
-    <string name="profile_support_email_subject">Soporte CafeEnLinea</string>
-    <string name="profile_support_whatsapp_message">Hola, necesito ayuda con mi pedido en CafeEnLinea</string>
+    <string name="profile_support_email_subject">Soporte Cafe Online</string>
+    <string name="profile_support_whatsapp_message">Hola, necesito ayuda con mi pedido en Cafe Online</string>
     <string name="profile_logout">Cerrar sesión</string>
     <string name="profile_error_upload">No se pudo subir la foto, intenta de nuevo</string>
     <string name="profile_error_gallery_permission">Necesitas dar permiso de galería para elegir la foto</string>
@@ -125,9 +125,9 @@
     <string name="profile_error_no_email_app">No hay una app de correo instalada</string>
     <string name="profile_error_no_whatsapp">WhatsApp no está instalado</string>
 
-    <string name="terms_body">Última actualización: octubre 2026\n\n1. Uso del servicio\nCafeEnLinea permite consultar el menú de la cafetería y armar un pedido dentro de la plataforma. El uso de la app implica la aceptación de estos términos.\n\n2. Pedidos\nLos precios mostrados pueden cambiar sin previo aviso. La disponibilidad de los productos depende del inventario de la cafetería al momento de confirmar el pedido.\n\n3. Cuenta de usuario\nEres responsable de mantener la confidencialidad de tu usuario y contraseña, así como de toda actividad realizada desde tu cuenta.\n\n4. Privacidad\nLa información que proporcionas (nombre, usuario) se usa únicamente para identificarte dentro de la app y gestionar tus pedidos.\n\n5. Soporte\nPara dudas, quejas o aclaraciones, puedes contactarnos desde la sección de Soporte en tu perfil.\n\n6. Cambios en estos términos\nEstos términos pueden actualizarse periódicamente. Te notificaremos los cambios relevantes dentro de la app.</string>
+    <string name="terms_body">Última actualización: octubre 2026\n\n1. Uso del servicio\nCafe Online permite consultar el menú de la cafetería y armar un pedido dentro de la plataforma. El uso de la app implica la aceptación de estos términos.\n\n2. Pedidos\nLos precios mostrados pueden cambiar sin previo aviso. La disponibilidad de los productos depende del inventario de la cafetería al momento de confirmar el pedido.\n\n3. Cuenta de usuario\nEres responsable de mantener la confidencialidad de tu usuario y contraseña, así como de toda actividad realizada desde tu cuenta.\n\n4. Privacidad\nLa información que proporcionas (nombre, usuario) se usa únicamente para identificarte dentro de la app y gestionar tus pedidos.\n\n5. Soporte\nPara dudas, quejas o aclaraciones, puedes contactarnos desde la sección de Soporte en tu perfil.\n\n6. Cambios en estos términos\nEstos términos pueden actualizarse periódicamente. Te notificaremos los cambios relevantes dentro de la app.</string>
 
-    <string name="privacy_body">Última actualización: diciembre de 2026\n\n1. Responsable\nCafeEnLinea es un proyecto académico. El equipo que lo desarrolla es responsable del uso de los datos personales que se recaban en esta app.\n\n2. Datos que recabamos\n• Cuenta: nombre, correo electrónico, escuela y tipo de cuenta (alumno, vendedor, dueño o administrador). Tu contraseña se guarda cifrada: nadie del equipo puede leerla.\n• Foto de perfil, solo si decides subir una. Se guarda en Cloudinary.\n• Pedidos: productos, cantidades, totales, notas para la cocina, hora y código de recogida, y cada cambio de estado.\n• Notificaciones: un identificador de tu teléfono (token de Firebase Cloud Messaging) para avisarte cómo van tus pedidos.\n• Seguridad: cada inicio de sesión, correcto o fallido, con fecha, correo y dirección IP, para detectar accesos indebidos.\n\n3. Para qué los usamos\nPara identificarte, para que la cafetería prepare y te entregue tu pedido, para avisarte cómo va y para hacer reportes de ventas para las cafeterías y tu escuela. Los reportes son totales: no dicen quién compró.\n\n4. Con quién se comparten\nLa cafetería donde pides ve tus pedidos y sus notas, pero no tu código de recogida hasta que se lo muestras. También los procesan los servicios de nube que hacen funcionar la app (servidor y bases de datos, Cloudinary para imágenes y Firebase para notificaciones). No vendemos ni rentamos tus datos.\n\n5. Almacenamiento y seguridad\nEn tu teléfono, la sesión se guarda cifrada con el almacén de llaves de Android. Si activas huella o rostro, la validación la hace tu teléfono: la app nunca recibe tu huella. Los avisos de tus pedidos se borran a los 7 días, y el identificador de notificaciones al cerrar sesión o tras 60 días sin usarse.\n\n6. Tus derechos\nPuedes ver tus pedidos, cambiar tu foto, apagar las notificaciones en los ajustes de Android y cerrar sesión cuando quieras. Para acceder, corregir, cancelar u oponerte al uso de tus datos (derechos ARCO), escríbenos desde la sección de soporte de tu perfil.\n\n7. Cambios a este aviso\nSi cambia, lo publicaremos aquí con su nueva fecha.</string>
+    <string name="privacy_body">Última actualización: diciembre de 2026\n\n1. Responsable\nCafe Online es un proyecto académico. El equipo que lo desarrolla es responsable del uso de los datos personales que se recaban en esta app.\n\n2. Datos que recabamos\n• Cuenta: nombre, correo electrónico, escuela y tipo de cuenta (alumno, vendedor, dueño o administrador). Tu contraseña se guarda cifrada: nadie del equipo puede leerla.\n• Foto de perfil, solo si decides subir una. Se guarda en Cloudinary.\n• Pedidos: productos, cantidades, totales, notas para la cocina, hora y código de recogida, y cada cambio de estado.\n• Notificaciones: un identificador de tu teléfono (token de Firebase Cloud Messaging) para avisarte cómo van tus pedidos.\n• Seguridad: cada inicio de sesión, correcto o fallido, con fecha, correo y dirección IP, para detectar accesos indebidos.\n\n3. Para qué los usamos\nPara identificarte, para que la cafetería prepare y te entregue tu pedido, para avisarte cómo va y para hacer reportes de ventas para las cafeterías y tu escuela. Los reportes son totales: no dicen quién compró.\n\n4. Con quién se comparten\nLa cafetería donde pides ve tus pedidos y sus notas, pero no tu código de recogida hasta que se lo muestras. También los procesan los servicios de nube que hacen funcionar la app (servidor y bases de datos, Cloudinary para imágenes y Firebase para notificaciones). No vendemos ni rentamos tus datos.\n\n5. Almacenamiento y seguridad\nEn tu teléfono, la sesión se guarda cifrada con el almacén de llaves de Android. Si activas huella o rostro, la validación la hace tu teléfono: la app nunca recibe tu huella. Los avisos de tus pedidos se borran a los 7 días, y el identificador de notificaciones al cerrar sesión o tras 60 días sin usarse.\n\n6. Tus derechos\nPuedes ver tus pedidos, cambiar tu foto, apagar las notificaciones en los ajustes de Android y cerrar sesión cuando quieras. Para acceder, corregir, cancelar u oponerte al uso de tus datos (derechos ARCO), escríbenos desde la sección de soporte de tu perfil.\n\n7. Cambios a este aviso\nSi cambia, lo publicaremos aquí con su nueva fecha.</string>
 
     <!-- Notificaciones -->
     <string name="notification_default_title">Café Express</string>
@@ -512,6 +512,30 @@
     <string name="register_continue">Continuar</string>
     <string name="register_code_sent">Te mandamos un código a %1$s para confirmar que es tuyo. Escríbelo para crear tu cuenta.</string>
     <string name="register_edit_data">Cambiar mis datos</string>
+    <string name="owner_vendor_code_sent">Le mandamos un código a %1$s. Pídele al vendedor que te lo diga para terminar de darlo de alta.</string>
     <string name="register_school_pick_hint">Elige tu escuela de la lista. Solo aparecen las que ya tienen cafeterías.</string>
-    <string name="register_error_school_pick">Elige tu escuela de la lista. Si no aparece, todavía no tiene cafeterías en CafeEnLinea.</string>
+    <string name="register_error_school_pick">Elige tu escuela de la lista. Si no aparece, todavía no tiene cafeterías en Cafe Online.</string>
+    <!-- Cargas -->
+    <string name="carga_general">Cargando…</string>
+    <string name="carga_cafeterias">Buscando las cafeterías de tu escuela…</string>
+    <string name="carga_menu">Cargando el menú…</string>
+    <string name="carga_pedidos">Cargando tus pedidos…</string>
+    <string name="carga_avisos">Cargando tus avisos…</string>
+    <string name="carga_servidor_lento">El servidor está despertando. La primera vez puede tardar hasta un minuto.</string>
+    <string name="carga_arranque">Preparando Cafe Online…</string>
+    <!-- Agregar al carrito -->
+    <string name="cart_added">Agregado al carrito</string>
+    <!-- Detalle del producto -->
+    <string name="product_close">Cerrar</string>
+    <string name="product_customize_title">Personaliza tu pedido</string>
+    <string name="product_customize_hint">Agrega lo que se te antoje</string>
+    <string name="product_optional">Opcional</string>
+    <string name="product_note_title">Indicaciones para la cocina</string>
+    <string name="product_note_placeholder">Ej. sin cebolla, poco picante</string>
+    <string name="product_add">Agregar</string>
+    <string name="product_extra_selected">Agregado</string>
+    <string name="product_extra_not_selected">Sin agregar</string>
+    <string name="product_quantity_a11y">Cantidad: %1$d</string>
+    <string name="product_quantity_less">Quitar uno</string>
+    <string name="product_quantity_more">Agregar uno</string>
 </resources>

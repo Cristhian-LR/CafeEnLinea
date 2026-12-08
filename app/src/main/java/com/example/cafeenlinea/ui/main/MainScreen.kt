@@ -2,6 +2,13 @@ package com.example.cafeenlinea.ui.main
 
 
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
 import com.example.cafeenlinea.ui.designsystem.AppNavigationBar
 import com.example.cafeenlinea.ui.designsystem.appNavigationBarItemColors
 
@@ -180,6 +187,16 @@ fun MainScreen(
 
     val itemsCarrito by cartViewModel.items.collectAsState()
     val piezasCarrito = itemsCarrito.sumOf { it.quantity }
+    // El contador del tab salta cada vez que se agrega algo
+    val saltoContador = remember { Animatable(1f) }
+    var piezasAntes by remember { mutableStateOf(piezasCarrito) }
+    LaunchedEffect(piezasCarrito) {
+        if (piezasCarrito > piezasAntes) {
+            saltoContador.animateTo(1.45f, tween(durationMillis = 110))
+            saltoContador.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium))
+        }
+        piezasAntes = piezasCarrito
+    }
 
     Scaffold(
         bottomBar = {
@@ -201,7 +218,16 @@ fun MainScreen(
                         onClick = { innerNavController.navigateToTab(tab.route) },
                         icon = {
                             BadgedBox(
-                                badge = { if (contador != null) Badge { Text(contador) } },
+                                badge = {
+                                    if (contador != null) {
+                                        Badge(
+                                            modifier = Modifier.graphicsLayer {
+                                                scaleX = saltoContador.value
+                                                scaleY = saltoContador.value
+                                            }
+                                        ) { Text(contador) }
+                                    }
+                                },
                                 modifier = Modifier.semantics { contentDescription = descripcion }
                             ) {
                                 Icon(if (selected) tab.iconActivo else tab.icon, contentDescription = null)

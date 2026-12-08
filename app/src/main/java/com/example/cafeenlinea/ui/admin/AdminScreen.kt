@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.admin
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.Formas
 
 import com.example.cafeenlinea.ui.designsystem.Espacio
@@ -64,7 +65,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.Negocio
 import com.example.cafeenlinea.ui.auth.viewmodel.LogoutViewModel
 import com.example.cafeenlinea.ui.vendor.model.isoAMillis
@@ -314,7 +314,7 @@ private fun NegocioCard(
                 Spacer(Modifier.weight(1f))
                 if (puedeAprobar) {
                     BotonPrimario(onClick = onApprove, enabled = !enProceso) {
-                        if (enProceso) CafeLoading(size = 24.dp)
+                        if (enProceso) CargaBoton()
                         else {
                             Icon(Icons.Filled.CheckCircle, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(Espacio.s))

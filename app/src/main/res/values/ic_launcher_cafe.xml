@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fondo del icono de la app (azul petróleo de la paleta) -->
-    <color name="ic_launcher_cafe_background">#0E5E6F</color>
+    <!-- Fondo del icono de la app: negro, como el logo -->
+    <color name="ic_launcher_cafe_background">#000000</color>
+    <!-- Pantalla de arranque: el mismo fondo del login (crema en modo claro) -->
+    <color name="arranque_fondo">#F7F5F0</color>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.Formas
 
 import com.example.cafeenlinea.ui.designsystem.Espacio
@@ -57,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.auth.viewmodel.LoginViewModel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Row
@@ -251,7 +251,7 @@ fun LoginScreenView(
             ) {
                 if (uiState.isLoading) {
                     // C03: Animación Lottie dentro del botón
-                    CafeLoading(size = 28.dp)
+                    CargaBoton()
                 } else {
                     val buttonText = if (uiState.isLockedOut) {
                         stringResource(R.string.login_button_locked, uiState.lockOutSeconds)

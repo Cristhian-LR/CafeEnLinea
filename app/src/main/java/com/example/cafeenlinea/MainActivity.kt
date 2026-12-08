@@ -16,6 +16,19 @@ import com.example.cafeenlinea.ui.auth.data.SessionPreferences
 import com.example.cafeenlinea.ui.designsystem.cerrarTecladoAlTocarFuera
 import com.example.cafeenlinea.ui.navigation.AppNavHost
 import com.example.cafeenlinea.ui.theme.CafeEnLineaTheme
+import com.example.cafeenlinea.ui.arranque.ArranqueScreen
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** Lo más que se espera al servidor en el arranque; después la app sigue igual. */
+private const val ESPERA_MAXIMA_ARRANQUE_MS = 3_000L
+private const val ESPERA_MINIMA_ARRANQUE_MS = 600L
 
 /**
  * Entry point activity. Hosts [AppNavHost] inside [CafeEnLineaTheme].
@@ -41,9 +54,26 @@ class MainActivity : FragmentActivity() {
                 // Solicita el permiso POST_NOTIFICATIONS en Android 13+
                 SolicitarPermisoFCM()
 
-                // Tocar fuera de un campo cierra el teclado en toda la app
-                Box(Modifier.fillMaxSize().cerrarTecladoAlTocarFuera()) {
-                    AppNavHost()
+                // Arranque: logo con barra mientras se despierta el servidor (máx. 3 s)
+                var listo by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    if (listo) return@LaunchedEffect
+                    val inicio = System.currentTimeMillis()
+                    withTimeoutOrNull(ESPERA_MAXIMA_ARRANQUE_MS) { ApiClient.despertarServidor() }
+                    // Un mínimo para que la barra no parpadee si el servidor ya estaba despierto
+                    val transcurrido = System.currentTimeMillis() - inicio
+                    if (transcurrido < ESPERA_MINIMA_ARRANQUE_MS) delay(ESPERA_MINIMA_ARRANQUE_MS - transcurrido)
+                    listo = true
+                }
+                Crossfade(targetState = listo, label = "arranque") { yaListo ->
+                    if (!yaListo) {
+                        ArranqueScreen()
+                    } else {
+                        // Tocar fuera de un campo cierra el teclado en toda la app
+                        Box(Modifier.fillMaxSize().cerrarTecladoAlTocarFuera()) {
+                            AppNavHost()
+                        }
+                    }
                 }
             }
         }

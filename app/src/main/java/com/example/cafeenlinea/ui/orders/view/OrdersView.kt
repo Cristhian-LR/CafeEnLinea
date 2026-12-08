@@ -1,5 +1,7 @@
 package com.example.cafeenlinea.ui.orders.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
+import com.example.cafeenlinea.ui.designsystem.EsqueletoPedidos
 import com.example.cafeenlinea.ui.designsystem.estado
 
 import com.example.cafeenlinea.ui.designsystem.Espacio
@@ -72,7 +74,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.CambioEstado
 import com.example.cafeenlinea.data.remote.Dinero
 import com.example.cafeenlinea.data.remote.Pedido
@@ -153,7 +154,7 @@ fun OrdersView(
                 .padding(innerPadding)
         ) {
             when {
-                uiState.isLoading && !uiState.loaded -> CafeLoading(size = 96.dp)
+                uiState.isLoading && !uiState.loaded -> EsqueletoPedidos()
 
                 !uiState.loaded && uiState.error != null -> CenteredMessage(
                     title = stringResource(R.string.orders_error_title),
@@ -412,7 +413,7 @@ private fun OrderCard(pedido: Pedido, cancelando: Boolean, onCancel: () -> Unit)
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (cancelando) {
-                        CafeLoading(size = 24.dp)
+                        CargaBoton(color = colors.error)
                     } else {
                         Text(stringResource(R.string.orders_cancel), color = colors.error)
                     }
