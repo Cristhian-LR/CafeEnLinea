@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.NotaObligatorios
 
 import com.example.cafeenlinea.ui.designsystem.obligatorio
@@ -64,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.auth.model.PASSWORD_MIN_LENGTH
 import com.example.cafeenlinea.ui.auth.viewmodel.RegisterViewModel
 
@@ -315,7 +315,7 @@ fun RegisterScreenView(
                     .height(50.dp)
             ) {
                 if (uiState.isLoading) {
-                    CafeLoading(size = 28.dp)
+                    CargaBoton()
                 } else {
                     Text(
                         stringResource(if (uiState.esperandoCodigo) R.string.register_button else R.string.register_continue),

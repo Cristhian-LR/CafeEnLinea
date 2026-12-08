@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.notifications.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaPantalla
 import com.example.cafeenlinea.ui.designsystem.estado
 
 import com.example.cafeenlinea.ui.designsystem.Formas
@@ -58,7 +59,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.Notificacion
 import com.example.cafeenlinea.ui.orders.model.OrderStatus
 import com.example.cafeenlinea.ui.orders.model.isoMillis
@@ -108,7 +108,7 @@ fun NotificationsView(viewModel: NotificationsViewModel, onBack: () -> Unit) {
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                uiState.isLoading && !uiState.loaded -> CafeLoading(size = 96.dp)
+                uiState.isLoading && !uiState.loaded -> CargaPantalla(stringResource(R.string.carga_avisos))
                 uiState.error != null && !uiState.loaded -> VendorError(uiState.error!!, viewModel::load)
                 else -> PullToRefreshBox(
                     isRefreshing = uiState.isRefreshing,

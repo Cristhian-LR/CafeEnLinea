@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.profile.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaPantalla
 import com.example.cafeenlinea.ui.designsystem.Espacio
 
 import com.example.cafeenlinea.ui.designsystem.BotonPrimario
@@ -148,7 +149,7 @@ fun TermsView(onBack: () -> Unit) {
                     BotonPrimario(onClick = { intento++ }) { Text(stringResource(R.string.action_retry)) }
                 }
 
-                else -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                else -> CargaPantalla()
             }
         }
     }

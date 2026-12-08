@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.auth.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +39,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.ui.auth.model.PASSWORD_MIN_LENGTH
 import com.example.cafeenlinea.ui.auth.viewmodel.ForgotPasswordViewModel
 import com.example.cafeenlinea.ui.auth.viewmodel.PasoRecuperacion
@@ -182,7 +182,7 @@ fun ForgotPasswordScreen(
             colors = authButtonColors(),
             modifier = Modifier.fillMaxWidth().height(50.dp)
         ) {
-            if (state.cargando) CafeLoading(size = 28.dp)
+            if (state.cargando) CargaBoton()
             else Text(
                 stringResource(if (state.paso == PasoRecuperacion.CORREO) R.string.forgot_send_code else R.string.forgot_save),
                 style = MaterialTheme.typography.labelLarge

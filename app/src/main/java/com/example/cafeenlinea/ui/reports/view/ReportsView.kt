@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.reports.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaAccion
 import com.example.cafeenlinea.ui.designsystem.Espacio
 
 import com.example.cafeenlinea.ui.designsystem.AppChip
@@ -44,7 +45,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.ProductoMasVendido
 import com.example.cafeenlinea.data.remote.ResumenCafeteria
 import com.example.cafeenlinea.data.remote.TiemposCafeteria
@@ -120,7 +120,7 @@ private fun <T> SeccionContenido(seccion: Seccion<T>, content: @Composable (T) -
     when {
         dato != null -> content(dato)
         seccion.error != null -> SectionNote(seccion.error)
-        else -> Box(Modifier.fillMaxWidth().padding(Espacio.s), contentAlignment = Alignment.Center) { CafeLoading(size = 56.dp) }
+        else -> Box(Modifier.fillMaxWidth().padding(Espacio.s), contentAlignment = Alignment.Center) { CargaAccion(tamano = 32.dp) }
     }
 }
 
