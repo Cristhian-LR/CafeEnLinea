@@ -25,6 +25,10 @@ data class VendedorForm(
     val errores: CuentaErrores = CuentaErrores(),
     @StringRes val cafeteriaError: Int? = null,
     val correoDuplicado: Boolean = false,
+    /** El código llega al correo del vendedor; él se lo pasa al dueño para terminar el alta. */
+    val esperandoCodigo: Boolean = false,
+    val codigo: String = "",
+    val codigoError: String? = null,
     val guardando: Boolean = false,
     val error: String? = null
 ) {

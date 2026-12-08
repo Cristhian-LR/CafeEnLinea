@@ -28,12 +28,18 @@ data class BusinessRegisterUiState(
     /** El correo ya tiene cuenta (lo dice el servidor). */
     val correoDuplicado: Boolean = false,
 
+    /** Después de llenar los datos se confirma el correo del dueño con un código. */
+    val esperandoCodigo: Boolean = false,
+    val codigo: String = "",
+    val codigoError: String? = null,
+
     val isLoading: Boolean = false,
     val error: String? = null,
     val isRegistered: Boolean = false
 ) {
     val isButtonEnabled: Boolean
-        get() = nombreNegocio.isNotBlank() && escuela.completa && nombre.isNotBlank() &&
+        get() = if (esperandoCodigo) codigo.length == 6 && !isLoading
+        else nombreNegocio.isNotBlank() && escuela.completa && nombre.isNotBlank() &&
             correo.isNotBlank() && password.isNotBlank() && confirmPassword.isNotBlank() && !isLoading
 
     /** Datos para el servidor. Llamar solo después de validar. */
@@ -48,7 +54,8 @@ data class BusinessRegisterUiState(
             ubicacion = ubicacion.trim(),
             escuelaId = escuela.seleccionada?.id,
             nombreEscuela = escuela.nombreLimpio,
-            ciudadEscuela = escuela.ciudadParaEnviar
+            ciudadEscuela = escuela.ciudadParaEnviar,
+            codigoVerificacion = codigo
         )
     }
 

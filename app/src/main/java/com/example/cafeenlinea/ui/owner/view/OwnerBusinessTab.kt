@@ -204,7 +204,9 @@ internal fun OwnerBusinessTab(viewModel: OwnerViewModel, onLogout: () -> Unit) {
             cafeterias = uiState.cafeterias,
             onChange = viewModel::actualizarVendedor,
             onSave = viewModel::guardarVendedor,
-            onDismiss = viewModel::cerrarVendedor
+            onDismiss = viewModel::cerrarVendedor,
+            onReenviarCodigo = viewModel::enviarCodigoVendedor,
+            onEditarDatos = viewModel::editarDatosVendedor
         )
     }
     uiState.cafeteriaForm?.let { form ->

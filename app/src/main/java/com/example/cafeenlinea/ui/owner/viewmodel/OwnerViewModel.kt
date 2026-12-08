@@ -82,19 +82,45 @@ class OwnerViewModel(private val repo: OwnerRepository) : ViewModel() {
         s.vendedorForm?.let { s.copy(vendedorForm = cambio(it).copy(error = null)) } ?: s
     }
 
+    /** Regresa a los datos del vendedor (por ejemplo, si el correo estaba mal escrito). */
+    fun editarDatosVendedor() = actualizarVendedor { it.copy(esperandoCodigo = false, codigo = "", codigoError = null) }
+
+    /** Primero manda el código al correo del vendedor; con el código, lo da de alta. */
     fun guardarVendedor() {
+        val form = _uiState.value.vendedorForm ?: return
+        if (form.esperandoCodigo) confirmarVendedor() else enviarCodigoVendedor()
+    }
+
+    /** Valida los datos y manda el código (también sirve para "reenviar código"). */
+    fun enviarCodigoVendedor() {
         val form = _uiState.value.vendedorForm ?: return
         if (form.guardando) return
         val (validado, ok) = form.validado()
         if (!ok) {
-            _uiState.update { it.copy(vendedorForm = validado) }
+            _uiState.update { it.copy(vendedorForm = validado.copy(esperandoCodigo = false)) }
             return
         }
         _uiState.update { it.copy(vendedorForm = validado.copy(guardando = true)) }
         viewModelScope.launch {
             try {
+                repo.solicitarCodigoVendedor(validado.correo.trim(), validado.nombre.trim())
+                _uiState.update { s ->
+                    s.copy(vendedorForm = s.vendedorForm?.copy(guardando = false, esperandoCodigo = true, codigo = "", codigoError = null))
+                }
+            } catch (e: Exception) {
+                errorVendedor(e)
+            }
+        }
+    }
+
+    private fun confirmarVendedor() {
+        val validado = _uiState.value.vendedorForm ?: return
+        if (validado.guardando || validado.codigo.length != 6) return
+        _uiState.update { it.copy(vendedorForm = validado.copy(guardando = true)) }
+        viewModelScope.launch {
+            try {
                 val vendedor = repo.registrarVendedor(
-                    validado.cafeteriaId!!, validado.nombre.trim(), validado.correo.trim(), validado.password
+                    validado.cafeteriaId!!, validado.nombre.trim(), validado.correo.trim(), validado.password, validado.codigo
                 )
                 _uiState.update {
                     it.copy(
@@ -104,17 +130,23 @@ class OwnerViewModel(private val repo: OwnerRepository) : ViewModel() {
                     )
                 }
             } catch (e: Exception) {
-                _uiState.update { s ->
-                    val actual = s.vendedorForm ?: return@update s
-                    s.copy(
-                        vendedorForm = if (e is ApiException && e.codigo == "CORREO_DUPLICADO") {
-                            actual.copy(guardando = false, correoDuplicado = true)
-                        } else {
-                            actual.copy(guardando = false, error = mensajeDeError(e, "dar de alta al vendedor"))
-                        }
-                    )
-                }
+                errorVendedor(e)
             }
+        }
+    }
+
+    private fun errorVendedor(e: Exception) {
+        _uiState.update { s ->
+            val actual = s.vendedorForm ?: return@update s
+            s.copy(
+                vendedorForm = when {
+                    e is ApiException && e.codigo == "CORREO_DUPLICADO" ->
+                        actual.copy(guardando = false, esperandoCodigo = false, correoDuplicado = true)
+                    e is ApiException && (e.codigo == "CODIGO_INVALIDO" || e.codigo == "CODIGO_REQUERIDO") ->
+                        actual.copy(guardando = false, codigoError = e.message)
+                    else -> actual.copy(guardando = false, error = mensajeDeError(e, "dar de alta al vendedor"))
+                }
+            )
         }
     }
 

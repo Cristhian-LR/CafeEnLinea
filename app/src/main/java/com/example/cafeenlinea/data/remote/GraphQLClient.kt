@@ -167,7 +167,9 @@ data class RegistroCafeteriaInput(
     val ubicacion: String,
     val escuelaId: String?,
     val nombreEscuela: String,
-    val ciudadEscuela: String?
+    val ciudadEscuela: String?,
+    /** Código que llegó al correo del dueño. */
+    val codigoVerificacion: String = ""
 )
 
 /** Datos para crear o editar un producto desde la pantalla del vendedor. */
@@ -676,7 +678,10 @@ object ApiClient {
     suspend fun registrarMiCafeteria(datos: RegistroCafeteriaInput): Sesion {
         token = null
         val input = mapOf(
-            "dueno" to mapOf("nombre" to datos.nombreDueno, "correo" to datos.correo, "password" to datos.password),
+            "dueno" to mapOf(
+                "nombre" to datos.nombreDueno, "correo" to datos.correo, "password" to datos.password,
+                "codigoVerificacion" to datos.codigoVerificacion
+            ),
             "nombreNegocio" to datos.nombreNegocio,
             "nombreCafeteria" to datos.nombreCafeteria,
             "ubicacion" to datos.ubicacion,
@@ -695,14 +700,23 @@ object ApiClient {
 
     suspend fun misVendedores(): List<Usuario> = ejecutar("misVendedores", Q_MIS_VENDEDORES)
 
-    suspend fun registrarVendedor(cafeteriaId: String, nombre: String, correo: String, password: String): Usuario =
+    /** El dueño da de alta a un vendedor con el código que le llegó al correo del vendedor. */
+    suspend fun registrarVendedor(cafeteriaId: String, nombre: String, correo: String, password: String, codigo: String): Usuario =
         ejecutar(
             "registrarVendedor", M_REGISTRAR_VENDEDOR,
             mapOf(
                 "cafeteriaId" to cafeteriaId,
-                "cuenta" to mapOf("nombre" to nombre, "correo" to correo, "password" to password)
+                "cuenta" to mapOf("nombre" to nombre, "correo" to correo, "password" to password, "codigoVerificacion" to codigo)
             )
         )
+
+    /** Igual que [solicitarCodigoRegistro], pero sin cerrar la sesión (el dueño da de alta a un vendedor). */
+    suspend fun solicitarCodigoVendedor(correo: String, nombre: String) {
+        ejecutar<Boolean>(
+            "solicitarCodigoRegistro", M_SOLICITAR_CODIGO_REGISTRO,
+            mapOf("correo" to correo, "nombre" to nombre), sesionRequerida = false
+        )
+    }
 
     /** Abre otra cafetería del negocio. La escuela va por [escuelaId] o por [nombreEscuela] (se crea si es nueva). */
     suspend fun registrarCafeteria(

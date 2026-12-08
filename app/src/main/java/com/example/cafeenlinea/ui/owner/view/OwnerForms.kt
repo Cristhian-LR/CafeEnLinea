@@ -1,5 +1,6 @@
 package com.example.cafeenlinea.ui.owner.view
 
+import com.example.cafeenlinea.ui.designsystem.CargaBoton
 import com.example.cafeenlinea.ui.designsystem.obligatorio
 
 import com.example.cafeenlinea.ui.designsystem.Formas
@@ -40,10 +41,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.common.components.CafeLoading
 import com.example.cafeenlinea.data.remote.CafeteriaNegocio
 import com.example.cafeenlinea.ui.auth.model.PASSWORD_MIN_LENGTH
 import com.example.cafeenlinea.ui.auth.view.AuthField
+import com.example.cafeenlinea.ui.auth.view.CodigoCorreoPaso
 import com.example.cafeenlinea.ui.auth.view.EscuelaField
 import com.example.cafeenlinea.ui.auth.view.authButtonColors
 import com.example.cafeenlinea.ui.auth.view.authFieldColors
@@ -59,16 +60,19 @@ internal fun VendedorFormSheet(
     cafeterias: List<CafeteriaNegocio>,
     onChange: ((VendedorForm) -> VendedorForm) -> Unit,
     onSave: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onReenviarCodigo: () -> Unit = {},
+    onEditarDatos: () -> Unit = {}
 ) {
-    val enabled = !form.guardando
+    // Mientras se espera el código del correo del vendedor, sus datos quedan fijos
+    val enabled = !form.guardando && !form.esperandoCodigo
     var passwordVisible by remember { mutableStateOf(false) }
     FormSheet(
         title = stringResource(R.string.owner_add_vendor),
         subtitle = stringResource(R.string.owner_vendor_note),
         guardando = form.guardando,
         error = form.error,
-        saveText = stringResource(R.string.owner_create_account),
+        saveText = stringResource(if (form.esperandoCodigo) R.string.owner_create_account else R.string.register_continue),
         onSave = onSave,
         onDismiss = onDismiss
     ) {
@@ -114,6 +118,20 @@ internal fun VendedorFormSheet(
             imeAction = ImeAction.Done,
             onDone = onSave
         )
+        // El código llega al correo del vendedor: él se lo dice al dueño para terminar el alta
+        if (form.esperandoCodigo) {
+            Spacer(Modifier.height(Espacio.s))
+            CodigoCorreoPaso(
+                textoEnviado = stringResource(R.string.owner_vendor_code_sent, form.correo.trim()),
+                codigo = form.codigo,
+                codigoError = form.codigoError,
+                cargando = form.guardando,
+                onCodigo = { v -> onChange { it.copy(codigo = v, codigoError = null) } },
+                onReenviar = onReenviarCodigo,
+                onEditarDatos = onEditarDatos,
+                onListo = onSave
+            )
+        }
     }
 }
 
@@ -204,7 +222,7 @@ private fun FormSheet(
                 colors = authButtonColors(),
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
-                if (guardando) CafeLoading(size = 28.dp) else Text(saveText, fontWeight = FontWeight.Medium)
+                if (guardando) CargaBoton() else Text(saveText, fontWeight = FontWeight.Medium)
             }
         }
     }

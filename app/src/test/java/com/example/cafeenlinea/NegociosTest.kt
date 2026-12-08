@@ -66,10 +66,12 @@ class NegociosTest {
     @Test fun `registrar la cafeteria manda la escuela del catalogo y guarda la sesion`() = runTest(dispatcher) {
         var enviado: RegistroCafeteriaInput? = null
         var guardada: Sesion? = null
+        var codigoA: String? = null
         val vm = BusinessRegisterViewModel(
             cargarEscuelas = { listOf(ulsa) },
             registrar = { enviado = it; Sesion("tok", 3600, usuarioJefe) },
-            guardarSesion = { guardada = it }
+            guardarSesion = { guardada = it },
+            solicitarCodigo = { correo, _ -> codigoA = correo }
         )
         advanceUntilIdle()
 
@@ -81,10 +83,19 @@ class NegociosTest {
         }
         vm.onEscuelaTextoChanged("universidad la salle")
         assertTrue(vm.uiState.value.isButtonEnabled)
+        // Primero se manda el código al correo del dueño; todavía no se registra nada
+        vm.register()
+        advanceUntilIdle()
+        assertEquals("lupe@x.mx", codigoA)
+        assertNull(enviado)
+        assertTrue(vm.uiState.value.esperandoCodigo)
+
+        vm.onCodigoChanged("123456")
         vm.register()
         advanceUntilIdle()
 
         val datos = enviado!!
+        assertEquals("123456", datos.codigoVerificacion)
         assertEquals("Tortas Lupe", datos.nombreNegocio)
         // Sin nombre de cafetería se usa el del negocio
         assertEquals("Tortas Lupe", datos.nombreCafeteria)
@@ -96,7 +107,7 @@ class NegociosTest {
 
     @Test fun `escuela nueva sin ciudad no se envia`() = runTest(dispatcher) {
         var llamadas = 0
-        val vm = BusinessRegisterViewModel({ listOf(ulsa) }, { llamadas++; Sesion("t", 1, usuarioJefe) }, {})
+        val vm = BusinessRegisterViewModel({ listOf(ulsa) }, { llamadas++; Sesion("t", 1, usuarioJefe) }, {}, { _, _ -> llamadas++ })
         advanceUntilIdle()
         vm.actualizar {
             it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto", confirmPassword = "secreto")
@@ -112,8 +123,10 @@ class NegociosTest {
     @Test fun `correo ya registrado se marca en el campo`() = runTest(dispatcher) {
         val vm = BusinessRegisterViewModel(
             { listOf(ulsa) },
-            { throw ApiException("Ya existe", "CORREO_DUPLICADO") },
-            {}
+            { Sesion("t", 1, usuarioJefe) },
+            {},
+            // El servidor avisa al pedir el código que el correo ya tiene cuenta
+            { _, _ -> throw ApiException("Ya existe", "CORREO_DUPLICADO") }
         )
         advanceUntilIdle()
         vm.actualizar {
@@ -133,10 +146,12 @@ class NegociosTest {
         val vendedores = mutableListOf<Usuario>()
         var fallarNegocio: Exception? = null
         var vendedorCreado: List<String>? = null
+        var codigoPedidoA: String? = null
         override suspend fun miNegocio(): Negocio { fallarNegocio?.let { throw it }; return negocio }
         override suspend fun vendedores() = vendedores.toList()
-        override suspend fun registrarVendedor(cafeteriaId: String, nombre: String, correo: String, password: String): Usuario {
-            vendedorCreado = listOf(cafeteriaId, nombre, correo, password)
+        override suspend fun solicitarCodigoVendedor(correo: String, nombre: String) { codigoPedidoA = correo }
+        override suspend fun registrarVendedor(cafeteriaId: String, nombre: String, correo: String, password: String, codigo: String): Usuario {
+            vendedorCreado = listOf(cafeteriaId, nombre, correo, password, codigo)
             return Usuario("v9", nombre, correo, escuelaId = "e1", cafeteriaId = cafeteriaId, rol = "VENDEDOR")
         }
         override suspend fun registrarCafeteria(nombre: String, ubicacion: String, escuelaId: String?, nombreEscuela: String, ciudadEscuela: String?) =
@@ -179,8 +194,16 @@ class NegociosTest {
         vm.actualizarVendedor { it.copy(password = "123456") }
         vm.guardarVendedor()
         advanceUntilIdle()
+        // Se mandó el código al correo del vendedor; falta escribirlo
+        assertEquals("beto@x.mx", repo.codigoPedidoA)
+        assertNull(repo.vendedorCreado)
+        assertTrue(vm.uiState.value.vendedorForm?.esperandoCodigo == true)
 
-        assertEquals(listOf("c1", "Beto", "beto@x.mx", "123456"), repo.vendedorCreado)
+        vm.actualizarVendedor { it.copy(codigo = "654321") }
+        vm.guardarVendedor()
+        advanceUntilIdle()
+
+        assertEquals(listOf("c1", "Beto", "beto@x.mx", "123456", "654321"), repo.vendedorCreado)
         assertNull(vm.uiState.value.vendedorForm)
         assertEquals(1, vm.uiState.value.vendedoresDe("c1").size)
     }
