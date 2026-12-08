@@ -359,6 +359,18 @@ object ApiClient {
         return sesion
     }
 
+    /**
+     * Despierta al servidor (Render gratis se duerme tras un rato sin uso). Se
+     * llama en la pantalla de arranque; cualquier error se ignora.
+     */
+    suspend fun despertarServidor() {
+        try {
+            service.ejecutar(GraphQLRequest("query { __typename }"))
+        } catch (e: Exception) {
+            // Sin internet o servidor caído: la app sigue y cada pantalla avisa si falla
+        }
+    }
+
     /** Manda al correo un código de 6 dígitos para cambiar la contraseña (no hace falta sesión). */
     suspend fun solicitarRecuperacionPassword(correo: String) {
         token = null

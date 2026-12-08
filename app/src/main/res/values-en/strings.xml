@@ -1,7 +1,7 @@
 <resources>
     <!-- General -->
-    <string name="app_display_name">Café en Línea</string>
-    <string name="cd_app_logo">Café en Línea logo</string>
+    <string name="app_display_name">Cafe Online</string>
+    <string name="cd_app_logo">Cafe Online logo</string>
     <string name="cd_back">Back</string>
     <string name="action_add">Add</string>
     <string name="action_retry">Retry</string>
@@ -37,7 +37,7 @@
     <string name="biometric_enable_subtitle">Confirm with your fingerprint or face</string>
     <string name="biometric_setting_label">Sign in with fingerprint or face</string>
     <string name="biometric_use_password">Use password</string>
-    <string name="biometric_lock_prompt_title">Sign in to Café en Línea</string>
+    <string name="biometric_lock_prompt_title">Sign in to Cafe Online</string>
     <string name="biometric_lock_prompt_subtitle">Use your fingerprint or face</string>
     <string name="biometric_lock_message">Confirm it\'s you to continue</string>
     <string name="biometric_lock_button">Use fingerprint or face</string>
@@ -48,7 +48,7 @@
     <string name="onboarding_start">Get started</string>
     <string name="cd_next">Next</string>
     <string name="onboarding_welcome_tag">Welcome</string>
-    <string name="onboarding_welcome_title">Welcome to Café en Línea</string>
+    <string name="onboarding_welcome_title">Welcome to Cafe Online</string>
     <string name="onboarding_welcome_description">Order your favorite food and snacks from anywhere on campus.</string>
     <string name="onboarding_orders_tag">Orders</string>
     <string name="onboarding_orders_title">Order from your phone</string>
@@ -75,7 +75,7 @@
     <string name="home_section_combos">Combos</string>
     <string name="home_section_extras">Extras</string>
     <string name="home_error_no_cafeteria">Your account has no cafeteria assigned.</string>
-    <string name="home_empty_no_cafeterias">Your school has no cafeterias on CafeEnLinea yet. They will show up here once one signs up.</string>
+    <string name="home_empty_no_cafeterias">Your school has no cafeterias on Cafe Online yet. They will show up here once one signs up.</string>
     <string name="home_empty_no_escuela">No cafeterias to show. Your account has no school or cafeteria assigned.</string>
     <string name="home_cafeteria_default_name">Cafeteria</string>
     <string name="home_menu_empty">This cafeteria has no products available right now.</string>
@@ -114,8 +114,8 @@
     <string name="profile_privacy">Privacy notice</string>
     <string name="profile_support_email">Email support</string>
     <string name="profile_support_whatsapp">WhatsApp support</string>
-    <string name="profile_support_email_subject">CafeEnLinea support</string>
-    <string name="profile_support_whatsapp_message">Hi, I need help with my CafeEnLinea order</string>
+    <string name="profile_support_email_subject">Cafe Online support</string>
+    <string name="profile_support_whatsapp_message">Hi, I need help with my Cafe Online order</string>
     <string name="profile_logout">Sign out</string>
     <string name="profile_error_upload">Couldn\'t upload the photo, try again</string>
     <string name="profile_error_gallery_permission">You need to allow gallery access to choose a photo</string>
@@ -123,9 +123,9 @@
     <string name="profile_error_no_email_app">No email app is installed</string>
     <string name="profile_error_no_whatsapp">WhatsApp isn\'t installed</string>
 
-    <string name="terms_body">Last updated: October 2026\n\n1. Use of the service\nCafeEnLinea lets you browse the cafeteria menu and build an order within the platform. Using the app means you accept these terms.\n\n2. Orders\nPrices shown may change without notice. Product availability depends on the cafeteria\'s inventory at the time the order is confirmed.\n\n3. User account\nYou are responsible for keeping your username and password confidential, and for all activity carried out from your account.\n\n4. Privacy\nThe information you provide (name, username) is used only to identify you within the app and manage your orders.\n\n5. Support\nFor questions, complaints or clarifications, you can contact us from the Support section in your profile.\n\n6. Changes to these terms\nThese terms may be updated periodically. We will notify you of relevant changes within the app.</string>
+    <string name="terms_body">Last updated: October 2026\n\n1. Use of the service\nCafe Online lets you browse the cafeteria menu and build an order within the platform. Using the app means you accept these terms.\n\n2. Orders\nPrices shown may change without notice. Product availability depends on the cafeteria\'s inventory at the time the order is confirmed.\n\n3. User account\nYou are responsible for keeping your username and password confidential, and for all activity carried out from your account.\n\n4. Privacy\nThe information you provide (name, username) is used only to identify you within the app and manage your orders.\n\n5. Support\nFor questions, complaints or clarifications, you can contact us from the Support section in your profile.\n\n6. Changes to these terms\nThese terms may be updated periodically. We will notify you of relevant changes within the app.</string>
 
-    <string name="privacy_body">Last updated: December 2026\n\n1. Data controller\nCafeEnLinea is an academic project. The team that develops it is responsible for the personal data collected in this app.\n\n2. Data we collect\n• Account: name, email, school and account type (student, vendor, owner or administrator). Your password is stored encrypted: nobody on the team can read it.\n• Profile photo, only if you upload one. It is stored on Cloudinary.\n• Orders: items, quantities, totals, notes for the kitchen, pickup time and code, and every status change.\n• Notifications: an identifier for your phone (Firebase Cloud Messaging token) to tell you how your orders are going.\n• Security: every sign-in, successful or failed, with date, email and IP address, to detect unauthorized access.\n\n3. What we use it for\nTo identify you, so the cafeteria can prepare and hand over your order, to notify you of its progress, and to build sales reports for cafeterias and your school. Reports are totals: they don\'t say who bought what.\n\n4. Who it is shared with\nThe cafeteria you order from sees your orders and their notes, but not your pickup code until you show it. The cloud services that run the app also process it (server and databases, Cloudinary for images and Firebase for notifications). We don\'t sell or rent your data.\n\n5. Storage and security\nOn your phone, your session is stored encrypted with the Android Keystore. If you turn on fingerprint or face unlock, your phone does the check: the app never receives your fingerprint. Order notifications are deleted after 7 days, and the notification identifier when you sign out or after 60 days unused.\n\n6. Your rights\nYou can see your orders, change your photo, turn off notifications in Android settings and sign out at any time. To access, correct, delete or object to the use of your data, write to us from the support section of your profile.\n\n7. Changes to this notice\nIf it changes, we\'ll publish it here with its new date.</string>
+    <string name="privacy_body">Last updated: December 2026\n\n1. Data controller\nCafe Online is an academic project. The team that develops it is responsible for the personal data collected in this app.\n\n2. Data we collect\n• Account: name, email, school and account type (student, vendor, owner or administrator). Your password is stored encrypted: nobody on the team can read it.\n• Profile photo, only if you upload one. It is stored on Cloudinary.\n• Orders: items, quantities, totals, notes for the kitchen, pickup time and code, and every status change.\n• Notifications: an identifier for your phone (Firebase Cloud Messaging token) to tell you how your orders are going.\n• Security: every sign-in, successful or failed, with date, email and IP address, to detect unauthorized access.\n\n3. What we use it for\nTo identify you, so the cafeteria can prepare and hand over your order, to notify you of its progress, and to build sales reports for cafeterias and your school. Reports are totals: they don\'t say who bought what.\n\n4. Who it is shared with\nThe cafeteria you order from sees your orders and their notes, but not your pickup code until you show it. The cloud services that run the app also process it (server and databases, Cloudinary for images and Firebase for notifications). We don\'t sell or rent your data.\n\n5. Storage and security\nOn your phone, your session is stored encrypted with the Android Keystore. If you turn on fingerprint or face unlock, your phone does the check: the app never receives your fingerprint. Order notifications are deleted after 7 days, and the notification identifier when you sign out or after 60 days unused.\n\n6. Your rights\nYou can see your orders, change your photo, turn off notifications in Android settings and sign out at any time. To access, correct, delete or object to the use of your data, write to us from the support section of your profile.\n\n7. Changes to this notice\nIf it changes, we\'ll publish it here with its new date.</string>
 
     <!-- Notifications -->
     <string name="notification_default_title">Café Express</string>
@@ -510,6 +510,30 @@
     <string name="register_continue">Continue</string>
     <string name="register_code_sent">We sent a code to %1$s to confirm it is yours. Enter it to create your account.</string>
     <string name="register_edit_data">Change my details</string>
+    <string name="owner_vendor_code_sent">We sent a code to %1$s. Ask the vendor to tell you the code to finish adding them.</string>
     <string name="register_school_pick_hint">Pick your school from the list. Only schools with cafeterias appear.</string>
-    <string name="register_error_school_pick">Pick your school from the list. If it is not there, it has no cafeterias on CafeEnLinea yet.</string>
+    <string name="register_error_school_pick">Pick your school from the list. If it is not there, it has no cafeterias on Cafe Online yet.</string>
+    <!-- Loading -->
+    <string name="carga_general">Loading…</string>
+    <string name="carga_cafeterias">Finding your school\'s cafeterias…</string>
+    <string name="carga_menu">Loading the menu…</string>
+    <string name="carga_pedidos">Loading your orders…</string>
+    <string name="carga_avisos">Loading your notifications…</string>
+    <string name="carga_servidor_lento">The server is waking up. The first time it can take up to a minute.</string>
+    <string name="carga_arranque">Getting Cafe Online ready…</string>
+    <!-- Add to cart -->
+    <string name="cart_added">Added to cart</string>
+    <!-- Product detail -->
+    <string name="product_close">Close</string>
+    <string name="product_customize_title">Customize your order</string>
+    <string name="product_customize_hint">Add whatever you like</string>
+    <string name="product_optional">Optional</string>
+    <string name="product_note_title">Notes for the kitchen</string>
+    <string name="product_note_placeholder">E.g. no onion, mild</string>
+    <string name="product_add">Add</string>
+    <string name="product_extra_selected">Added</string>
+    <string name="product_extra_not_selected">Not added</string>
+    <string name="product_quantity_a11y">Quantity: %1$d</string>
+    <string name="product_quantity_less">Remove one</string>
+    <string name="product_quantity_more">Add one</string>
 </resources>

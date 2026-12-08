@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Modo oscuro (Android 12+): solo el fondo azul noche del login; enseguida la
+        app muestra "Cafe Online" en letra caligrafica (ui/arranque).
+    -->
+    <style name="Theme.CafeEnLinea" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/arranque_fondo</item>
+        <item name="android:windowSplashScreenBackground">@color/arranque_fondo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/arranque_fondo</item>
+    </style>
+</resources>

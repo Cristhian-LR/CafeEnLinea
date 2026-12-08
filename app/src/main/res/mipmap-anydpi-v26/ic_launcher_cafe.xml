@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icono de la app: la taza con alas del logo sobre azul petróleo -->
+<!-- Icono de la app: la taza con alas del logo en blanco sobre negro -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_cafe_background" />
     <foreground android:drawable="@mipmap/ic_launcher_cafe_foreground" />

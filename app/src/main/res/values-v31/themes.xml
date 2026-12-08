@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Android 12 o superior: la pantalla de arranque del sistema queda solo con el
+        fondo del login (crema); enseguida la app muestra "Cafe Online" en letra
+        caligrafica con su barra de carga (ui/arranque). Modo oscuro: values-night-v31.
+    -->
+    <style name="Theme.CafeEnLinea" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/arranque_fondo</item>
+        <item name="android:windowSplashScreenBackground">@color/arranque_fondo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/arranque_fondo</item>
+    </style>
+</resources>
