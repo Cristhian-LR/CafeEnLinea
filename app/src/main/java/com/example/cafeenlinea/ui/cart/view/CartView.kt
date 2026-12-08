@@ -48,6 +48,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.cafeenlinea.common.components.CafeLoading
@@ -64,12 +71,14 @@ import com.example.cafeenlinea.R
  *
  * @param onCheckout Lo llama "Confirmar pedido". MainScreen le pasa
  *   [CartViewModel.confirmOrder] con el usuario y la cafetería de la sesión.
+ * @param onSeguirComprando Botón del carrito vacío: regresa al menú.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartView(
     cartViewModel: CartViewModel,
-    onCheckout: () -> Unit = {}
+    onCheckout: () -> Unit = {},
+    onSeguirComprando: () -> Unit = {}
 ) {
     val items by cartViewModel.items.collectAsState()
     val isSubmitting by cartViewModel.isSubmitting.collectAsState()
@@ -78,6 +87,21 @@ fun CartView(
     val notaGeneral by cartViewModel.notaGeneral.collectAsState()
     val estimacion by cartViewModel.estimacion.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val quitado by cartViewModel.quitado.collectAsState()
+
+    // Al quitar un producto se ofrece "Deshacer" (no se pierde por un toque accidental)
+    val textoQuitado = quitado?.let { stringResource(R.string.cart_item_removed, it.item.name) }
+    val textoDeshacer = stringResource(R.string.cart_undo)
+    LaunchedEffect(quitado) {
+        if (quitado == null || textoQuitado == null) return@LaunchedEffect
+        val resultado = snackbarHostState.showSnackbar(
+            message = textoQuitado,
+            actionLabel = textoDeshacer,
+            duration = SnackbarDuration.Short
+        )
+        if (resultado == SnackbarResult.ActionPerformed) cartViewModel.deshacerQuitar()
+        else cartViewModel.olvidarQuitado()
+    }
 
     // Hora de recogida: al abrir el carrito y cada vez que cambian los productos
     // (la espera junta varios toques seguidos de +/− en una sola consulta)
@@ -137,11 +161,7 @@ fun CartView(
                 .padding(innerPadding)
         ) {
             if (items.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.cart_empty),
-                    modifier = Modifier.align(Alignment.Center),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                CarritoVacio(onSeguirComprando, Modifier.align(Alignment.Center))
             } else {
                 LazyColumn(
                     contentPadding = PaddingValues(Espacio.l),
@@ -295,3 +315,46 @@ private fun PickupEstimate(estado: EstimacionUi) {
     }
 }
 
+
+/** Carrito vacío: dibujo, explicación y un botón para regresar al menú. */
+@Composable
+private fun CarritoVacio(onSeguirComprando: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.padding(horizontal = Espacio.xxl)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(120.dp)
+                .clip(CircleShape)
+                .background(colors.primaryContainer)
+        ) {
+            Icon(
+                Icons.Outlined.ShoppingCart,
+                contentDescription = null,
+                tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(56.dp)
+            )
+        }
+        Spacer(Modifier.height(Espacio.l))
+        Text(
+            stringResource(R.string.cart_empty),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.onBackground
+        )
+        Spacer(Modifier.height(Espacio.xs))
+        Text(
+            stringResource(R.string.cart_empty_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(Espacio.l))
+        BotonPrimario(onClick = onSeguirComprando, modifier = Modifier.height(50.dp)) {
+            Text(stringResource(R.string.cart_keep_shopping))
+        }
+    }
+}

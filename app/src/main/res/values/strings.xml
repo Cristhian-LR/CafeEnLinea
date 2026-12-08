@@ -96,6 +96,10 @@
     <string name="cart_total">Total</string>
     <string name="cart_confirm">Confirmar pedido</string>
     <string name="cart_empty">Tu carrito está vacío</string>
+    <string name="cart_empty_body">Agrega productos del menú para armar tu pedido.</string>
+    <string name="cart_keep_shopping">Seguir comprando</string>
+    <string name="cart_item_removed">Se quitó %1$s</string>
+    <string name="cart_undo">Deshacer</string>
     <string name="cart_item_note">Nota: %1$s</string>
     <string name="cart_replace_title">¿Empezar un carrito nuevo?</string>
     <string name="cart_replace_body">Tu carrito tiene productos de %1$s. Para pedir en %2$s hay que vaciarlo, porque cada pedido es de una sola cafetería.</string>

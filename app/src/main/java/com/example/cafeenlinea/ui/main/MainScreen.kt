@@ -43,6 +43,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.cafeenlinea.data.remote.ApiClient
 import com.example.cafeenlinea.ui.auth.data.SessionPreferences
 import com.example.cafeenlinea.ui.cart.view.CartView
+import com.example.cafeenlinea.ui.cart.data.CarritoPreferencias
 import com.example.cafeenlinea.ui.cart.viewmodel.CartViewModel
 import com.example.cafeenlinea.ui.home.view.CafeteriaHomeView
 import com.example.cafeenlinea.ui.orders.view.OrdersView
@@ -117,7 +118,12 @@ fun MainScreen(
     val context = LocalContext.current
     val session = remember { SessionPreferences(context) }
 
-    val cartViewModel: CartViewModel = viewModel()
+    // El carrito se guarda en el teléfono (uno por cuenta) para no perderlo al cerrar la app
+    val cartViewModel: CartViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer { CartViewModel(almacen = CarritoPreferencias(context, session.userId())) }
+        }
+    )
     val ordersViewModel: OrdersViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -218,6 +224,7 @@ fun MainScreen(
             composable(MainRoutes.CART) {
                 CartView(
                     cartViewModel = cartViewModel,
+                    onSeguirComprando = { innerNavController.navigateToTab(MainRoutes.HOME) },
                     onCheckout = {
                         // La cafetería sale del carrito: los alumnos no tienen una en su cuenta
                         cartViewModel.confirmOrder(session.userId())
