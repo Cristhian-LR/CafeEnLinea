@@ -60,7 +60,11 @@
     <string name="onboarding_pickup_description">Te avisamos en cuanto tu pedido esté listo para que solo pases a recogerlo.</string>
 
     <!-- Pestañas -->
-    <string name="tab_home">Home</string>
+    <string name="tab_home">Inicio</string>
+    <plurals name="tab_cart_badge_a11y">
+        <item quantity="one">%1$s, %2$d producto</item>
+        <item quantity="other">%1$s, %2$d productos</item>
+    </plurals>
     <string name="tab_cart">Carrito</string>
     <string name="tab_orders">Pedidos</string>
     <string name="tab_profile">Perfil</string>

@@ -8,9 +8,17 @@ import com.example.cafeenlinea.ui.designsystem.appNavigationBarItemColors
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -45,6 +53,7 @@ import com.example.cafeenlinea.fcm.TipoPush
 import com.example.cafeenlinea.ui.notifications.data.NotificationPreferences
 import com.example.cafeenlinea.ui.notifications.view.NotificationsView
 import com.example.cafeenlinea.ui.notifications.viewmodel.NotificationsViewModel
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.cafeenlinea.R
 import androidx.annotation.StringRes
@@ -58,14 +67,27 @@ private object MainRoutes {
     const val NOTIFICATIONS = "main_notifications"
 }
 
-private data class BottomTab(val route: String, @StringRes val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+/** Ícono relleno en la pestaña activa y de contorno en las demás. */
+private data class BottomTab(
+    val route: String,
+    @StringRes val label: Int,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val iconActivo: androidx.compose.ui.graphics.vector.ImageVector
+)
 
 private val bottomTabs = listOf(
-    BottomTab(MainRoutes.HOME, R.string.tab_home, Icons.Filled.Home),
-    BottomTab(MainRoutes.CART, R.string.tab_cart, Icons.Filled.ShoppingCart),
-    BottomTab(MainRoutes.ORDERS, R.string.tab_orders, Icons.AutoMirrored.Filled.ReceiptLong),
-    BottomTab(MainRoutes.PROFILE, R.string.tab_profile, Icons.Filled.Person)
+    BottomTab(MainRoutes.HOME, R.string.tab_home, Icons.Outlined.Home, Icons.Filled.Home),
+    BottomTab(MainRoutes.CART, R.string.tab_cart, Icons.Outlined.ShoppingCart, Icons.Filled.ShoppingCart),
+    BottomTab(MainRoutes.ORDERS, R.string.tab_orders, Icons.AutoMirrored.Outlined.ReceiptLong, Icons.AutoMirrored.Filled.ReceiptLong),
+    BottomTab(MainRoutes.PROFILE, R.string.tab_profile, Icons.Outlined.Person, Icons.Filled.Person)
 )
+
+/** Piezas en el carrito para el contador del tab (99+ si son muchas). */
+internal fun contadorCarrito(piezas: Int): String? = when {
+    piezas <= 0 -> null
+    piezas > 99 -> "99+"
+    else -> piezas.toString()
+}
 
 /** Cambia de tab conservando el estado de cada uno. */
 private fun NavHostController.navigateToTab(route: String) {
@@ -150,6 +172,9 @@ fun MainScreen(
         }
     }
 
+    val itemsCarrito by cartViewModel.items.collectAsState()
+    val piezasCarrito = itemsCarrito.sumOf { it.quantity }
+
     Scaffold(
         bottomBar = {
             AppNavigationBar {
@@ -159,11 +184,23 @@ fun MainScreen(
                 bottomTabs.forEach { tab ->
                     val label = stringResource(tab.label)
                     val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
+                    // El carrito muestra cuántas piezas lleva
+                    val contador = if (tab.route == MainRoutes.CART) contadorCarrito(piezasCarrito) else null
+                    val descripcion = if (contador != null) {
+                        pluralStringResource(R.plurals.tab_cart_badge_a11y, piezasCarrito, label, piezasCarrito)
+                    } else label
                     NavigationBarItem(
                         colors = appNavigationBarItemColors(),
                         selected = selected,
                         onClick = { innerNavController.navigateToTab(tab.route) },
-                        icon = { Icon(tab.icon, contentDescription = label) },
+                        icon = {
+                            BadgedBox(
+                                badge = { if (contador != null) Badge { Text(contador) } },
+                                modifier = Modifier.semantics { contentDescription = descripcion }
+                            ) {
+                                Icon(if (selected) tab.iconActivo else tab.icon, contentDescription = null)
+                            }
+                        },
                         label = { Text(label) }
                     )
                 }
