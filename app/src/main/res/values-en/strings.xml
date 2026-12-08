@@ -51,8 +51,8 @@
     <string name="onboarding_welcome_title">Welcome to Café en Línea</string>
     <string name="onboarding_welcome_description">Order your favorite food and snacks from anywhere on campus.</string>
     <string name="onboarding_orders_tag">Orders</string>
-    <string name="onboarding_orders_title">Order and pay from your phone</string>
-    <string name="onboarding_orders_description">Pick your favorite cafeteria, build your order and pay without leaving the app.</string>
+    <string name="onboarding_orders_title">Order from your phone</string>
+    <string name="onboarding_orders_description">Pick your favorite cafeteria, build your order and pick it up without waiting in line. You pay at pickup.</string>
     <string name="onboarding_pickup_tag">No lines</string>
     <string name="onboarding_pickup_title">Pick up without waiting in line</string>
     <string name="onboarding_pickup_description">We\'ll let you know as soon as your order is ready so you just stop by to pick it up.</string>
@@ -60,6 +60,7 @@
     <!-- Tabs -->
     <string name="tab_home">Home</string>
     <string name="tab_cart">Cart</string>
+    <string name="tab_orders">Orders</string>
     <string name="tab_profile">Profile</string>
 
     <!-- Home / menu -->

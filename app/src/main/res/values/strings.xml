@@ -53,8 +53,8 @@
     <string name="onboarding_welcome_title">Bienvenido a Café en Línea</string>
     <string name="onboarding_welcome_description">Ordena tu comida y snacks favoritos desde cualquier punto del campus.</string>
     <string name="onboarding_orders_tag">Pedidos</string>
-    <string name="onboarding_orders_title">Ordena y paga desde tu celular</string>
-    <string name="onboarding_orders_description">Elige tu cafetería favorita, arma tu pedido y paga sin salir de la app.</string>
+    <string name="onboarding_orders_title">Pide desde tu celular</string>
+    <string name="onboarding_orders_description">Elige tu cafetería favorita, arma tu pedido y pásalo a recoger sin hacer fila. Pagas al recogerlo.</string>
     <string name="onboarding_pickup_tag">Sin filas</string>
     <string name="onboarding_pickup_title">Recoge sin hacer fila</string>
     <string name="onboarding_pickup_description">Te avisamos en cuanto tu pedido esté listo para que solo pases a recogerlo.</string>
