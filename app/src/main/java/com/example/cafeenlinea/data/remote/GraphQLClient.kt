@@ -69,7 +69,12 @@ data class Producto(
      * Solo en productos normales: ids de los extras que se le pueden agregar. Vacía = los
      * de su categoría. Puede llegar null si el servidor todavía no tiene el campo.
      */
-    val extras: List<String>? = null
+    val extras: List<String>? = null,
+    /**
+     * Ya está listo para entregar (aguas, refrescos): no suma minutos al pedido.
+     * Puede llegar null si el servidor todavía no tiene el campo.
+     */
+    val sinPreparacion: Boolean? = null
 )
 data class ItemPedido(val nombreProducto: String, val cantidad: Int, val precioUnitario: Dinero? = null)
 data class Pedido(
@@ -179,6 +184,8 @@ data class ProductoInput(
     val aplicaA: List<String> = emptyList(),
     /** Solo en productos normales: ids de los extras que se le pueden agregar. */
     val extras: List<String> = emptyList(),
+    /** Ya está listo para entregar: no pasa por la cocina. */
+    val sinPreparacion: Boolean = false,
     val imagenUrl: String?,
     /** Solo al crear: el servidor exige inventario inicial. */
     val stockInicial: Int,
@@ -242,6 +249,11 @@ private const val Q_MIS_NOTIFICACIONES = "query(\$limite: Int) { misNotificacion
 private const val M_REGISTRAR_DISPOSITIVO = "mutation(\$token: String!) { registrarDispositivo(token: \$token) }"
 private const val M_QUITAR_DISPOSITIVO = "mutation(\$token: String!) { quitarDispositivo(token: \$token) }"
 private const val M_SOLICITAR_FIRMA = "mutation(\$tipo: TipoRecursoImagen!, \$cafeteriaId: ID) { solicitarFirmaSubida(tipo: \$tipo, cafeteriaId: \$cafeteriaId) { signature timestamp apiKey cloudName folder uploadPreset } }"
+// ---- Cuenta: recuperar y cambiar contraseña, cambiar nombre ----
+private const val M_SOLICITAR_RECUPERACION = "mutation(\$correo: String!) { solicitarRecuperacionPassword(correo: \$correo) }"
+private const val M_RESTABLECER_PASSWORD = "mutation(\$correo: String!, \$codigo: String!, \$nuevaPassword: String!) { restablecerPassword(correo: \$correo, codigo: \$codigo, nuevaPassword: \$nuevaPassword) }"
+private const val M_CAMBIAR_PASSWORD = "mutation(\$actual: String!, \$nueva: String!) { cambiarPassword(actual: \$actual, nueva: \$nueva) }"
+private const val M_ACTUALIZAR_MI_NOMBRE = "mutation(\$nombre: String!) { actualizarMiNombre(nombre: \$nombre) { id nombre correo cafeteriaId fotoPerfilUrl } }"
 private const val M_ACTUALIZAR_FOTO_PERFIL = "mutation(\$fotoUrl: String!) { actualizarFotoPerfil(fotoUrl: \$fotoUrl) { id nombre correo cafeteriaId fotoPerfilUrl } }"
 
 // ---- Vendedor ----
@@ -254,10 +266,12 @@ private fun mRegistrarProducto(campos: String, opcionales: Set<String>): String 
     val variable = buildString {
         if ("aplicaA" in opcionales) append(", \$aplicaA: [String!]")
         if ("extras" in opcionales) append(", \$extras: [ID!]")
+        if ("sinPreparacion" in opcionales) append(", \$sinPreparacion: Boolean")
     }
     val argumento = buildString {
         if ("aplicaA" in opcionales) append(", aplicaA: \$aplicaA")
         if ("extras" in opcionales) append(", extras: \$extras")
+        if ("sinPreparacion" in opcionales) append(", sinPreparacion: \$sinPreparacion")
     }
     return "mutation(\$nombre: String!, \$precio: DineroInput!, \$inventario: InventarioInput!, \$cafeteriaId: ID!, \$descripcion: String, \$categoria: String, \$imagenUrl: String, \$destacado: Boolean, \$etiqueta: String, \$tiempoPreparacionMin: Int$variable) { registrarProducto(nombre: \$nombre, precio: \$precio, inventario: \$inventario, cafeteriaId: \$cafeteriaId, descripcion: \$descripcion, categoria: \$categoria, imagenUrl: \$imagenUrl, destacado: \$destacado, etiqueta: \$etiqueta, tiempoPreparacionMin: \$tiempoPreparacionMin$argumento) { $campos } }"
 }
@@ -341,6 +355,30 @@ object ApiClient {
         token = sesion.token
         return sesion
     }
+
+    /** Manda al correo un código de 6 dígitos para cambiar la contraseña (no hace falta sesión). */
+    suspend fun solicitarRecuperacionPassword(correo: String) {
+        token = null
+        ejecutar<Boolean>("solicitarRecuperacionPassword", M_SOLICITAR_RECUPERACION, mapOf("correo" to correo), sesionRequerida = false)
+    }
+
+    /** Cambia la contraseña con el código del correo; el servidor cierra las sesiones abiertas. */
+    suspend fun restablecerPassword(correo: String, codigo: String, nuevaPassword: String) {
+        token = null
+        ejecutar<Boolean>(
+            "restablecerPassword", M_RESTABLECER_PASSWORD,
+            mapOf("correo" to correo, "codigo" to codigo, "nuevaPassword" to nuevaPassword),
+            sesionRequerida = false
+        )
+    }
+
+    /** Con sesión: cambia la contraseña pidiendo la actual. Las demás sesiones se cierran. */
+    suspend fun cambiarPassword(actual: String, nueva: String) {
+        ejecutar<Boolean>("cambiarPassword", M_CAMBIAR_PASSWORD, mapOf("actual" to actual, "nueva" to nueva))
+    }
+
+    suspend fun actualizarMiNombre(nombre: String): Usuario =
+        ejecutar("actualizarMiNombre", M_ACTUALIZAR_MI_NOMBRE, mapOf("nombre" to nombre))
 
     /**
      * Crea la cuenta y deja la sesion iniciada (el servidor responde igual que en login).
@@ -675,13 +713,13 @@ object ApiClient {
         )
 
     // -------------------------------------------------------------------
-    // Compatibilidad: aplicaA (en qué categorías se ofrece un extra) y extras (los
-    // extras de cada producto) son campos nuevos. Si el servidor desplegado todavía
+    // Compatibilidad: aplicaA (en qué categorías se ofrece un extra), extras (los
+    // extras de cada producto) y sinPreparacion (productos ya listos) son campos nuevos. Si el servidor desplegado todavía
     // no conoce uno, la consulta se repite sin él y ya no se vuelve a pedir mientras
     // la app siga abierta.
     // -------------------------------------------------------------------
 
-    private val CAMPOS_OPCIONALES = setOf("aplicaA", "extras")
+    private val CAMPOS_OPCIONALES = setOf("aplicaA", "extras", "sinPreparacion")
 
     @Volatile
     private var noSoportados: Set<String> = emptySet()
@@ -693,6 +731,7 @@ object ApiClient {
     private fun opcionales(soportados: Set<String>, datos: ProductoInput): Map<String, Any?> = buildMap {
         if ("aplicaA" in soportados) put("aplicaA", datos.aplicaA)
         if ("extras" in soportados) put("extras", datos.extras)
+        if ("sinPreparacion" in soportados) put("sinPreparacion", datos.sinPreparacion)
     }
 
     private suspend inline fun <T> conOpcionales(llamada: (Set<String>) -> T): T {
@@ -712,6 +751,14 @@ object ApiClient {
     // Envia la consulta y traduce los fallos a excepciones claras para la UI
     // -------------------------------------------------------------------
 
+    /** La sesión ya no sirve: se olvida el token y la app regresa al login. */
+    private fun sesionVencida(): Nothing {
+        val teniaSesion = token != null
+        token = null
+        if (teniaSesion) SesionEvents.avisarExpirada()
+        throw SesionExpiradaException()
+    }
+
     private suspend inline fun <reified T> ejecutar(
         campo: String,
         query: String,
@@ -725,8 +772,7 @@ object ApiClient {
         }
 
         if (respuesta.code() == 401 && sesionRequerida) {
-            token = null
-            throw SesionExpiradaException()
+            sesionVencida()
         }
 
         val cuerpo: JsonObject? = respuesta.body() ?: respuesta.errorBody()?.string()?.let {
@@ -738,6 +784,8 @@ object ApiClient {
             val primero = errores[0].asJsonObject
             val mensaje = primero.get("message")?.asString
             val codigo = primero.getAsJsonObject("extensions")?.get("code")?.asString
+            // El servidor puede rechazar la sesión dentro del cuerpo (código UNAUTHENTICATED)
+            if (codigo == "UNAUTHENTICATED" && sesionRequerida && token != null) sesionVencida()
             throw ApiException(mensaje ?: "Error del servidor", codigo)
         }
         if (!respuesta.isSuccessful || cuerpo == null) {

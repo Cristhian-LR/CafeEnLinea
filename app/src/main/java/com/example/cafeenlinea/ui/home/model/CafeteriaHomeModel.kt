@@ -145,6 +145,8 @@ data class CafeteriaListItemUiState(
 /** Estado de la pantalla Home con multiples cafeterias desplegables. */
 data class HomeScreenUiState(
     val isLoading: Boolean = false,
+    /** Deslizar hacia abajo: se vuelven a pedir los menús abiertos (precios, stock, agotados). */
+    val isRefreshing: Boolean = false,
     val error: String? = null,
     /** Mensaje informativo cuando no hay cafeterias que mostrar (no es error de sesion). */
     val emptyMessage: String? = null,

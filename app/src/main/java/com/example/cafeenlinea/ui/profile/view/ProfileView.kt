@@ -15,6 +15,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Lock
 import com.example.cafeenlinea.ui.reports.view.ReportsView
 import com.example.cafeenlinea.ui.reports.viewmodel.ReportsViewModel
 import com.example.cafeenlinea.ui.auth.viewmodel.LogoutViewModel
@@ -66,6 +68,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.material3.IconButton
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -145,7 +148,25 @@ private fun ProfileMainContent(
     val sessionPreferences = remember { SessionPreferences(context) }
     // Cierra la sesión también en el servidor y quita el token de push de este teléfono
     val logoutViewModel: LogoutViewModel = viewModel()
-    val username = sessionPreferences.username() ?: stringResource(R.string.profile_default_username)
+    val nombrePorDefecto = stringResource(R.string.profile_default_username)
+    var username by remember { mutableStateOf(sessionPreferences.username() ?: nombrePorDefecto) }
+    var editandoNombre by remember { mutableStateOf(false) }
+    var cambiandoPassword by remember { mutableStateOf(false) }
+
+    if (editandoNombre) {
+        EditarNombreDialog(
+            nombreActual = sessionPreferences.username().orEmpty(),
+            onDismiss = { editandoNombre = false },
+            onGuardado = { nuevo ->
+                sessionPreferences.saveUsername(nuevo)
+                username = nuevo
+                editandoNombre = false
+            }
+        )
+    }
+    if (cambiandoPassword) {
+        CambiarPasswordDialog(onDismiss = { cambiandoPassword = false })
+    }
     val coroutineScope = rememberCoroutineScope()
 
     // Ahora guarda una URL de Cloudinary, no una ruta local.
@@ -343,11 +364,21 @@ private fun ProfileMainContent(
                 }
             }
 
-            Text(
-                text = username,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+            // Nombre con lápiz para editarlo
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = username,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                IconButton(onClick = { editandoNombre = true }) {
+                    Icon(
+                        Icons.Filled.Edit,
+                        contentDescription = stringResource(R.string.account_edit_name),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
             // Tipo de cuenta, para saber con qué cuenta se entró (alumno, vendedor, administrador...)
             etiquetaDeRol(sessionPreferences.rol())?.let { rol ->
                 Text(
@@ -381,6 +412,12 @@ private fun ProfileMainContent(
                 icon = Icons.Filled.PrivacyTip,
                 label = stringResource(R.string.profile_privacy),
                 onClick = onNavigateToPrivacy
+            )
+
+            ProfileOptionRow(
+                icon = Icons.Filled.Lock,
+                label = stringResource(R.string.account_change_password),
+                onClick = { cambiandoPassword = true }
             )
 
             BiometricSettingRow()

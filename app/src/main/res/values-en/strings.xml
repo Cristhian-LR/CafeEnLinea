@@ -51,8 +51,8 @@
     <string name="onboarding_welcome_title">Welcome to Café en Línea</string>
     <string name="onboarding_welcome_description">Order your favorite food and snacks from anywhere on campus.</string>
     <string name="onboarding_orders_tag">Orders</string>
-    <string name="onboarding_orders_title">Order and pay from your phone</string>
-    <string name="onboarding_orders_description">Pick your favorite cafeteria, build your order and pay without leaving the app.</string>
+    <string name="onboarding_orders_title">Order from your phone</string>
+    <string name="onboarding_orders_description">Pick your favorite cafeteria, build your order and pick it up without waiting in line. You pay at pickup.</string>
     <string name="onboarding_pickup_tag">No lines</string>
     <string name="onboarding_pickup_title">Pick up without waiting in line</string>
     <string name="onboarding_pickup_description">We\'ll let you know as soon as your order is ready so you just stop by to pick it up.</string>
@@ -60,6 +60,7 @@
     <!-- Tabs -->
     <string name="tab_home">Home</string>
     <string name="tab_cart">Cart</string>
+    <string name="tab_orders">Orders</string>
     <string name="tab_profile">Profile</string>
 
     <!-- Home / menu -->
@@ -73,7 +74,8 @@
     <string name="home_empty_no_escuela">No cafeterias to show. Your account has no school or cafeteria assigned.</string>
     <string name="home_cafeteria_default_name">Cafeteria</string>
     <string name="home_menu_empty">This cafeteria has no products available right now.</string>
-    <string name="home_error_session_expired">Your session expired. Sign out from Profile and sign in again.</string>
+    <string name="home_error_session_expired">Your session expired. Please sign in again.</string>
+    <string name="session_expired_toast">Your session expired. Please sign in again.</string>
     <string name="home_error_load">Couldn\'t load the menu. Try again.</string>
     <string name="home_error_refresh">Couldn\'t refresh. Try again.</string>
 
@@ -212,6 +214,8 @@
     <string name="vendor_form_reorder">Warn me when this many are left</string>
     <string name="vendor_form_stock_note">Stock is changed from Inventory.</string>
     <string name="vendor_form_featured">Feature on the menu</string>
+    <string name="vendor_form_ready">Ready to hand over</string>
+    <string name="vendor_form_ready_hint">Water, sodas, chips… Adds no time to the order.</string>
     <string name="vendor_form_tag">Short tag (optional)</string>
     <string name="vendor_form_tag_hint">E.g. New, Vegan</string>
     <string name="vendor_form_photo_add">Add photo</string>
@@ -466,4 +470,27 @@
     <string name="orders_pending_estimate">Ready about %1$d min after the cafeteria accepts your order</string>
     <string name="cart_pickup_starts">The time starts when the cafeteria accepts your order.</string>
     <string name="vendor_form_time_owner_only">Only the cafeteria owner can change the time.</string>
+    <!-- Account: recover and change password, change name -->
+    <string name="forgot_link">Forgot your password?</string>
+    <string name="forgot_title">Recover password</string>
+    <string name="forgot_subtitle_email">Enter your account email and we\'ll send you a 6-digit code.</string>
+    <string name="forgot_subtitle_code">We sent a code to %1$s. Enter it along with your new password.</string>
+    <string name="forgot_code_label">6-digit code</string>
+    <string name="forgot_send_code">Send code</string>
+    <string name="forgot_save">Change password</string>
+    <string name="forgot_spam_hint">Didn\'t get it? Check your spam folder. The code expires in 15 minutes.</string>
+    <string name="forgot_resend">Resend code</string>
+    <string name="forgot_change_email">Use another email</string>
+    <string name="forgot_done_toast">Done. Sign in with your new password.</string>
+    <string name="forgot_error_code">Enter the 6 digits of the code</string>
+    <string name="account_change_password">Change password</string>
+    <string name="account_current_password">Current password</string>
+    <string name="account_new_password">New password</string>
+    <string name="account_error_current_required">Enter your current password</string>
+    <string name="account_error_same_password">The new password must be different from the current one</string>
+    <string name="account_password_changed">Password changed. You were signed out on your other devices.</string>
+    <string name="account_edit_name">Edit name</string>
+    <string name="account_name_label">Name</string>
+    <string name="account_name_saved">Name updated</string>
+    <string name="account_error_name_long">The name can\'t be longer than %1$d characters</string>
 </resources>

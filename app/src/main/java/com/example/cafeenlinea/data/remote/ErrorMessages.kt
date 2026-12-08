@@ -5,7 +5,7 @@ fun mensajeDeError(e: Exception, accion: String): String = when (e) {
     is SinConexionException ->
         "No se pudo conectar. Si el servidor estaba iniciando, vuelve a intentar."
     is SesionExpiradaException ->
-        "Tu sesión expiró. Cierra sesión desde Perfil e inicia de nuevo."
+        "Tu sesión expiró. Inicia sesión de nuevo."
     is ApiException -> when (e.codigo) {
         "TOO_MANY_REQUESTS" -> e.message ?: "Has superado el límite de intentos. Espera unos momentos e intenta de nuevo."
         "FORBIDDEN" -> e.message ?: "No tienes permisos para realizar esta acción."

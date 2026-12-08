@@ -1,6 +1,7 @@
 package com.example.cafeenlinea.ui.owner.view
 
 import com.example.cafeenlinea.ui.designsystem.Formas
+import com.example.cafeenlinea.ui.designsystem.estado
 
 import com.example.cafeenlinea.ui.designsystem.Espacio
 
@@ -223,20 +224,20 @@ private fun EstadoCard(estado: String) {
     }
     Surface(
         shape = Formas.grande,
-        color = if (estado == EstadoNegocio.EN_REVISION) colors.tertiaryContainer else colors.primaryContainer,
+        color = if (estado == EstadoNegocio.EN_REVISION) MaterialTheme.estado.advertenciaContenedor else colors.primaryContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(Espacio.l)) {
             Text(
                 stringResource(titulo),
                 fontWeight = FontWeight.SemiBold,
-                color = if (estado == EstadoNegocio.EN_REVISION) colors.onTertiaryContainer else colors.onPrimaryContainer
+                color = if (estado == EstadoNegocio.EN_REVISION) MaterialTheme.estado.onAdvertenciaContenedor else colors.onPrimaryContainer
             )
             Spacer(Modifier.height(Espacio.xs))
             Text(
                 stringResource(cuerpo),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (estado == EstadoNegocio.EN_REVISION) colors.onTertiaryContainer else colors.onPrimaryContainer
+                color = if (estado == EstadoNegocio.EN_REVISION) MaterialTheme.estado.onAdvertenciaContenedor else colors.onPrimaryContainer
             )
         }
     }

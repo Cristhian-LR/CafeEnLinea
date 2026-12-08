@@ -19,11 +19,15 @@ import com.example.cafeenlinea.ui.auth.biometric.BiometricOfferDialog
 import com.example.cafeenlinea.ui.auth.biometric.canUseBiometrics
 import com.example.cafeenlinea.ui.auth.data.SessionPreferences
 import com.example.cafeenlinea.ui.auth.view.LoginScreenView
+import com.example.cafeenlinea.ui.auth.view.ForgotPasswordScreen
 import com.example.cafeenlinea.ui.main.MainScreen
 import com.example.cafeenlinea.ui.onboarding.data.OnboardingPreferences
 import com.example.cafeenlinea.ui.onboarding.view.OnboardingView
 import com.example.cafeenlinea.ui.auth.view.RegisterScreenView
 import com.example.cafeenlinea.data.remote.ApiClient
+import com.example.cafeenlinea.data.remote.SesionEvents
+import android.widget.Toast
+import com.example.cafeenlinea.R
 import com.example.cafeenlinea.ui.admin.AdminScreen
 import com.example.cafeenlinea.fcm.PushTokenManager
 import com.example.cafeenlinea.ui.auth.view.BusinessRegisterScreenView
@@ -38,6 +42,7 @@ object NavRoutes {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val REGISTER_BUSINESS = "register_business"
+    const val FORGOT_PASSWORD = "forgot_password"
     const val BIOMETRIC_LOCK = "biometric_lock"
     const val HOME = "home"
 }
@@ -49,6 +54,19 @@ fun AppNavHost(
     val context = LocalContext.current
     val onboardingPreferences = remember { OnboardingPreferences(context) }
     val sessionPreferences = remember { SessionPreferences(context) }
+
+    // Si el servidor ya no acepta la sesión (venció o se cerró al cambiar la
+    // contraseña), se borra del teléfono y se regresa al login con un aviso.
+    LaunchedEffect(Unit) {
+        SesionEvents.expirada.collect {
+            if (navController.currentDestination?.route == NavRoutes.LOGIN) return@collect
+            sessionPreferences.clearSession()
+            Toast.makeText(context, R.string.session_expired_toast, Toast.LENGTH_LONG).show()
+            navController.navigate(NavRoutes.LOGIN) {
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
+        }
+    }
 
 
     // El candado solo aplica si hay sesión, el usuario lo activó y el teléfono
@@ -106,9 +124,20 @@ fun AppNavHost(
             AfterAuthentication(sessionPreferences, onDone = goHome) { onAuthenticated ->
                 LoginScreenView(
                     onLoginSuccess = onAuthenticated,
-                    onNavigateToRegister = { navController.navigate(NavRoutes.REGISTER) }
+                    onNavigateToRegister = { navController.navigate(NavRoutes.REGISTER) },
+                    onForgotPassword = { navController.navigate(NavRoutes.FORGOT_PASSWORD) }
                 )
             }
+        }
+
+        composable(NavRoutes.FORGOT_PASSWORD) {
+            ForgotPasswordScreen(
+                onBack = { navController.popBackStack() },
+                onDone = {
+                    Toast.makeText(context, R.string.forgot_done_toast, Toast.LENGTH_LONG).show()
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable(NavRoutes.REGISTER) {

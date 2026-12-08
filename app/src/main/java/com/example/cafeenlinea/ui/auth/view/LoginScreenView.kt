@@ -9,7 +9,9 @@ import com.example.cafeenlinea.ui.designsystem.BotonTexto
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -68,6 +69,7 @@ internal val PasswordDotSpacing = (-1).sp
 fun LoginScreenView(
     onLoginSuccess: () -> Unit,
     onNavigateToRegister: () -> Unit,
+    onForgotPassword: () -> Unit = {},
     viewModel: LoginViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -86,14 +88,15 @@ fun LoginScreenView(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.background)
-            // C01: Tocar fuera quita foco y oculta teclado
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { focusManager.clearFocus() })
-            }
+        // C01: tocar fuera cierra el teclado (lo hace la raíz de la app, ver MainActivity)
     ) {
+        // Con el teclado abierto la pantalla se recorre: la contraseña y el botón
+        // quedan a la vista (imePadding + scroll; centrado si cabe todo)
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = Espacio.xxl),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -211,6 +214,15 @@ fun LoginScreenView(
                     .fillMaxWidth()
                     .focusRequester(passwordFocusRequester)
             )
+
+            // ¿Olvidaste tu contraseña? (manda un código al correo)
+            BotonTexto(
+                onClick = onForgotPassword,
+                enabled = !uiState.isLoading,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(stringResource(R.string.forgot_link), style = MaterialTheme.typography.bodyMedium)
+            }
 
             // Mensaje de error general o temporizador de bloqueo
             if (uiState.error != null) {

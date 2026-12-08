@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
  *
  * @param text Texto del badge. Si viene vacío, no dibuja nada.
  * @param highlighted true para el color primario (precio), false para el
- *   verde de acento (etiqueta informativa).
+ *   petróleo claro (etiqueta informativa).
  */
 @Composable
 fun CafeteriaBadge(

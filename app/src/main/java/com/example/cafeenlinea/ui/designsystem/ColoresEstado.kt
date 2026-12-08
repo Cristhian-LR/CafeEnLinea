@@ -32,7 +32,7 @@ val ColoresEstadoClaro = ColoresEstado(
     advertencia = Color(0xFF9A5B00),
     onAdvertencia = Color.White,
     advertenciaContenedor = Color(0xFFFFE8C2),
-    onAdvertenciaContenedor = Color(0xFF3D2500)
+    onAdvertenciaContenedor = Color(0xFF14232B) // tinta, no café
 )
 
 val ColoresEstadoOscuro = ColoresEstado(

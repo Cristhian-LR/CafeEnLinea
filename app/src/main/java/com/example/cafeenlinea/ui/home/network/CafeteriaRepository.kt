@@ -86,7 +86,7 @@ internal fun construirMenu(nombreCafeteria: String, productos: List<Producto>): 
                 image = p.imagenUrl.orEmpty(),
                 productId = p.id,
                 section = p.categoria.trim().ifEmpty { "Menú" },
-                prepMin = p.tiempoPreparacionMin,
+                prepMin = minutosVisibles(p),
                 extrasIds = p.extras.orEmpty()
             )
         }
@@ -108,7 +108,7 @@ internal fun construirMenu(nombreCafeteria: String, productos: List<Producto>): 
                         priceText = precioTexto(p.precio),
                         image = p.imagenUrl.orEmpty(),
                         productId = p.id,
-                        prepMin = p.tiempoPreparacionMin,
+                        prepMin = minutosVisibles(p),
                         extrasIds = p.extras.orEmpty()
                     )
                 }
@@ -124,6 +124,9 @@ internal fun construirMenu(nombreCafeteria: String, productos: List<Producto>): 
         extras = extras
     )
 }
+
+/** Minutos que se muestran en el menú: 0 (no se muestra) si el producto ya está listo. */
+internal fun minutosVisibles(p: Producto): Int = if (p.sinPreparacion == true) 0 else p.tiempoPreparacionMin
 
 private fun precioTexto(d: Dinero): String =
     if (d.moneda == "MXN") String.format(Locale.US, "\$%.2f", d.monto)

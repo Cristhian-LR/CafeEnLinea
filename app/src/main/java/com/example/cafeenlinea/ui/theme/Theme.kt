@@ -85,8 +85,10 @@ private val SoftLightColorScheme = lightColorScheme(
     onSecondaryContainer = Color.White,
     tertiary = Mandarina,               // acento (listo, código, promociones)
     onTertiary = Color.White,
-    tertiaryContainer = MandarinaClara,
-    onTertiaryContainer = MandarinaProfunda,
+    // Etiquetas, promoción y pastillas de estado: petróleo claro (el durazno con
+    // texto café se veía apagado)
+    tertiaryContainer = PetroleoClaro,
+    onTertiaryContainer = PetroleoProfundo,
     error = Rojo,
     onError = Color.White,
     background = Papel,
@@ -116,9 +118,9 @@ private val SoftDarkColorScheme = darkColorScheme(
     secondaryContainer = NieblaNoche,   // chips seleccionados y botón activo de la barra
     onSecondaryContainer = Tinta,
     tertiary = MandarinaNoche,
-    onTertiary = MandarinaProfunda,
-    tertiaryContainer = Color(0xFF6B2F0B),
-    onTertiaryContainer = Color(0xFFFFDCC8),
+    onTertiary = Noche,                 // texto sobre mandarina: azul noche, no café
+    tertiaryContainer = Color(0xFF0B4C59),
+    onTertiaryContainer = Color(0xFFBCEAF2),
     error = RojoNoche,
     onError = Color(0xFF690005),
     background = Noche,

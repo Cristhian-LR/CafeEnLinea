@@ -54,6 +54,11 @@ class SessionPreferences(context: Context) {
     fun refreshToken(): String? = appPreferences.getString(KEY_REFRESH)?.let(TokenCipher::decrypt)
 
     fun username(): String? = appPreferences.getString(KEY_USERNAME)
+
+    /** Después de cambiar el nombre en el Perfil. */
+    fun saveUsername(nombre: String) {
+        appPreferences.putString(KEY_USERNAME, nombre)
+    }
     fun userId(): String? = appPreferences.getString(KEY_USER_ID)
     fun escuelaId(): String? = appPreferences.getString(KEY_ESCUELA_ID)
     fun cafeteriaId(): String? = appPreferences.getString(KEY_CAFETERIA_ID)
