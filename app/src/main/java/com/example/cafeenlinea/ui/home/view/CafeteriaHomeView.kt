@@ -451,7 +451,29 @@ private fun CafeteriaMenuContent(
                 contentPadding = PaddingValues(horizontal = Espacio.l),
                 horizontalArrangement = Arrangement.spacedBy(Espacio.l)
             ) {
-                items(menu.combos) { ComboCard(it, onAdd = onAddToCart) }
+                items(menu.combos) { combo ->
+                    ComboCard(
+                        combo = combo,
+                        onAdd = onAddToCart,
+                        // Tocar el combo abre su detalle, igual que un producto
+                        onClick = {
+                            onSelectProduct(
+                                DetailTarget(
+                                    cartId = "combo_${combo.id}",
+                                    name = combo.name,
+                                    description = combo.includes,
+                                    badge = "",
+                                    sectionNote = menu.combosNote,
+                                    price = combo.price,
+                                    priceText = combo.priceText,
+                                    image = combo.image,
+                                    productId = combo.productId
+                                ),
+                                extrasDeMenu.paraProducto(emptyList(), "Combos")
+                            )
+                        }
+                    )
+                }
             }
             if (menu.combosNote.isNotBlank()) {
                 Text(
