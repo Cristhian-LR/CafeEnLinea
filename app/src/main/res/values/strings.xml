@@ -547,5 +547,7 @@
     <string name="verify_button_business">Verificar y enviar solicitud</string>
     <string name="register_step">Paso %1$d de %2$d</string>
     <string name="legal_accept">Al continuar, aceptas los %1$s y el %2$s.</string>
+    <string name="legal_accept_checkbox">He leído y acepto los %1$s y el %2$s.</string>
+    <string name="legal_accept_required">Para crear tu cuenta acepta los términos y el aviso de privacidad.</string>
     <string name="legal_accept_vendor">Al crear la cuenta, el vendedor acepta los %1$s y el %2$s.</string>
 </resources>

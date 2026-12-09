@@ -77,6 +77,9 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
     fun onCiudadChanged(value: String) =
         _uiState.update { it.copy(escuela = it.escuela.conCiudad(value), error = null) }
 
+    fun onAceptaTerminosChanged(value: Boolean) =
+        _uiState.update { it.copy(aceptaTerminos = value, terminosError = false, error = null) }
+
     // ---- Registro: 1) datos y código al correo  2) código y se crea la cuenta ----
 
     fun onCodigoChanged(value: String) =
@@ -98,14 +101,15 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
         val cuenta = validarCuenta(state.nombre, state.correo, state.password, state.confirmPassword)
         val (escuela, escuelaValida) = state.escuela.validada()
 
-        if (cuenta.hayErrores || !escuelaValida) {
+        if (cuenta.hayErrores || !escuelaValida || !state.aceptaTerminos) {
             _uiState.update {
                 it.copy(
                     nombreError = str(cuenta.nombre),
                     correoError = str(cuenta.correo),
                     passwordError = str(cuenta.password),
                     confirmPasswordError = str(cuenta.confirmPassword),
-                    escuela = escuela
+                    escuela = escuela,
+                    terminosError = !state.aceptaTerminos
                 )
             }
             return
@@ -139,7 +143,8 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
                     correo = state.correo.trim(),
                     password = state.password,
                     escuelaId = escuelaId,
-                    codigo = state.codigo
+                    codigo = state.codigo,
+                    aceptaTerminos = state.aceptaTerminos
                 )
                 session.saveSession(sesion.token, sesion.expiraEn, sesion.usuario)
                 _uiState.update { it.copy(isLoading = false, isRegistered = true) }

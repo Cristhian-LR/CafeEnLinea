@@ -22,6 +22,9 @@ data class BusinessRegisterUiState(
     val correo: String = "",
     val password: String = "",
     val confirmPassword: String = "",
+    /** Sin aceptar los términos y el aviso de privacidad no se puede registrar. */
+    val aceptaTerminos: Boolean = false,
+    val terminosError: Boolean = false,
 
     @StringRes val negocioError: Int? = null,
     val cuentaErrores: CuentaErrores = CuentaErrores(),
@@ -40,7 +43,8 @@ data class BusinessRegisterUiState(
     val isButtonEnabled: Boolean
         get() = if (esperandoCodigo) codigo.length == 6 && !isLoading
         else nombreNegocio.isNotBlank() && escuela.completa && nombre.isNotBlank() &&
-            correo.isNotBlank() && password.isNotBlank() && confirmPassword.isNotBlank() && !isLoading
+            correo.isNotBlank() && password.isNotBlank() && confirmPassword.isNotBlank() &&
+            aceptaTerminos && !isLoading
 
     /** Datos para el servidor. Llamar solo después de validar. */
     fun aInput(): RegistroCafeteriaInput {
@@ -55,7 +59,8 @@ data class BusinessRegisterUiState(
             escuelaId = escuela.seleccionada?.id,
             nombreEscuela = escuela.nombreLimpio,
             ciudadEscuela = escuela.ciudadParaEnviar,
-            codigoVerificacion = codigo
+            codigoVerificacion = codigo,
+            aceptaTerminos = aceptaTerminos
         )
     }
 
@@ -68,8 +73,9 @@ data class BusinessRegisterUiState(
             cuentaErrores = cuenta,
             escuela = escuelaValidada,
             negocioError = negocioError,
-            correoDuplicado = false
+            correoDuplicado = false,
+            terminosError = !aceptaTerminos
         )
-        return conErrores to (!cuenta.hayErrores && escuelaOk && negocioError == null)
+        return conErrores to (!cuenta.hayErrores && escuelaOk && negocioError == null && aceptaTerminos)
     }
 }

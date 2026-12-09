@@ -169,7 +169,9 @@ data class RegistroCafeteriaInput(
     val nombreEscuela: String,
     val ciudadEscuela: String?,
     /** Código que llegó al correo del dueño. */
-    val codigoVerificacion: String = ""
+    val codigoVerificacion: String = "",
+    /** El servidor no crea la cuenta si no se aceptaron los términos. */
+    val aceptaTerminos: Boolean = false
 )
 
 /** Datos para crear o editar un producto desde la pantalla del vendedor. */
@@ -232,7 +234,7 @@ internal interface GraphQLService {
 // Consultas (una sola linea cada una; "\$" es el simbolo $ de GraphQL en Kotlin)
 // ---------------------------------------------------------------------------
 private const val Q_LOGIN = "mutation(\$correo: String!, \$password: String!) { login(correo: \$correo, password: \$password) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
-private const val Q_REGISTRO = "mutation(\$nombre: String!, \$correo: String!, \$password: String!, \$escuelaId: ID!, \$codigoVerificacion: String) { registro(nombre: \$nombre, correo: \$correo, password: \$password, escuelaId: \$escuelaId, codigoVerificacion: \$codigoVerificacion) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
+private const val Q_REGISTRO = "mutation(\$nombre: String!, \$correo: String!, \$password: String!, \$escuelaId: ID!, \$codigoVerificacion: String, \$aceptaTerminos: Boolean) { registro(nombre: \$nombre, correo: \$correo, password: \$password, escuelaId: \$escuelaId, codigoVerificacion: \$codigoVerificacion, aceptaTerminos: \$aceptaTerminos) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
 // Alumnos: solo escuelas que ya tienen cafeterías; y el código para confirmar el correo
 private const val Q_ESCUELAS_CON_CAFETERIAS = "query { escuelas(conCafeterias: true) { id clave nombre ciudad } }"
 private const val M_SOLICITAR_CODIGO_REGISTRO = "mutation(\$correo: String!, \$nombre: String) { solicitarCodigoRegistro(correo: \$correo, nombre: \$nombre) }"
@@ -455,13 +457,21 @@ object ApiClient {
     }
 
     /** Alumno: crea la cuenta en una escuela del catálogo con el código que llegó al correo. */
-    suspend fun registroAlumno(nombre: String, correo: String, password: String, escuelaId: String, codigo: String): Sesion {
+    /** [aceptaTerminos]: marcó la casilla; sin ella el servidor no crea la cuenta. */
+    suspend fun registroAlumno(
+        nombre: String,
+        correo: String,
+        password: String,
+        escuelaId: String,
+        codigo: String,
+        aceptaTerminos: Boolean
+    ): Sesion {
         token = null
         val sesion: Sesion = ejecutar(
             "registro", Q_REGISTRO,
             mapOf(
                 "nombre" to nombre, "correo" to correo, "password" to password,
-                "escuelaId" to escuelaId, "codigoVerificacion" to codigo
+                "escuelaId" to escuelaId, "codigoVerificacion" to codigo, "aceptaTerminos" to aceptaTerminos
             ),
             sesionRequerida = false
         )
@@ -687,7 +697,8 @@ object ApiClient {
             "ubicacion" to datos.ubicacion,
             "escuelaId" to datos.escuelaId,
             "nombreEscuela" to datos.nombreEscuela.takeIf { datos.escuelaId == null },
-            "ciudadEscuela" to datos.ciudadEscuela
+            "ciudadEscuela" to datos.ciudadEscuela,
+            "aceptaTerminos" to datos.aceptaTerminos
         )
         val payload: RegistroNegocioPayload = ejecutar(
             "registrarMiCafeteria", M_REGISTRAR_MI_CAFETERIA, mapOf("input" to input), sesionRequerida = false

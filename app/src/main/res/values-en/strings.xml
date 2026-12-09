@@ -545,5 +545,7 @@
     <string name="verify_button_business">Verify and send request</string>
     <string name="register_step">Step %1$d of %2$d</string>
     <string name="legal_accept">By continuing, you accept the %1$s and the %2$s.</string>
+    <string name="legal_accept_checkbox">I have read and accept the %1$s and the %2$s.</string>
+    <string name="legal_accept_required">To create your account, accept the terms and the privacy notice.</string>
     <string name="legal_accept_vendor">By creating the account, the vendor accepts the %1$s and the %2$s.</string>
 </resources>

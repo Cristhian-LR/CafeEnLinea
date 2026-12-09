@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.MarkEmailUnread
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +49,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
@@ -341,11 +344,57 @@ private fun Requisito(texto: String, cumple: Boolean) {
 }
 
 /**
+ * Casilla obligatoria "He leído y acepto los Términos y condiciones y el Aviso de
+ * privacidad", como en cualquier app: sin marcarla no se puede crear la cuenta.
+ * Los dos nombres se pueden tocar y abren el texto completo.
+ */
+@Composable
+internal fun CasillaTerminos(
+    aceptado: Boolean,
+    onAceptadoChange: (Boolean) -> Unit,
+    mostrarError: Boolean,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = aceptado,
+                    enabled = enabled,
+                    role = Role.Checkbox,
+                    onValueChange = onAceptadoChange
+                )
+        ) {
+            // El Row ya cambia el valor: la casilla solo se dibuja
+            Checkbox(checked = aceptado, onCheckedChange = null, enabled = enabled)
+            Spacer(Modifier.width(Espacio.s))
+            AceptarTerminos(texto = R.string.legal_accept_checkbox, alineacion = TextAlign.Start)
+        }
+        if (mostrarError && !aceptado) {
+            Text(
+                stringResource(R.string.legal_accept_required),
+                color = colors.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = Espacio.xl)
+            )
+        }
+    }
+}
+
+/**
  * "Al continuar, aceptas los Términos y condiciones y el Aviso de privacidad":
  * los dos nombres se pueden tocar y abren el texto completo encima del registro.
  */
 @Composable
-internal fun AceptarTerminos(texto: Int = R.string.legal_accept, modifier: Modifier = Modifier) {
+internal fun AceptarTerminos(
+    texto: Int = R.string.legal_accept,
+    modifier: Modifier = Modifier,
+    alineacion: TextAlign = TextAlign.Center
+) {
     val colors = MaterialTheme.colorScheme
     var abierto by remember { mutableStateOf<String?>(null) }
     val terminos = stringResource(R.string.profile_terms)
@@ -367,7 +416,7 @@ internal fun AceptarTerminos(texto: Int = R.string.legal_accept, modifier: Modif
         anotado,
         color = colors.onSurfaceVariant,
         style = MaterialTheme.typography.bodySmall,
-        textAlign = TextAlign.Center,
+        textAlign = alineacion,
         modifier = modifier.fillMaxWidth()
     )
 
