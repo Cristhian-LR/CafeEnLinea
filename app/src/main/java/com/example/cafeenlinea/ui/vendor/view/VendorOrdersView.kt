@@ -285,6 +285,19 @@ private fun OrderCard(
                         fontWeight = FontWeight.Medium,
                         color = colors.onSurfaceVariant
                     )
+                    // El alumno eligió la hora: no hay que prepararlo antes de tiempo
+                    if (pedido.programado == true) {
+                        Spacer(Modifier.width(Espacio.s))
+                        Surface(shape = RoundedCornerShape(50), color = colors.secondaryContainer) {
+                            Text(
+                                stringResource(R.string.vendor_order_scheduled),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = Espacio.s, vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
             }
 

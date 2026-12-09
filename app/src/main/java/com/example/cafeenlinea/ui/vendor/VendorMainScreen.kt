@@ -150,10 +150,12 @@ fun CafeteriaPanel(
             ordersViewModel.refreshSilently()
         }
     }
-    // Push de pedido nuevo: se actualiza al momento, sin esperar la siguiente vuelta
+    // Push de pedido nuevo o recordatorio: se actualiza al momento, sin esperar la siguiente vuelta
     LaunchedEffect(ordersViewModel) {
         PushEvents.eventos.collect { evento ->
-            if (evento.tipo == TipoPush.PEDIDO_NUEVO) ordersViewModel.refreshSilently()
+            if (evento.tipo == TipoPush.PEDIDO_NUEVO || evento.tipo == TipoPush.RECORDATORIO_COCINA) {
+                ordersViewModel.refreshSilently()
+            }
         }
     }
     // Tocó la notificación de un pedido nuevo: se abre la pestaña de pedidos

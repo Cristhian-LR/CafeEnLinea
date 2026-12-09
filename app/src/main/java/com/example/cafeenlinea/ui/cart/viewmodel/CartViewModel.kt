@@ -10,6 +10,7 @@ import com.example.cafeenlinea.ui.cart.model.CartItem
 import com.example.cafeenlinea.ui.cart.model.NOTAS_PEDIDO_MAX
 import com.example.cafeenlinea.ui.cart.model.buildOrderItems
 import com.example.cafeenlinea.ui.cart.model.buildOrderNotes
+import com.example.cafeenlinea.ui.cart.model.millisAIso
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -23,11 +24,17 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Envía el pedido al servidor: (usuarioId, cafeteriaId, productoId -> cantidad, notas). */
-typealias EnviarPedido = suspend (String, String, Map<String, Int>, String) -> Pedido
+/**
+ * Envía el pedido al servidor: (usuarioId, cafeteriaId, productoId -> cantidad, notas,
+ * hora de recogida ISO o null = lo antes posible).
+ */
+typealias EnviarPedido = suspend (String, String, Map<String, Int>, String, String?) -> Pedido
 
-/** Pregunta a qué hora se recogería: (cafeteriaId, productoId -> cantidad). */
-typealias EstimarRecogida = suspend (String, Map<String, Int>) -> EstimacionRecogida
+/**
+ * Pregunta a qué hora se recogería: (cafeteriaId, productoId -> cantidad, hora ISO elegida
+ * o null = lo antes posible). Con hora, el servidor dice si la cocina tiene lugar.
+ */
+typealias EstimarRecogida = suspend (String, Map<String, Int>, String?) -> EstimacionRecogida
 
 /** Hora estimada de recogida del carrito actual. */
 data class EstimacionUi(
@@ -69,6 +76,14 @@ class CartViewModel(
     val estimacion: StateFlow<EstimacionUi> = _estimacion.asStateFlow()
 
     private var estimacionJob: Job? = null
+
+    /**
+     * Hora en que el alumno quiere recoger (milisegundos); null = lo antes posible.
+     * Los pedidos hechos antes conservan su lugar en la cocina: si a esa hora ya no
+     * hay lugar, [estimacion] trae disponible = false y la siguiente hora libre.
+     */
+    private val _horaElegida = MutableStateFlow<Long?>(null)
+    val horaElegida: StateFlow<Long?> = _horaElegida.asStateFlow()
 
     private val _items = MutableStateFlow<List<CartItem>>(emptyList())
     val items: StateFlow<List<CartItem>> = _items.asStateFlow()
@@ -204,12 +219,19 @@ class CartViewModel(
     fun clearCart() {
         _items.update { emptyList() }
         _cafeteria.value = null
+        _horaElegida.value = null
         estimacionJob?.cancel()
         _estimacion.value = EstimacionUi()
     }
 
     fun onNotaGeneralChanged(valor: String) {
         _notaGeneral.value = valor.take(NOTAS_PEDIDO_MAX)
+    }
+
+    /** Elige la hora de recogida ([millis]) o vuelve a "lo antes posible" (null) y la consulta. */
+    fun elegirHora(millis: Long?) {
+        _horaElegida.value = millis
+        actualizarEstimacion()
     }
 
     /**
@@ -222,6 +244,7 @@ class CartViewModel(
         val estimar = estimarRecogida ?: return
         val cafeteriaId = _cafeteria.value?.id
         val orden = buildOrderItems(_items.value)
+        val hora = _horaElegida.value?.let(::millisAIso)
         if (cafeteriaId.isNullOrBlank() || orden.isNullOrEmpty()) {
             _estimacion.value = EstimacionUi()
             return
@@ -230,7 +253,7 @@ class CartViewModel(
             if (esperarMs > 0) delay(esperarMs)
             _estimacion.update { it.copy(cargando = true, error = false) }
             try {
-                _estimacion.value = EstimacionUi(estimacion = estimar(cafeteriaId, orden))
+                _estimacion.value = EstimacionUi(estimacion = estimar(cafeteriaId, orden, hora))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -278,7 +301,8 @@ class CartViewModel(
             _checkoutError.value = null
             try {
                 val notas = buildOrderNotes(_items.value, _notaGeneral.value)
-                val pedido = enviarPedido(usuarioId, cafeteriaId, orderItems, notas)
+                val hora = _horaElegida.value?.let(::millisAIso)
+                val pedido = enviarPedido(usuarioId, cafeteriaId, orderItems, notas, hora)
                 clearCart()
                 _notaGeneral.value = ""
                 _createdOrder.value = pedido

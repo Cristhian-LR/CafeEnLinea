@@ -18,7 +18,8 @@ import com.google.firebase.messaging.RemoteMessage
 /**
  * Recibe los push del servidor:
  * - al comprador cuando su pedido cambia de estado (PEDIDO_ESTADO),
- * - al vendedor y al dueño cuando entra un pedido (PEDIDO_NUEVO).
+ * - al vendedor y al dueño cuando entra un pedido (PEDIDO_NUEVO) y para recordarles
+ *   un pedido sin aceptar o uno programado que ya casi hay que empezar (RECORDATORIO_COCINA).
  *
  * Con la app cerrada, Android muestra la notificación solo (usa el canal
  * [CHANNEL_ID] que indica el servidor). Con la app abierta llega aquí: se muestra

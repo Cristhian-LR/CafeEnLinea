@@ -58,7 +58,7 @@ class CartCheckoutTest {
 
     @Test fun `pedido correcto va a la cafeteria del carrito y lo vacia`() = runTest(dispatcher) {
         var enviado: Triple<String, String, Map<String, Int>>? = null
-        val vm = CartViewModel { u, c, items, _ -> enviado = Triple(u, c, items); pedido }
+        val vm = CartViewModel { u, c, items, _, _ -> enviado = Triple(u, c, items); pedido }
         vm.addItem(cafe, "caf1", "Latosos")
 
         vm.confirmOrder("u1")
@@ -73,7 +73,7 @@ class CartCheckoutTest {
     }
 
     @Test fun `si el servidor falla se conserva el carrito y hay error`() = runTest(dispatcher) {
-        val vm = CartViewModel { _, _, _, _ -> throw ApiException("Stock insuficiente") }
+        val vm = CartViewModel { _, _, _, _, _ -> throw ApiException("Stock insuficiente") }
         vm.addItem(cafe, "caf1", "Latosos")
 
         vm.confirmOrder("u1")
@@ -87,7 +87,7 @@ class CartCheckoutTest {
 
     @Test fun `sin sesion no se envia nada`() = runTest(dispatcher) {
         var llamadas = 0
-        val vm = CartViewModel { _, _, _, _ -> llamadas++; pedido }
+        val vm = CartViewModel { _, _, _, _, _ -> llamadas++; pedido }
         vm.addItem(cafe, "caf1", "Latosos")
 
         vm.confirmOrder(null)
@@ -100,7 +100,7 @@ class CartCheckoutTest {
     // --- Una sola cafetería por pedido ---
 
     @Test fun `producto de otra cafeteria pregunta antes de vaciar`() {
-        val vm = CartViewModel { _, _, _, _ -> pedido }
+        val vm = CartViewModel { _, _, _, _, _ -> pedido }
         vm.addItem(cafe, "caf1", "Latosos")
         vm.addItem(cafeConLeche, "caf2", "Tortas Lupe")
 
@@ -120,7 +120,7 @@ class CartCheckoutTest {
     }
 
     @Test fun `con el carrito vacio se puede agregar de cualquier cafeteria`() {
-        val vm = CartViewModel { _, _, _, _ -> pedido }
+        val vm = CartViewModel { _, _, _, _, _ -> pedido }
         vm.addItem(cafe, "caf1", "Latosos")
         vm.removeItem(cafe.id)
         assertNull(vm.cafeteria.value)
@@ -131,7 +131,7 @@ class CartCheckoutTest {
     }
 
     @Test fun `la misma cafeteria suma sin preguntar`() {
-        val vm = CartViewModel { _, _, _, _ -> pedido }
+        val vm = CartViewModel { _, _, _, _, _ -> pedido }
         vm.addItem(cafe, "caf1", "Latosos")
         vm.addItem(cafe.copy(quantity = 1), "caf1", "Latosos")
         assertNull(vm.pendiente.value)
@@ -159,7 +159,7 @@ class CartCheckoutTest {
 
     @Test fun `al confirmar se mandan las notas y la nota general se borra`() = runTest(dispatcher) {
         var notasEnviadas: String? = null
-        val vm = CartViewModel { _, _, _, notas -> notasEnviadas = notas; pedido }
+        val vm = CartViewModel { _, _, _, notas, _ -> notasEnviadas = notas; pedido }
         vm.addItem(cafe.copy(note = "bien caliente"), "caf1", "Latosos")
         vm.onNotaGeneralChanged("sin popote")
 
@@ -176,7 +176,7 @@ class CartCheckoutTest {
 
     @Test fun `estima la recogida con la cafeteria y los productos del carrito`() = runTest(dispatcher) {
         var pedidoA: Pair<String, Map<String, Int>>? = null
-        val vm = CartViewModel(estimarRecogida = { caf, items -> pedidoA = caf to items; estimacion }) { _, _, _, _ -> pedido }
+        val vm = CartViewModel(estimarRecogida = { caf, items, _ -> pedidoA = caf to items; estimacion }) { _, _, _, _, _ -> pedido }
         vm.addItem(cafeConLeche, "caf1", "Latosos")
 
         vm.actualizarEstimacion()
@@ -189,7 +189,7 @@ class CartCheckoutTest {
 
     @Test fun `varios cambios seguidos hacen una sola consulta`() = runTest(dispatcher) {
         var llamadas = 0
-        val vm = CartViewModel(estimarRecogida = { _, _ -> llamadas++; estimacion }) { _, _, _, _ -> pedido }
+        val vm = CartViewModel(estimarRecogida = { _, _, _ -> llamadas++; estimacion }) { _, _, _, _, _ -> pedido }
         vm.addItem(cafe, "caf1", "Latosos")
 
         vm.actualizarEstimacion(esperarMs = 400)
@@ -203,7 +203,7 @@ class CartCheckoutTest {
     }
 
     @Test fun `si no se puede estimar no bloquea el pedido`() = runTest(dispatcher) {
-        val vm = CartViewModel(estimarRecogida = { _, _ -> throw SinConexionException() }) { _, _, _, _ -> pedido }
+        val vm = CartViewModel(estimarRecogida = { _, _, _ -> throw SinConexionException() }) { _, _, _, _, _ -> pedido }
         vm.addItem(cafe, "caf1", "Latosos")
 
         vm.actualizarEstimacion()
@@ -217,12 +217,56 @@ class CartCheckoutTest {
 
     @Test fun `con el carrito vacio no hay estimacion`() = runTest(dispatcher) {
         var llamadas = 0
-        val vm = CartViewModel(estimarRecogida = { _, _ -> llamadas++; estimacion }) { _, _, _, _ -> pedido }
+        val vm = CartViewModel(estimarRecogida = { _, _, _ -> llamadas++; estimacion }) { _, _, _, _, _ -> pedido }
         vm.actualizarEstimacion()
         advanceUntilIdle()
 
         assertEquals(0, llamadas)
         assertNull(vm.estimacion.value.estimacion)
     }
-}
 
+    // --- Hora de recogida elegida por el alumno ---
+
+    @Test fun `la hora elegida se manda al estimar y al confirmar`() = runTest(dispatcher) {
+        var horaEstimada: String? = null
+        var horaEnviada: String? = "sin enviar"
+        val vm = CartViewModel(estimarRecogida = { _, _, hora -> horaEstimada = hora; estimacion }) { _, _, _, _, hora ->
+            horaEnviada = hora; pedido
+        }
+        vm.addItem(cafe, "caf1", "Latosos")
+
+        // 2026-12-01 18:00 UTC
+        vm.elegirHora(1_796_148_000_000L)
+        advanceUntilIdle()
+        assertEquals("2026-12-01T18:00:00.000Z", horaEstimada)
+
+        vm.confirmOrder("u1")
+        advanceUntilIdle()
+        assertEquals("2026-12-01T18:00:00.000Z", horaEnviada)
+        // Pedido hecho: el siguiente vuelve a "lo antes posible"
+        assertNull(vm.horaElegida.value)
+    }
+
+    @Test fun `lo antes posible no manda hora`() = runTest(dispatcher) {
+        var horaEnviada: String? = "sin enviar"
+        val vm = CartViewModel(estimarRecogida = null) { _, _, _, _, hora -> horaEnviada = hora; pedido }
+        vm.addItem(cafe, "caf1", "Latosos")
+        vm.elegirHora(1_796_148_000_000L)
+        vm.elegirHora(null)
+
+        vm.confirmOrder("u1")
+        advanceUntilIdle()
+        assertNull(horaEnviada)
+    }
+
+    @Test fun `si la hora ya la aparto otro pedido la estimacion lo dice`() = runTest(dispatcher) {
+        val ocupada = estimacion.copy(horaRecogida = "2026-12-01T18:03:00.000Z", disponible = false)
+        val vm = CartViewModel(estimarRecogida = { _, _, _ -> ocupada }) { _, _, _, _, _ -> pedido }
+        vm.addItem(cafe, "caf1", "Latosos")
+        vm.elegirHora(1_796_148_000_000L)
+        advanceUntilIdle()
+
+        assertFalse(vm.estimacion.value.estimacion!!.disponible)
+        assertEquals("2026-12-01T18:03:00.000Z", vm.estimacion.value.estimacion!!.horaRecogida)
+    }
+}

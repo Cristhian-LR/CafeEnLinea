@@ -14,6 +14,9 @@ object TipoPush {
 
     /** Al vendedor y al dueño: entró un pedido a su cafetería. */
     const val PEDIDO_NUEVO = "PEDIDO_NUEVO"
+
+    /** Al vendedor y al dueño: un pedido sigue sin aceptar o ya casi hay que empezar uno programado. */
+    const val RECORDATORIO_COCINA = "RECORDATORIO_COCINA"
 }
 
 data class PushEvento(val tipo: String, val pedidoId: String?, val estado: String?)
