@@ -184,6 +184,7 @@
     <string name="vendor_status_accepted">Accepted</string>
     <string name="vendor_status_preparing">Preparing</string>
     <string name="vendor_status_ready">Ready for pickup</string>
+    <string name="vendor_order_scheduled">Scheduled</string>
     <string name="vendor_order_pickup">Pickup at %1$s</string>
     <string name="vendor_order_notes">Note: %1$s</string>
     <string name="vendor_reject_title">Reject order %1$s?</string>
@@ -480,6 +481,18 @@
     <string name="vendor_form_extras_hint">If you pick none, the extras of its category are offered.</string>
     <string name="vendor_form_extra_chip">%1$s (+%2$s)</string>
     <string name="orders_pending_estimate">Ready about %1$d min after the cafeteria accepts your order</string>
+    <string name="cart_pickup_when">When will you pick it up?</string>
+    <string name="cart_pickup_asap">As soon as possible</string>
+    <string name="cart_pickup_choose">Choose a time</string>
+    <string name="cart_pickup_at">At %1$s</string>
+    <string name="cart_pickup_dialog_title">What time will you pick up your order?</string>
+    <string name="cart_pickup_dialog_ok">Done</string>
+    <string name="cart_pickup_dialog_cancel">Cancel</string>
+    <string name="cart_pickup_past">That time has already passed. Choose a later one.</string>
+    <string name="cart_pickup_scheduled">It will be ready at %1$s</string>
+    <string name="cart_pickup_taken">No room at that time. Closest free time: %1$s</string>
+    <string name="cart_pickup_taken_why">The kitchen already reserved that time for orders placed earlier.</string>
+    <string name="cart_pickup_use">Use %1$s</string>
     <string name="cart_pickup_starts">The time starts when the cafeteria accepts your order.</string>
     <string name="vendor_form_time_owner_only">Only the cafeteria owner can change the time.</string>
     <!-- Account: recover and change password, change name -->
@@ -545,5 +558,7 @@
     <string name="verify_button_business">Verify and send request</string>
     <string name="register_step">Step %1$d of %2$d</string>
     <string name="legal_accept">By continuing, you accept the %1$s and the %2$s.</string>
+    <string name="legal_accept_checkbox">I have read and accept the %1$s and the %2$s.</string>
+    <string name="legal_accept_required">To create your account, accept the terms and the privacy notice.</string>
     <string name="legal_accept_vendor">By creating the account, the vendor accepts the %1$s and the %2$s.</string>
 </resources>

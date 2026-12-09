@@ -78,7 +78,7 @@ class NegociosTest {
         vm.actualizar {
             it.copy(
                 nombreNegocio = "  Tortas   Lupe ", nombre = "Lupe", correo = "lupe@x.mx",
-                password = "secreto12", confirmPassword = "secreto12"
+                password = "secreto12", confirmPassword = "secreto12", aceptaTerminos = true
             )
         }
         vm.onEscuelaTextoChanged("universidad la salle")
@@ -96,6 +96,7 @@ class NegociosTest {
 
         val datos = enviado!!
         assertEquals("123456", datos.codigoVerificacion)
+        assertTrue(datos.aceptaTerminos)
         assertEquals("Tortas Lupe", datos.nombreNegocio)
         // Sin nombre de cafetería se usa el del negocio
         assertEquals("Tortas Lupe", datos.nombreCafeteria)
@@ -110,7 +111,7 @@ class NegociosTest {
         val vm = BusinessRegisterViewModel({ listOf(ulsa) }, { llamadas++; Sesion("t", 1, usuarioJefe) }, {}, { _, _ -> llamadas++ })
         advanceUntilIdle()
         vm.actualizar {
-            it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto12", confirmPassword = "secreto12")
+            it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto12", confirmPassword = "secreto12", aceptaTerminos = true)
         }
         vm.onEscuelaTextoChanged("Prepa Nueva")
         vm.register()
@@ -130,7 +131,7 @@ class NegociosTest {
         )
         advanceUntilIdle()
         vm.actualizar {
-            it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto12", confirmPassword = "secreto12")
+            it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto12", confirmPassword = "secreto12", aceptaTerminos = true)
         }
         vm.onEscuelaSugeridaSelected(ulsa)
         vm.register()

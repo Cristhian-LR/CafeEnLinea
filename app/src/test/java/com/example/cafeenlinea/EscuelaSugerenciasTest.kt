@@ -54,6 +54,7 @@ class EscuelaSugerenciasTest {
     }
 
     private fun registro(escuela: EscuelaSeleccion) = RegisterUiState(
+        aceptaTerminos = true,
         nombre = "Ana", correo = "ana@correo.mx", password = "secreto", confirmPassword = "secreto",
         escuela = escuela
     )

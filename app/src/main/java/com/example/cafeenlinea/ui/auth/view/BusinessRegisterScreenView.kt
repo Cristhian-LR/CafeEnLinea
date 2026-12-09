@@ -253,7 +253,12 @@ fun BusinessRegisterScreenView(
             }
 
             Spacer(Modifier.height(Espacio.l))
-            AceptarTerminos()
+            CasillaTerminos(
+                aceptado = uiState.aceptaTerminos,
+                onAceptadoChange = { v -> viewModel.actualizar { it.copy(aceptaTerminos = v, terminosError = false) } },
+                mostrarError = uiState.terminosError,
+                enabled = enabled
+            )
             Spacer(Modifier.height(Espacio.m))
             BotonPrimario(
                 onClick = ::submit,

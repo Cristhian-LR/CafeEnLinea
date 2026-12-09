@@ -91,13 +91,26 @@ data class Pedido(
     /** Solo lo ve el comprador: lo muestra al recoger y el vendedor lo pide para entregar. */
     val codigoRecogida: String? = null,
     /** 1 = el siguiente en la cocina; null si ya salió de la cola. */
-    val posicionEnCola: Int? = null
+    val posicionEnCola: Int? = null,
+    /** true si el alumno eligió la hora de recogida. Solo lo pide la consulta del vendedor. */
+    val programado: Boolean? = null
 )
 /** Un cambio de estado del pedido, con su fecha ISO. */
 data class CambioEstado(val estado: String, val fecha: String)
 
-/** "Si pides ahora, recoges a las 10:25": se calcula antes de confirmar el pedido. */
-data class EstimacionRecogida(val tiempoEstimadoMin: Int, val horaRecogida: String, val pedidosEnCola: Int)
+/**
+ * "Si pides ahora, recoges a las 10:25": se calcula antes de confirmar el pedido.
+ * Si se preguntó por una hora y [disponible] es false, la cocina ya tiene apartados a
+ * esa hora pedidos que se hicieron antes: [horaRecogida] trae la siguiente hora libre.
+ */
+data class EstimacionRecogida(
+    val tiempoEstimadoMin: Int,
+    val horaRecogida: String,
+    val pedidosEnCola: Int,
+    /** Lo más pronto que puede estar el pedido (ISO). */
+    val masTemprana: String? = null,
+    val disponible: Boolean = true
+)
 
 /** Aviso de un cambio de estado de un pedido del comprador. [fecha] en ISO. */
 data class Notificacion(val pedidoId: String, val estado: String, val mensaje: String, val fecha: String)
@@ -169,7 +182,9 @@ data class RegistroCafeteriaInput(
     val nombreEscuela: String,
     val ciudadEscuela: String?,
     /** Código que llegó al correo del dueño. */
-    val codigoVerificacion: String = ""
+    val codigoVerificacion: String = "",
+    /** El servidor no crea la cuenta si no se aceptaron los términos. */
+    val aceptaTerminos: Boolean = false
 )
 
 /** Datos para crear o editar un producto desde la pantalla del vendedor. */
@@ -232,7 +247,7 @@ internal interface GraphQLService {
 // Consultas (una sola linea cada una; "\$" es el simbolo $ de GraphQL en Kotlin)
 // ---------------------------------------------------------------------------
 private const val Q_LOGIN = "mutation(\$correo: String!, \$password: String!) { login(correo: \$correo, password: \$password) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
-private const val Q_REGISTRO = "mutation(\$nombre: String!, \$correo: String!, \$password: String!, \$escuelaId: ID!, \$codigoVerificacion: String) { registro(nombre: \$nombre, correo: \$correo, password: \$password, escuelaId: \$escuelaId, codigoVerificacion: \$codigoVerificacion) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
+private const val Q_REGISTRO = "mutation(\$nombre: String!, \$correo: String!, \$password: String!, \$escuelaId: ID!, \$codigoVerificacion: String, \$aceptaTerminos: Boolean) { registro(nombre: \$nombre, correo: \$correo, password: \$password, escuelaId: \$escuelaId, codigoVerificacion: \$codigoVerificacion, aceptaTerminos: \$aceptaTerminos) { token expiraEn usuario { id nombre correo rol escuelaId cafeteriaId } } }"
 // Alumnos: solo escuelas que ya tienen cafeterías; y el código para confirmar el correo
 private const val Q_ESCUELAS_CON_CAFETERIAS = "query { escuelas(conCafeterias: true) { id clave nombre ciudad } }"
 private const val M_SOLICITAR_CODIGO_REGISTRO = "mutation(\$correo: String!, \$nombre: String) { solicitarCodigoRegistro(correo: \$correo, nombre: \$nombre) }"
@@ -246,9 +261,9 @@ private fun qProductos(campos: String) = "query(\$cafeteriaId: ID!) { productosP
 private const val Q_CAFETERIA = "query(\$id: ID!) { cafeteria(id: \$id) { id nombre } }"
 // El comprador ve su código de recogida, la hora, su lugar en la fila y el historial de estados
 private const val CAMPOS_PEDIDO_CLIENTE = "id estado creadoEn total { monto moneda } items { nombreProducto cantidad precioUnitario { monto moneda } } notas horaRecogida tiempoEstimadoMin codigoRecogida posicionEnCola historial { estado fecha }"
-private const val Q_CREAR_PEDIDO = "mutation(\$usuarioId: ID!, \$cafeteriaId: ID!, \$items: [ItemPedidoInput!]!, \$notas: String) { crearPedido(usuarioId: \$usuarioId, cafeteriaId: \$cafeteriaId, items: \$items, notas: \$notas) { $CAMPOS_PEDIDO_CLIENTE } }"
+private const val Q_CREAR_PEDIDO = "mutation(\$usuarioId: ID!, \$cafeteriaId: ID!, \$items: [ItemPedidoInput!]!, \$notas: String, \$horaRecogida: String) { crearPedido(usuarioId: \$usuarioId, cafeteriaId: \$cafeteriaId, items: \$items, notas: \$notas, horaRecogida: \$horaRecogida) { $CAMPOS_PEDIDO_CLIENTE } }"
 private const val Q_PEDIDOS = "query(\$usuarioId: ID!) { pedidosPorUsuario(usuarioId: \$usuarioId) { $CAMPOS_PEDIDO_CLIENTE } }"
-private const val Q_ESTIMAR_RECOGIDA = "query(\$cafeteriaId: ID!, \$items: [ItemPedidoInput!]!) { estimarRecogida(cafeteriaId: \$cafeteriaId, items: \$items) { tiempoEstimadoMin horaRecogida pedidosEnCola } }"
+private const val Q_ESTIMAR_RECOGIDA = "query(\$cafeteriaId: ID!, \$items: [ItemPedidoInput!]!, \$horaRecogida: String) { estimarRecogida(cafeteriaId: \$cafeteriaId, items: \$items, horaRecogida: \$horaRecogida) { tiempoEstimadoMin horaRecogida pedidosEnCola masTemprana disponible } }"
 private const val M_CANCELAR_PEDIDO = "mutation(\$pedidoId: ID!) { cancelarPedido(pedidoId: \$pedidoId) { $CAMPOS_PEDIDO_CLIENTE } }"
 private const val Q_MIS_NOTIFICACIONES = "query(\$limite: Int) { misNotificaciones(limite: \$limite) { pedidoId estado mensaje fecha } }"
 private const val M_REGISTRAR_DISPOSITIVO = "mutation(\$token: String!) { registrarDispositivo(token: \$token) }"
@@ -262,7 +277,7 @@ private const val M_ACTUALIZAR_MI_NOMBRE = "mutation(\$nombre: String!) { actual
 private const val M_ACTUALIZAR_FOTO_PERFIL = "mutation(\$fotoUrl: String!) { actualizarFotoPerfil(fotoUrl: \$fotoUrl) { id nombre correo cafeteriaId fotoPerfilUrl } }"
 
 // ---- Vendedor ----
-private const val CAMPOS_PEDIDO_VENDEDOR = "id estado total { monto moneda } items { nombreProducto cantidad } notas horaRecogida tiempoEstimadoMin"
+private const val CAMPOS_PEDIDO_VENDEDOR = "id estado total { monto moneda } items { nombreProducto cantidad } notas horaRecogida tiempoEstimadoMin programado"
 private const val CAMPOS_PRODUCTO_VENDEDOR = "id nombre disponible precio { monto moneda } inventario { stock requiereReposicion puntoReorden cantidadReposicion } descripcion categoria imagenUrl destacado etiqueta tiempoPreparacionMin"
 private const val Q_COLA = "query(\$cafeteriaId: ID!) { colaCafeteria(cafeteriaId: \$cafeteriaId) { $CAMPOS_PEDIDO_VENDEDOR } }"
 private const val M_ESTADO_PEDIDO = "mutation(\$pedidoId: ID!, \$nuevoEstado: String!, \$codigoRecogida: String) { actualizarEstadoPedido(pedidoId: \$pedidoId, nuevoEstado: \$nuevoEstado, codigoRecogida: \$codigoRecogida) { $CAMPOS_PEDIDO_VENDEDOR } }"
@@ -455,13 +470,21 @@ object ApiClient {
     }
 
     /** Alumno: crea la cuenta en una escuela del catálogo con el código que llegó al correo. */
-    suspend fun registroAlumno(nombre: String, correo: String, password: String, escuelaId: String, codigo: String): Sesion {
+    /** [aceptaTerminos]: marcó la casilla; sin ella el servidor no crea la cuenta. */
+    suspend fun registroAlumno(
+        nombre: String,
+        correo: String,
+        password: String,
+        escuelaId: String,
+        codigo: String,
+        aceptaTerminos: Boolean
+    ): Sesion {
         token = null
         val sesion: Sesion = ejecutar(
             "registro", Q_REGISTRO,
             mapOf(
                 "nombre" to nombre, "correo" to correo, "password" to password,
-                "escuelaId" to escuelaId, "codigoVerificacion" to codigo
+                "escuelaId" to escuelaId, "codigoVerificacion" to codigo, "aceptaTerminos" to aceptaTerminos
             ),
             sesionRequerida = false
         )
@@ -485,25 +508,36 @@ object ApiClient {
     // -------------------------------------------------------------------
 
     /** carrito: productoId -> cantidad. [notas] llega a la cocina (vacía = sin notas). */
-    suspend fun crearPedido(usuarioId: String, cafeteriaId: String, carrito: Map<String, Int>, notas: String = ""): Pedido =
+    /** [horaRecogida] (ISO) es la hora que eligió el alumno; null = lo antes posible. */
+    suspend fun crearPedido(
+        usuarioId: String,
+        cafeteriaId: String,
+        carrito: Map<String, Int>,
+        notas: String = "",
+        horaRecogida: String? = null
+    ): Pedido =
         ejecutar(
             "crearPedido", Q_CREAR_PEDIDO,
             mapOf(
                 "usuarioId" to usuarioId,
                 "cafeteriaId" to cafeteriaId,
                 "items" to itemsPedido(carrito),
-                "notas" to notas.takeIf { it.isNotBlank() }
+                "notas" to notas.takeIf { it.isNotBlank() },
+                "horaRecogida" to horaRecogida
             )
         )
 
     suspend fun pedidosDelUsuario(usuarioId: String): List<Pedido> =
         ejecutar("pedidosPorUsuario", Q_PEDIDOS, mapOf("usuarioId" to usuarioId))
 
-    /** A qué hora se recogería si se pide ahora (no crea nada). */
-    suspend fun estimarRecogida(cafeteriaId: String, carrito: Map<String, Int>): EstimacionRecogida =
+    /**
+     * A qué hora se recogería si se pide ahora (no crea nada). Con [horaRecogida] (ISO)
+     * dice si a esa hora la cocina tiene lugar o cuál es la siguiente hora libre.
+     */
+    suspend fun estimarRecogida(cafeteriaId: String, carrito: Map<String, Int>, horaRecogida: String? = null): EstimacionRecogida =
         ejecutar(
             "estimarRecogida", Q_ESTIMAR_RECOGIDA,
-            mapOf("cafeteriaId" to cafeteriaId, "items" to itemsPedido(carrito)),
+            mapOf("cafeteriaId" to cafeteriaId, "items" to itemsPedido(carrito), "horaRecogida" to horaRecogida),
             sesionRequerida = false
         )
 
@@ -687,7 +721,8 @@ object ApiClient {
             "ubicacion" to datos.ubicacion,
             "escuelaId" to datos.escuelaId,
             "nombreEscuela" to datos.nombreEscuela.takeIf { datos.escuelaId == null },
-            "ciudadEscuela" to datos.ciudadEscuela
+            "ciudadEscuela" to datos.ciudadEscuela,
+            "aceptaTerminos" to datos.aceptaTerminos
         )
         val payload: RegistroNegocioPayload = ejecutar(
             "registrarMiCafeteria", M_REGISTRAR_MI_CAFETERIA, mapOf("input" to input), sesionRequerida = false

@@ -186,6 +186,7 @@
     <string name="vendor_status_accepted">Aceptado</string>
     <string name="vendor_status_preparing">En preparación</string>
     <string name="vendor_status_ready">Listo para recoger</string>
+    <string name="vendor_order_scheduled">Programado</string>
     <string name="vendor_order_pickup">Recoge a las %1$s</string>
     <string name="vendor_order_notes">Nota: %1$s</string>
     <string name="vendor_reject_title">¿Rechazar el pedido %1$s?</string>
@@ -482,6 +483,18 @@
     <string name="vendor_form_extras_hint">Si no eliges ninguno, se ofrecen los extras de su categoría.</string>
     <string name="vendor_form_extra_chip">%1$s (+%2$s)</string>
     <string name="orders_pending_estimate">Listo unos %1$d min después de que la cafetería acepte tu pedido</string>
+    <string name="cart_pickup_when">¿Cuándo lo recoges?</string>
+    <string name="cart_pickup_asap">Lo antes posible</string>
+    <string name="cart_pickup_choose">Elegir hora</string>
+    <string name="cart_pickup_at">A las %1$s</string>
+    <string name="cart_pickup_dialog_title">¿A qué hora pasas por tu pedido?</string>
+    <string name="cart_pickup_dialog_ok">Listo</string>
+    <string name="cart_pickup_dialog_cancel">Cancelar</string>
+    <string name="cart_pickup_past">Esa hora ya pasó. Elige una más tarde.</string>
+    <string name="cart_pickup_scheduled">Lo tendrán listo a las %1$s</string>
+    <string name="cart_pickup_taken">A esa hora no hay lugar. Hora libre más cercana: %1$s</string>
+    <string name="cart_pickup_taken_why">La cocina ya tiene apartada esa hora para pedidos que se hicieron antes.</string>
+    <string name="cart_pickup_use">Usar %1$s</string>
     <string name="cart_pickup_starts">El tiempo empieza a contar cuando la cafetería acepta tu pedido.</string>
     <string name="vendor_form_time_owner_only">Solo el dueño de la cafetería puede cambiar el tiempo.</string>
     <!-- Cuenta: recuperar y cambiar contraseña, cambiar nombre -->
@@ -547,5 +560,7 @@
     <string name="verify_button_business">Verificar y enviar solicitud</string>
     <string name="register_step">Paso %1$d de %2$d</string>
     <string name="legal_accept">Al continuar, aceptas los %1$s y el %2$s.</string>
+    <string name="legal_accept_checkbox">He leído y acepto los %1$s y el %2$s.</string>
+    <string name="legal_accept_required">Para crear tu cuenta acepta los términos y el aviso de privacidad.</string>
     <string name="legal_accept_vendor">Al crear la cuenta, el vendedor acepta los %1$s y el %2$s.</string>
 </resources>

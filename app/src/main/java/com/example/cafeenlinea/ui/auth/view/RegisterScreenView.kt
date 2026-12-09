@@ -288,7 +288,12 @@ fun RegisterScreenView(
             }
 
             Spacer(modifier = Modifier.height(Espacio.l))
-            AceptarTerminos()
+            CasillaTerminos(
+                aceptado = uiState.aceptaTerminos,
+                onAceptadoChange = viewModel::onAceptaTerminosChanged,
+                mostrarError = uiState.terminosError,
+                enabled = enabled
+            )
             Spacer(modifier = Modifier.height(Espacio.m))
 
             // --- BOTÓN: CONTINUAR (manda el código al correo) ---

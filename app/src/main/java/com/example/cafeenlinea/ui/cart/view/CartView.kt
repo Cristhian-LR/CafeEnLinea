@@ -6,6 +6,18 @@ import com.example.cafeenlinea.ui.designsystem.Formas
 import com.example.cafeenlinea.ui.designsystem.Espacio
 
 import com.example.cafeenlinea.ui.designsystem.BotonPrimario
+import com.example.cafeenlinea.ui.designsystem.AppChip
+import com.example.cafeenlinea.ui.cart.model.horaDeHoy
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import java.util.Calendar
 
 import com.example.cafeenlinea.common.components.ProductImage
 import androidx.compose.ui.unit.sp
@@ -86,6 +98,7 @@ fun CartView(
     val cafeteria by cartViewModel.cafeteria.collectAsState()
     val notaGeneral by cartViewModel.notaGeneral.collectAsState()
     val estimacion by cartViewModel.estimacion.collectAsState()
+    val horaElegida by cartViewModel.horaElegida.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val quitado by cartViewModel.quitado.collectAsState()
 
@@ -125,7 +138,13 @@ fun CartView(
         bottomBar = {
             if (items.isNotEmpty()) {
                 Column(modifier = Modifier.padding(Espacio.l)) {
-                    PickupEstimate(estimacion)
+                    HoraRecogidaSelector(
+                        horaElegida = horaElegida,
+                        enabled = !isSubmitting,
+                        onElegir = cartViewModel::elegirHora,
+                        snackbarHostState = snackbarHostState
+                    )
+                    PickupEstimate(estimacion, programado = horaElegida != null, onUsarHora = cartViewModel::elegirHora)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -273,18 +292,92 @@ private fun CartItemRow(
     }
 }
 
-/** "Recógelo a las 10:25 (en 15 min) · 2 pedidos antes que el tuyo". No bloquea el pedido si falla. */
+/**
+ * "¿Cuándo lo recoges?": lo antes posible o a una hora de hoy que elige el alumno
+ * con el reloj. Si esa hora ya pasó, avisa y no la toma.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PickupEstimate(estado: EstimacionUi) {
+private fun HoraRecogidaSelector(
+    horaElegida: Long?,
+    enabled: Boolean,
+    onElegir: (Long?) -> Unit,
+    snackbarHostState: SnackbarHostState
+) {
+    var reloj by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val yaPaso = stringResource(R.string.cart_pickup_past)
+
+    Text(
+        stringResource(R.string.cart_pickup_when),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(bottom = Espacio.xs)
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(Espacio.s), modifier = Modifier.padding(bottom = Espacio.s)) {
+        AppChip(
+            selected = horaElegida == null,
+            onClick = { if (enabled) onElegir(null) },
+            label = { Text(stringResource(R.string.cart_pickup_asap)) }
+        )
+        AppChip(
+            selected = horaElegida != null,
+            onClick = { if (enabled) reloj = true },
+            label = {
+                Text(
+                    horaElegida?.let { stringResource(R.string.cart_pickup_at, formatTime(it)) }
+                        ?: stringResource(R.string.cart_pickup_choose)
+                )
+            }
+        )
+    }
+
+    if (reloj) {
+        // Empieza en la hora elegida o, si no hay, media hora después de ahora
+        val inicio = remember(horaElegida) {
+            Calendar.getInstance().apply { timeInMillis = horaElegida ?: (System.currentTimeMillis() + 30 * 60 * 1000) }
+        }
+        val estado = rememberTimePickerState(
+            initialHour = inicio.get(Calendar.HOUR_OF_DAY),
+            initialMinute = inicio.get(Calendar.MINUTE)
+        )
+        AlertDialog(
+            onDismissRequest = { reloj = false },
+            title = { Text(stringResource(R.string.cart_pickup_dialog_title)) },
+            text = { TimePicker(state = estado) },
+            confirmButton = {
+                TextButton(onClick = {
+                    reloj = false
+                    val millis = horaDeHoy(estado.hour, estado.minute)
+                    if (millis != null) onElegir(millis)
+                    else scope.launch { snackbarHostState.showSnackbar(yaPaso) }
+                }) { Text(stringResource(R.string.cart_pickup_dialog_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { reloj = false }) { Text(stringResource(R.string.cart_pickup_dialog_cancel)) }
+            }
+        )
+    }
+}
+
+/**
+ * "Recógelo a las 10:25 (en 15 min) · 2 pedidos antes que el tuyo". No bloquea el pedido si falla.
+ * Con hora elegida ([programado]): confirma esa hora o, si la cocina ya la tiene apartada
+ * para pedidos hechos antes, ofrece la siguiente hora libre.
+ */
+@Composable
+private fun PickupEstimate(estado: EstimacionUi, programado: Boolean, onUsarHora: (Long?) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val estimacion = estado.estimacion
+    val hora = estimacion?.let { isoMillis(it.horaRecogida) }
+    val ocupado = programado && estimacion != null && !estimacion.disponible
     val texto = when {
+        estado.cargando -> stringResource(R.string.cart_pickup_loading)
+        ocupado && hora != null -> stringResource(R.string.cart_pickup_taken, formatTime(hora))
+        programado && estimacion != null && hora != null -> stringResource(R.string.cart_pickup_scheduled, formatTime(hora))
         estimacion != null -> {
-            val hora = isoMillis(estimacion.horaRecogida)?.let { formatTime(it) }
-            if (hora != null) stringResource(R.string.cart_pickup_estimate, hora, estimacion.tiempoEstimadoMin)
+            if (hora != null) stringResource(R.string.cart_pickup_estimate, formatTime(hora), estimacion.tiempoEstimadoMin)
             else stringResource(R.string.cart_pickup_minutes, estimacion.tiempoEstimadoMin)
         }
-        estado.cargando -> stringResource(R.string.cart_pickup_loading)
         else -> return
     }
     Row(
@@ -293,23 +386,45 @@ private fun PickupEstimate(estado: EstimacionUi) {
             .fillMaxWidth()
             .padding(bottom = Espacio.m)
     ) {
-        Icon(Icons.Filled.Schedule, contentDescription = null, tint = colors.tertiary, modifier = Modifier.size(20.dp))
+        Icon(
+            Icons.Filled.Schedule,
+            contentDescription = null,
+            tint = if (ocupado) colors.error else colors.tertiary,
+            modifier = Modifier.size(20.dp)
+        )
         Spacer(Modifier.width(Espacio.s))
-        Column {
-            Text(texto, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            if (estimacion != null && estimacion.pedidosEnCola > 0) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                texto,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (ocupado) colors.error else colors.onSurface
+            )
+            if (estado.cargando) return@Column
+            if (ocupado) {
+                Text(
+                    stringResource(R.string.cart_pickup_taken_why),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            } else if (!programado && estimacion != null && estimacion.pedidosEnCola > 0) {
                 Text(
                     pluralStringResource(R.plurals.cart_pickup_queue, estimacion.pedidosEnCola, estimacion.pedidosEnCola),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
             }
-            if (estimacion != null) {
+            if (estimacion != null && !programado) {
                 Text(
                     stringResource(R.string.cart_pickup_starts),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
+            }
+        }
+        if (ocupado && hora != null) {
+            TextButton(onClick = { onUsarHora(hora) }) {
+                Text(stringResource(R.string.cart_pickup_use, formatTime(hora)))
             }
         }
     }
