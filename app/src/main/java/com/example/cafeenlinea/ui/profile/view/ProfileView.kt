@@ -93,8 +93,8 @@ import java.io.File
 import androidx.compose.ui.res.stringResource
 import com.example.cafeenlinea.R
 
-private const val SUPPORT_EMAIL = "soporte@cafeenlinea.com"
-private const val SUPPORT_WHATSAPP_NUMBER = "6142426011" // código país + número, sin + ni espacios
+private const val SUPPORT_EMAIL = "cafeonline.app4@gmail.com"
+private const val SUPPORT_WHATSAPP_NUMBER = "526142426011" // código país + número, sin + ni espacios
 
 @Composable
 fun ProfileView(onLogout: () -> Unit) {
