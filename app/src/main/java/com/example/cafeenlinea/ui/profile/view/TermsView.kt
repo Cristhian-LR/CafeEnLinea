@@ -1,24 +1,19 @@
 package com.example.cafeenlinea.ui.profile.view
 
 import com.example.cafeenlinea.ui.designsystem.CargaPantalla
-import com.example.cafeenlinea.ui.designsystem.Espacio
 
-import com.example.cafeenlinea.ui.designsystem.BotonPrimario
 
 import android.util.Log
 import androidx.compose.ui.res.stringResource
 import com.example.cafeenlinea.R
 import android.widget.TextView
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,11 +24,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -96,18 +89,17 @@ private fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TermsView(onBack: () -> Unit) {
+    // Si el servidor no responde se muestra la copia que trae la app (R.string.terms_body),
+    // así la pantalla nunca queda en error.
     var texto by remember { mutableStateOf<String?>(null) }
-    var mensajeError by remember { mutableStateOf<String?>(null) }
-    var intento by remember { mutableIntStateOf(0) }
+    var usarCopiaLocal by remember { mutableStateOf(false) }
 
-    LaunchedEffect(intento) {
-        texto = null
-        mensajeError = null
+    LaunchedEffect(Unit) {
         try {
             texto = descargarTerminos()
         } catch (e: Exception) {
-            Log.e("Terminos", "Falló la descarga", e)
-            mensajeError = "${e.javaClass.simpleName}: ${e.message}"
+            Log.e("Terminos", "Falló la descarga, se usa la copia local", e)
+            usarCopiaLocal = true
         }
     }
 
@@ -128,26 +120,22 @@ fun TermsView(onBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            val contenido = texto
             when {
-                texto != null -> MarkdownText(
-                    markdown = texto!!,
+                contenido != null -> MarkdownText(
+                    markdown = contenido,
                     modifier = Modifier
                         .verticalScroll(rememberScrollState())
                         .padding(20.dp)
                 )
 
-                mensajeError != null -> Column(
+                usarCopiaLocal -> Text(
+                    text = stringResource(R.string.terms_body),
                     modifier = Modifier
-                        .align(Alignment.Center)
+                        .verticalScroll(rememberScrollState())
                         .padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Espacio.m)
-                ) {
-                    Text(stringResource(R.string.terms_error_title))
-                    Text(stringResource(R.string.terms_error_server, Config.URL_SERVIDOR), style = MaterialTheme.typography.bodySmall)
-                    Text(mensajeError!!, style = MaterialTheme.typography.bodySmall)
-                    BotonPrimario(onClick = { intento++ }) { Text(stringResource(R.string.action_retry)) }
-                }
+                    style = MaterialTheme.typography.bodyMedium
+                )
 
                 else -> CargaPantalla()
             }
