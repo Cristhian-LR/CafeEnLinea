@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -65,7 +66,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cafeenlinea.R
-import com.example.cafeenlinea.ui.auth.model.PASSWORD_MIN_LENGTH
 import com.example.cafeenlinea.ui.auth.viewmodel.RegisterViewModel
 
 /**
@@ -86,8 +86,7 @@ fun RegisterScreenView(
     val colors = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    // Mientras se espera el código del correo, los datos quedan fijos (se pueden editar con "Cambiar mis datos")
-    val enabled = !uiState.isLoading && !uiState.esperandoCodigo
+    val enabled = !uiState.isLoading
 
     LaunchedEffect(uiState.isRegistered) {
         if (uiState.isRegistered) onRegisterSuccess()
@@ -97,6 +96,24 @@ fun RegisterScreenView(
         keyboardController?.hide()
         focusManager.clearFocus()
         viewModel.register()
+    }
+
+    // Paso 2: confirmar el correo en su propia pantalla (atrás regresa a los datos)
+    if (uiState.esperandoCodigo) {
+        VerificarCorreoPantalla(
+            textoEnviado = stringResource(R.string.register_code_sent, uiState.correo.trim()),
+            codigo = uiState.codigo,
+            codigoError = uiState.codigoError,
+            error = uiState.error,
+            cargando = uiState.isLoading,
+            textoBoton = stringResource(R.string.verify_button),
+            botonActivo = uiState.isButtonEnabled,
+            onCodigo = viewModel::onCodigoChanged,
+            onReenviar = viewModel::enviarCodigo,
+            onEditarDatos = viewModel::editarDatos,
+            onVerificar = ::submit
+        )
+        return
     }
 
     Box(
@@ -111,6 +128,7 @@ fun RegisterScreenView(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Espacio.xxl, vertical = Espacio.l)
@@ -125,6 +143,8 @@ fun RegisterScreenView(
 
             Spacer(modifier = Modifier.height(Espacio.s))
 
+            IndicadorPaso(paso = 1)
+            Spacer(modifier = Modifier.height(Espacio.xs))
             Text(
                 text = stringResource(R.string.register_title),
                 color = colors.onBackground,
@@ -208,7 +228,7 @@ fun RegisterScreenView(
                     if (error != null) {
                         FieldError(error)
                     } else {
-                        FieldHint(stringResource(R.string.register_password_hint, PASSWORD_MIN_LENGTH))
+                        RequisitosPasswordVista(uiState.password)
                     }
                 },
                 keyboardOptions = passwordKeyboard,
@@ -262,42 +282,29 @@ fun RegisterScreenView(
                 onDone = ::submit
             )
 
-            // --- CONFIRMAR EL CORREO: código de 6 dígitos ---
-            if (uiState.esperandoCodigo) {
-                Spacer(modifier = Modifier.height(Espacio.l))
-                CodigoCorreoPaso(
-                    textoEnviado = stringResource(R.string.register_code_sent, uiState.correo.trim()),
-                    codigo = uiState.codigo,
-                    codigoError = uiState.codigoError,
-                    cargando = uiState.isLoading,
-                    onCodigo = viewModel::onCodigoChanged,
-                    onReenviar = viewModel::enviarCodigo,
-                    onEditarDatos = viewModel::editarDatos,
-                    onListo = ::submit
-                )
-            }
-
             if (uiState.error != null) {
                 Spacer(modifier = Modifier.height(Espacio.s))
                 Text(text = uiState.error!!, color = colors.error, style = MaterialTheme.typography.bodySmall)
             }
 
-            Spacer(modifier = Modifier.height(Espacio.xl))
+            Spacer(modifier = Modifier.height(Espacio.l))
+            AceptarTerminos()
+            Spacer(modifier = Modifier.height(Espacio.m))
 
-            // --- BOTÓN: CONTINUAR (manda el código) o CREAR CUENTA ---
+            // --- BOTÓN: CONTINUAR (manda el código al correo) ---
             BotonPrimario(
                 onClick = ::submit,
                 enabled = uiState.isButtonEnabled,
                 colors = authButtonColors(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(52.dp)
             ) {
                 if (uiState.isLoading) {
                     CargaBoton()
                 } else {
                     Text(
-                        stringResource(if (uiState.esperandoCodigo) R.string.register_button else R.string.register_continue),
+                        stringResource(R.string.register_continue),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium
                     )

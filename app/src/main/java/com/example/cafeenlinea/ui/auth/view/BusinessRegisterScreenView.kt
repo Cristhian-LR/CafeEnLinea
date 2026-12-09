@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -81,8 +82,7 @@ fun BusinessRegisterScreenView(
     val colors = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    // Mientras se espera el código del correo, los datos quedan fijos ("Cambiar mis datos" los libera)
-    val enabled = !uiState.isLoading && !uiState.esperandoCodigo
+    val enabled = !uiState.isLoading
 
     LaunchedEffect(uiState.isRegistered) {
         if (uiState.isRegistered) onRegistered()
@@ -92,6 +92,24 @@ fun BusinessRegisterScreenView(
         keyboardController?.hide()
         focusManager.clearFocus()
         viewModel.register()
+    }
+
+    // Paso 2: confirmar el correo del dueño en su propia pantalla (atrás regresa a los datos)
+    if (uiState.esperandoCodigo) {
+        VerificarCorreoPantalla(
+            textoEnviado = stringResource(R.string.register_code_sent, uiState.correo.trim()),
+            codigo = uiState.codigo,
+            codigoError = uiState.codigoError,
+            error = uiState.error,
+            cargando = uiState.isLoading,
+            textoBoton = stringResource(R.string.verify_button_business),
+            botonActivo = uiState.isButtonEnabled,
+            onCodigo = viewModel::onCodigoChanged,
+            onReenviar = viewModel::enviarCodigo,
+            onEditarDatos = viewModel::editarDatos,
+            onVerificar = ::submit
+        )
+        return
     }
 
     Box(
@@ -104,6 +122,7 @@ fun BusinessRegisterScreenView(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Espacio.xxl, vertical = Espacio.l)
@@ -112,6 +131,8 @@ fun BusinessRegisterScreenView(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back), tint = colors.onBackground)
             }
             Spacer(Modifier.height(Espacio.s))
+            IndicadorPaso(paso = 1)
+            Spacer(Modifier.height(Espacio.xs))
             Text(
                 stringResource(R.string.business_title),
                 color = colors.onBackground,
@@ -204,7 +225,7 @@ fun BusinessRegisterScreenView(
                 onValueChange = { v -> viewModel.actualizar { it.copy(password = v, cuentaErrores = it.cuentaErrores.copy(password = null)) } },
                 label = obligatorio(stringResource(R.string.login_password_label)),
                 error = cuenta.password?.let { stringResource(it, PASSWORD_MIN_LENGTH) },
-                hint = stringResource(R.string.register_password_hint, PASSWORD_MIN_LENGTH),
+                ayuda = { RequisitosPasswordVista(uiState.password) },
                 enabled = enabled,
                 keyboardType = KeyboardType.Password,
                 password = true,
@@ -226,36 +247,23 @@ fun BusinessRegisterScreenView(
                 onDone = ::submit
             )
 
-            // Confirmar el correo del dueño con el código de 6 dígitos
-            if (uiState.esperandoCodigo) {
-                Spacer(Modifier.height(Espacio.l))
-                CodigoCorreoPaso(
-                    textoEnviado = stringResource(R.string.register_code_sent, uiState.correo.trim()),
-                    codigo = uiState.codigo,
-                    codigoError = uiState.codigoError,
-                    cargando = uiState.isLoading,
-                    onCodigo = viewModel::onCodigoChanged,
-                    onReenviar = viewModel::enviarCodigo,
-                    onEditarDatos = viewModel::editarDatos,
-                    onListo = ::submit
-                )
-            }
-
             uiState.error?.let {
                 Spacer(Modifier.height(Espacio.s))
                 Text(it, color = colors.error, style = MaterialTheme.typography.bodySmall)
             }
 
-            Spacer(Modifier.height(Espacio.xl))
+            Spacer(Modifier.height(Espacio.l))
+            AceptarTerminos()
+            Spacer(Modifier.height(Espacio.m))
             BotonPrimario(
                 onClick = ::submit,
                 enabled = uiState.isButtonEnabled,
                 colors = authButtonColors(),
-                modifier = Modifier.fillMaxWidth().height(50.dp)
+                modifier = Modifier.fillMaxWidth().height(52.dp)
             ) {
                 if (uiState.isLoading) CargaBoton()
                 else Text(
-                    stringResource(if (uiState.esperandoCodigo) R.string.business_submit else R.string.register_continue),
+                    stringResource(R.string.register_continue),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium
                 )
@@ -286,6 +294,7 @@ internal fun AuthField(
     enabled: Boolean,
     error: String? = null,
     hint: String? = null,
+    ayuda: (@Composable () -> Unit)? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
     imeAction: ImeAction = ImeAction.Next,
@@ -304,6 +313,7 @@ internal fun AuthField(
         isError = error != null,
         supportingText = when {
             error != null -> { { FieldError(error) } }
+            ayuda != null -> ayuda
             hint != null -> { { FieldHint(hint) } }
             else -> null
         },

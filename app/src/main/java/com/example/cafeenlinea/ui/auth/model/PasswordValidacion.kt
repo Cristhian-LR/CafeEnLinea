@@ -36,12 +36,8 @@ fun validarPasswordNueva(
 ): PasswordNuevaErrores = PasswordNuevaErrores(
     actual = if (actual != null && actual.isBlank()) R.string.account_error_current_required else null,
     codigo = if (codigo != null && !esCodigoValido(codigo)) R.string.forgot_error_code else null,
-    nueva = when {
-        nueva.isBlank() -> R.string.login_error_password_required
-        nueva.length < PASSWORD_MIN_LENGTH -> R.string.register_error_password_short
-        actual != null && nueva == actual -> R.string.account_error_same_password
-        else -> null
-    },
+    nueva = errorPasswordNueva(nueva)
+        ?: if (actual != null && nueva == actual) R.string.account_error_same_password else null,
     confirmar = if (confirmar != nueva) R.string.register_error_password_mismatch else null
 )
 
