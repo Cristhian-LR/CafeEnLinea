@@ -57,8 +57,8 @@ class NegociosTest {
         assertNotNull(errores.password)
         assertNotNull(errores.confirmPassword)
         // Sin confirmación (alta de vendedor) no se valida
-        assertNull(validarCuenta("Ana", "ana@ulsa.mx", "123456", null).confirmPassword)
-        assertFalse(validarCuenta("Ana", "ana@ulsa.mx", "123456", "123456").hayErrores)
+        assertNull(validarCuenta("Ana", "ana@ulsa.mx", "clave1234", null).confirmPassword)
+        assertFalse(validarCuenta("Ana", "ana@ulsa.mx", "clave1234", "clave1234").hayErrores)
     }
 
     // ---- Registro de la cafetería ----
@@ -78,7 +78,7 @@ class NegociosTest {
         vm.actualizar {
             it.copy(
                 nombreNegocio = "  Tortas   Lupe ", nombre = "Lupe", correo = "lupe@x.mx",
-                password = "secreto", confirmPassword = "secreto"
+                password = "secreto12", confirmPassword = "secreto12"
             )
         }
         vm.onEscuelaTextoChanged("universidad la salle")
@@ -110,7 +110,7 @@ class NegociosTest {
         val vm = BusinessRegisterViewModel({ listOf(ulsa) }, { llamadas++; Sesion("t", 1, usuarioJefe) }, {}, { _, _ -> llamadas++ })
         advanceUntilIdle()
         vm.actualizar {
-            it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto", confirmPassword = "secreto")
+            it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto12", confirmPassword = "secreto12")
         }
         vm.onEscuelaTextoChanged("Prepa Nueva")
         vm.register()
@@ -130,7 +130,7 @@ class NegociosTest {
         )
         advanceUntilIdle()
         vm.actualizar {
-            it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto", confirmPassword = "secreto")
+            it.copy(nombreNegocio = "Lupe", nombre = "Lupe", correo = "lupe@x.mx", password = "secreto12", confirmPassword = "secreto12")
         }
         vm.onEscuelaSugeridaSelected(ulsa)
         vm.register()
@@ -191,7 +191,7 @@ class NegociosTest {
         assertNull(repo.vendedorCreado)
         assertNotNull(vm.uiState.value.vendedorForm?.errores?.password)
 
-        vm.actualizarVendedor { it.copy(password = "123456") }
+        vm.actualizarVendedor { it.copy(password = "clave1234") }
         vm.guardarVendedor()
         advanceUntilIdle()
         // Se mandó el código al correo del vendedor; falta escribirlo
@@ -203,7 +203,7 @@ class NegociosTest {
         vm.guardarVendedor()
         advanceUntilIdle()
 
-        assertEquals(listOf("c1", "Beto", "beto@x.mx", "123456", "654321"), repo.vendedorCreado)
+        assertEquals(listOf("c1", "Beto", "beto@x.mx", "clave1234", "654321"), repo.vendedorCreado)
         assertNull(vm.uiState.value.vendedorForm)
         assertEquals(1, vm.uiState.value.vendedoresDe("c1").size)
     }

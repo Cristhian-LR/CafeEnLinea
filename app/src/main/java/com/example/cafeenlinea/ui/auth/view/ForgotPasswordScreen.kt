@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -73,6 +74,7 @@ fun ForgotPasswordScreen(
             .fillMaxSize()
             .background(colors.background)
             .statusBarsPadding()
+            .navigationBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Espacio.xxl, vertical = Espacio.l)
@@ -144,7 +146,7 @@ fun ForgotPasswordScreen(
                 isError = state.errores.nueva != null,
                 supportingText = {
                     error(state.errores.nueva)
-                        ?: Text(stringResource(R.string.register_password_hint, PASSWORD_MIN_LENGTH))
+                        ?: RequisitosPasswordVista(state.nueva)
                 },
                 visualTransformation = transformacion,
                 trailingIcon = ojo,

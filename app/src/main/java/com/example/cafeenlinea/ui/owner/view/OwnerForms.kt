@@ -44,7 +44,9 @@ import com.example.cafeenlinea.R
 import com.example.cafeenlinea.data.remote.CafeteriaNegocio
 import com.example.cafeenlinea.ui.auth.model.PASSWORD_MIN_LENGTH
 import com.example.cafeenlinea.ui.auth.view.AuthField
-import com.example.cafeenlinea.ui.auth.view.CodigoCorreoPaso
+import com.example.cafeenlinea.ui.auth.view.AceptarTerminos
+import com.example.cafeenlinea.ui.auth.view.RequisitosPasswordVista
+import com.example.cafeenlinea.ui.auth.view.VerificarCorreoContenido
 import com.example.cafeenlinea.ui.auth.view.EscuelaField
 import com.example.cafeenlinea.ui.auth.view.authButtonColors
 import com.example.cafeenlinea.ui.auth.view.authFieldColors
@@ -64,8 +66,7 @@ internal fun VendedorFormSheet(
     onReenviarCodigo: () -> Unit = {},
     onEditarDatos: () -> Unit = {}
 ) {
-    // Mientras se espera el código del correo del vendedor, sus datos quedan fijos
-    val enabled = !form.guardando && !form.esperandoCodigo
+    val enabled = !form.guardando
     var passwordVisible by remember { mutableStateOf(false) }
     FormSheet(
         title = stringResource(R.string.owner_add_vendor),
@@ -76,6 +77,21 @@ internal fun VendedorFormSheet(
         onSave = onSave,
         onDismiss = onDismiss
     ) {
+        // Paso 2: el código llega al correo del vendedor; él se lo dice al dueño para terminar el alta
+        if (form.esperandoCodigo) {
+            VerificarCorreoContenido(
+                titulo = stringResource(R.string.verify_vendor_title),
+                textoEnviado = stringResource(R.string.owner_vendor_code_sent, form.correo.trim()),
+                codigo = form.codigo,
+                codigoError = form.codigoError,
+                cargando = form.guardando,
+                onCodigo = { v -> onChange { it.copy(codigo = v, codigoError = null) } },
+                onReenviar = onReenviarCodigo,
+                onEditarDatos = onEditarDatos,
+                onListo = onSave
+            )
+            return@FormSheet
+        }
         CafeteriaPicker(
             cafeterias = cafeterias,
             selectedId = form.cafeteriaId,
@@ -109,7 +125,7 @@ internal fun VendedorFormSheet(
             onValueChange = { v -> onChange { it.copy(password = v, errores = it.errores.copy(password = null)) } },
             label = obligatorio(stringResource(R.string.owner_vendor_password)),
             error = form.errores.password?.let { stringResource(it, PASSWORD_MIN_LENGTH) },
-            hint = stringResource(R.string.register_password_hint, PASSWORD_MIN_LENGTH),
+            ayuda = { RequisitosPasswordVista(form.password) },
             enabled = enabled,
             keyboardType = KeyboardType.Password,
             password = true,
@@ -118,20 +134,8 @@ internal fun VendedorFormSheet(
             imeAction = ImeAction.Done,
             onDone = onSave
         )
-        // El código llega al correo del vendedor: él se lo dice al dueño para terminar el alta
-        if (form.esperandoCodigo) {
-            Spacer(Modifier.height(Espacio.s))
-            CodigoCorreoPaso(
-                textoEnviado = stringResource(R.string.owner_vendor_code_sent, form.correo.trim()),
-                codigo = form.codigo,
-                codigoError = form.codigoError,
-                cargando = form.guardando,
-                onCodigo = { v -> onChange { it.copy(codigo = v, codigoError = null) } },
-                onReenviar = onReenviarCodigo,
-                onEditarDatos = onEditarDatos,
-                onListo = onSave
-            )
-        }
+        Spacer(Modifier.height(Espacio.s))
+        AceptarTerminos(texto = R.string.legal_accept_vendor)
     }
 }
 

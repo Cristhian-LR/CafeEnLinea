@@ -140,7 +140,7 @@
     <string name="login_go_register">Regístrate</string>
     <string name="register_title">Crear cuenta</string>
     <string name="register_subtitle">Regístrate para empezar a pedir</string>
-    <string name="register_name_label">Nombre</string>
+    <string name="register_name_label">Nombre completo</string>
     <string name="register_confirm_password_label">Confirmar contraseña</string>
     <string name="register_password_hint">Mínimo %1$d caracteres</string>
     <string name="register_school_label">Escuela</string>
@@ -508,8 +508,8 @@
     <string name="account_name_saved">Nombre actualizado</string>
     <string name="account_error_name_long">El nombre no puede pasar de %1$d caracteres</string>
     <string name="register_continue">Continuar</string>
-    <string name="register_code_sent">Te mandamos un código a %1$s para confirmar que es tuyo. Escríbelo para crear tu cuenta.</string>
-    <string name="register_edit_data">Cambiar mis datos</string>
+    <string name="register_code_sent">Te enviamos un código de 6 dígitos a %1$s. Escríbelo para crear tu cuenta.</string>
+    <string name="register_edit_data">Cambiar correo o datos</string>
     <string name="owner_vendor_code_sent">Le mandamos un código a %1$s. Pídele al vendedor que te lo diga para terminar de darlo de alta.</string>
     <string name="register_school_pick_hint">Elige tu escuela de la lista. Solo aparecen las que ya tienen cafeterías.</string>
     <string name="register_error_school_pick">Elige tu escuela de la lista. Si no aparece, todavía no tiene cafeterías en Cafe Online.</string>
@@ -536,4 +536,16 @@
     <string name="product_quantity_a11y">Cantidad: %1$d</string>
     <string name="product_quantity_less">Quitar uno</string>
     <string name="product_quantity_more">Agregar uno</string>
+    <string name="register_error_password_weak">Usa al menos una letra y un número</string>
+    <string name="password_req_length">Al menos %1$d caracteres</string>
+    <string name="password_req_letter">Una letra</string>
+    <string name="password_req_number">Un número</string>
+    <string name="verify_title">Verifica tu correo</string>
+    <string name="verify_vendor_title">Verifica el correo del vendedor</string>
+    <string name="verify_resend_in">Reenviar en %1$s</string>
+    <string name="verify_button">Verificar y crear cuenta</string>
+    <string name="verify_button_business">Verificar y enviar solicitud</string>
+    <string name="register_step">Paso %1$d de %2$d</string>
+    <string name="legal_accept">Al continuar, aceptas los %1$s y el %2$s.</string>
+    <string name="legal_accept_vendor">Al crear la cuenta, el vendedor acepta los %1$s y el %2$s.</string>
 </resources>
